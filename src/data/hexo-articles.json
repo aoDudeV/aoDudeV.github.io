@@ -7575,6 +7575,556 @@
   ]
  },
  {
+  "slug": "bazzite",
+  "titre": "Bazzite : un PC de jeu Linux prêt dès l'installation",
+  "resume": "Bazzite : un PC de jeu Linux prêt dès l'installation Bazzite est un système Linux conçu pour le jeu, construit par le projet Universal Blue sur Fedora Atomic Desktop . Ce n'est pas…",
+  "date": "2026-12-16",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "bazzite",
+   "linux",
+   "gaming",
+   "fedora",
+   "steam",
+   "proton"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Bazzite est un système Linux conçu pour le jeu, construit par le projet <strong>Universal Blue</strong> sur <strong>Fedora Atomic Desktop</strong>. Ce n'est pas SteamOS, mais il partage ses technologies clés : Steam, Proton pour faire tourner les jeux Windows, et Gamescope pour le mode jeu plein écran. La version actuelle est <strong>Bazzite 45</strong> (basée sur Fedora 45, annoncée le 3 novembre 2026), avec des builds datées qui se succèdent fréquemment — par exemple <code>45.20261216</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Atomique, ça veut dire quoi ?"
+   },
+   {
+    "type": "p",
+    "texte": "Le système est livré comme une image complète : les fichiers centraux sont en lecture seule, une mise à jour prépare un nouveau déploiement entier, et on bascule dessus au redémarrage. Si quelque chose ne va pas, on revient au déploiement précédent depuis le menu de démarrage. Les applications s'installent en Flatpak via le magasin Bazaar, les outils de développement dans des conteneurs. Résultat : un système difficile à casser, qui se met à jour tout seul en arrière-plan."
+   },
+   {
+    "type": "h2",
+    "texte": "Les éditions"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Desktop</strong> : pour PC et portables, bureau KDE Plasma ou GNOME, Steam et les outils de jeu inclus.</li><li><strong>Handheld / Bazzite-Deck</strong> : pour consoles portables (Steam Deck, ROG Ally, Legion Go…) et PC de salon ; démarre directement en Steam Gaming Mode, comme une console, avec le bureau accessible au besoin.</li><li><strong>Bazzite-DX</strong> : variante pour développeurs, obtenue par « rebasing » depuis une installation Bazzite existante plutôt qu'une ISO séparée.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Le site officiel propose un sélecteur d'image : on répond selon son matériel — notamment AMD/Intel ou NVIDIA, et pour NVIDIA, génération récente ou ancienne — et il recommande la bonne ISO, pilotes inclus."
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "html",
+    "html": "<p>On écrit l'ISO choisie sur une clé USB et on installe avec l'installateur graphique. Prérequis officiels : UEFI obligatoire (pas de Legacy/CSM), disque GPT, processeur quadricœur 2 GHz, <strong>8 Go de RAM</strong>, carte graphique Vulkan 1.3 ou mieux, 50 Go libres sur SSD (120 Go recommandés). Le double démarrage avec Windows est possible, idéalement sur un disque séparé. Depuis un Fedora Atomic existant, on peut aussi basculer vers Bazzite sans réinstaller, par rebasing :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "rpm-ostree rebase ostree-unverified-registry:ghcr.io/ublue-os/bazzite:stable"
+   },
+   {
+    "type": "h2",
+    "texte": "Jouer, concrètement"
+   },
+   {
+    "type": "p",
+    "texte": "Steam et Lutris sont inclus ; Proton fait tourner une grande partie du catalogue Windows. Mais pas tout : certains jeux multijoueur utilisent des anti-triche incompatibles avec Linux ou non activés par leur éditeur. Avant de migrer, on vérifie ses jeux sur ProtonDB et « Are We Anti-Cheat Yet? ». Autre piège : une bibliothèque de jeux Windows sur partition NTFS n'est pas prise en charge avec Proton — mieux vaut un disque en Btrfs ou ext4."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un joueur qui veut un PC ou un salon prêt à jouer après l'installation, sans administrer son système : mises à jour automatiques, retour arrière facile, pilotes gérés. Pour un labo ou une machine où on veut tout contrôler paquet par paquet, le modèle atomique demandera de changer ses habitudes. Mais pour transformer un PC en console de jeu Linux, Bazzite est un des chemins les plus directs."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel et sélecteur d'image : <a href=\"https://bazzite.gg/\">https://bazzite.gg/</a></li><li>Documentation : <a href=\"https://docs.bazzite.gg/\">https://docs.bazzite.gg/</a></li><li>GitHub : <a href=\"https://github.com/ublue-os/bazzite\">https://github.com/ublue-os/bazzite</a></li><li>ProtonDB : <a href=\"https://www.protondb.com/\">https://www.protondb.com/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "cachyos",
+  "titre": "CachyOS : Arch Linux compilée pour aller vite",
+  "resume": "CachyOS : Arch Linux compilée pour aller vite CachyOS est une distribution communautaire basée sur Arch Linux , en rolling release, dont l'obsession est la performance : noyaux rég…",
+  "date": "2026-12-16",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "cachyos",
+   "linux",
+   "arch-linux",
+   "performance",
+   "gaming"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>CachyOS est une distribution communautaire basée sur <strong>Arch Linux</strong>, en rolling release, dont l'obsession est la performance : noyaux réglés pour la réactivité et paquets recompilés pour les processeurs modernes. La version de novembre 2026 est sortie le <strong>22 novembre 2026</strong> (ISO rafraîchie <strong>261123</strong>), avec le noyau Linux <strong>7.3.5</strong>, Mesa 26.3.1 et les pilotes NVIDIA 620.73.04 au moment de l'ISO. Comme toute rolling release, les utilisateurs existants n'ont rien à réinstaller : <code>pacman -Syu</code> suffit.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Des paquets compilés pour ton processeur"
+   },
+   {
+    "type": "html",
+    "html": "<p>La plupart des distributions compilent pour le plus petit dénominateur commun, le x86-64 de base. CachyOS recompile ses dépôts pour <strong>x86-64-v3</strong>, <strong>x86-64-v4</strong> (avec AVX-512) et même <strong>znver4</strong> pour les AMD Zen 4 et 5, avec des optimisations LTO, PGO et BOLT sur certains paquets. Le projet annonce des gains de 5 % à 20 % selon la charge de travail par rapport au générique. Sur une machine récente, c'est de la performance gratuite ; sur un vieux processeur sans v3, on retombe sur le générique et l'intérêt diminue.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Des noyaux au choix"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le noyau par défaut, <code>linux-cachyos</code>, est compilé avec Clang, ThinLTO et profilage AutoFDO, avec un timer à 1000 Hz pour la réactivité. Des variantes officielles couvrent les besoins particuliers : ordonnanceur <strong>BORE</strong> pour le jeu, noyau LTS, version durcie, temps réel, « deckify » pour consoles portables, réglages serveur, et même un noyau signé pour l'anti-triche Easy Anti-Cheat. Un gestionnaire graphique, CachyOS Kernel Manager, permet d'en changer sans ligne de commande.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'installateur graphique, basé sur Calamares, fait une installation <strong>en ligne</strong> : connexion Internet stable requise. On y choisit son bureau parmi une longue liste — KDE Plasma par défaut, mais aussi GNOME, Xfce, Cinnamon, Hyprland, Sway, COSMIC et bien d'autres —, son système de fichiers, son chargeur d'amorçage et son noyau. Prérequis : 3 Go de RAM et 30 Go de stockage au minimum ; recommandé, 8 Go de RAM, 50 Go sur SSD et un processeur compatible x86-64-v3.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Les outils maison aident au quotidien : CachyOS Hello pour l'accueil et les réglages, un installateur de paquets graphique (dépôts, AUR, Flatpak), la détection automatique du matériel et des pilotes, et un environnement de récupération capable de restaurer des instantanés Btrfs sans clé USB."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un utilisateur intermédiaire ou avancé qui veut Arch, pacman et l'AUR sans l'installation manuelle complète, sur du matériel moderne — joueurs et passionnés de performance en tête. Pour un débutant complet ou une très vieille machine, les nombreux choix et le modèle rolling seront moins reposants. Mais pour tirer le maximum d'un PC récent avec l'écosystème Arch, CachyOS est difficile à battre."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://cachyos.org/\">https://cachyos.org/</a></li><li>Wiki : <a href=\"https://wiki.cachyos.org/\">https://wiki.cachyos.org/</a></li><li>Annonce de novembre 2026 : <a href=\"https://cachyos.org/blog/2611-november-release\">https://cachyos.org/blog/2611-november-release</a></li><li>GitHub : <a href=\"https://github.com/CachyOS\">https://github.com/CachyOS</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "lighttpd",
+  "titre": "lighttpd : le serveur web léger qui ne mange presque rien",
+  "resume": "lighttpd : le serveur web léger qui ne mange presque rien lighttpd — prononcé « lighty » — est un serveur web écrit en C, pensé dès le départ pour être économe en mémoire et en CPU…",
+  "date": "2026-12-16",
+  "auteur": "Yves",
+  "categorie": "Server Web",
+  "tags": [
+   "lighttpd",
+   "serveur-web",
+   "homelab",
+   "raspberry-pi",
+   "fastcgi"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>lighttpd — prononcé « lighty » — est un serveur web écrit en C, pensé dès le départ pour être économe en mémoire et en CPU. La version stable actuelle est la <strong>1.4.85</strong> (8 juillet 2026), sous licence BSD. Le projet a été créé par Jan Kneschke en 2003, comme réponse au problème « c10k » : gérer 10 000 connexions parallèles sur un seul serveur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pourquoi un serveur léger ?"
+   },
+   {
+    "type": "p",
+    "texte": "Apache et nginx sont excellents, mais sur un Raspberry Pi, un mini-PC ou un routeur, chaque mégaoctet compte. lighttpd sert des fichiers statiques et des applications FastCGI avec une empreinte minuscule. C'est pour ça qu'on le retrouve dans beaucoup d'équipements embarqués et de routeurs."
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "p",
+    "texte": "Sur Debian ou Ubuntu :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "sudo apt update\nsudo apt install lighttpd\nsudo systemctl enable --now lighttpd"
+   },
+   {
+    "type": "p",
+    "texte": "Sur Arch Linux :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "sudo pacman -S lighttpd\nsudo systemctl enable --now lighttpd"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sous Debian, la configuration principale est <code>/etc/lighttpd/lighttpd.conf</code>, la racine web par défaut <code>/var/www/html</code>, et le service tourne sous l'utilisateur <code>www-data</code>. Les modules s'activent proprement :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "sudo lighty-enable-mod fastcgi-php\nsudo systemctl reload lighttpd"
+   },
+   {
+    "type": "h2",
+    "texte": "La configuration"
+   },
+   {
+    "type": "p",
+    "texte": "lighttpd a sa propre syntaxe, ni Apache ni nginx : des affectations simples et des blocs conditionnels."
+   },
+   {
+    "type": "code",
+    "lang": "",
+    "texte": "server.document-root = \"/var/www/html\"\nserver.port = 80\nindex-file.names = ( \"index.html\" )\n\n$HTTP[\"host\"] == \"exemple.local\" {\n    server.document-root = \"/var/www/exemple\"\n}"
+   },
+   {
+    "type": "p",
+    "texte": "On vérifie la configuration avant de redémarrer :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "lighttpd -tt -f /etc/lighttpd/lighttpd.conf"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les modules couvrent l'essentiel : FastCGI (pour PHP-FPM), CGI, proxy, réécriture d'URL (<code>mod_rewrite</code>), redirections, authentification, compression et TLS. HTTP/2 est pris en charge. Attention : depuis la 1.4.77, le TLS exige au minimum TLS 1.3 par défaut — parfait pour la sécurité, à surveiller si de très vieux clients doivent se connecter.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "lighttpd, nginx ou Apache ?"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>lighttpd</strong> : le plus économe, configuration centrale compacte, idéal pour le statique et FastCGI sur petite machine.</li><li><strong>nginx</strong> : écosystème et documentation beaucoup plus grands, reverse proxy et répartition de charge plus poussés.</li><li><strong>Apache</strong> : le roi de l'hébergement mutualisé et des <code>.htaccess</code> — lighttpd n'a pas de <code>.htaccess</code>, tout est dans la configuration centrale, comme nginx. Pas de PHP embarqué non plus : on passe par FastCGI/PHP-FPM, ce qui est de toute façon la pratique moderne.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un labo maison, c'est un candidat naturel : un site statique ou un petit service sur un Raspberry Pi ou un conteneur léger, une interface d'administration locale, du PHP léger via FastCGI. Si le besoin grandit — gros reverse proxy, beaucoup de documentation et d'exemples — nginx prendra le relais. Mais pour servir vite avec presque rien, lighttpd fait exactement ce que son nom promet."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://www.lighttpd.net/\">https://www.lighttpd.net/</a></li><li>Documentation : <a href=\"https://redmine.lighttpd.net/projects/lighttpd/wiki/\">https://redmine.lighttpd.net/projects/lighttpd/wiki/</a></li><li>GitHub (miroir) : <a href=\"https://github.com/lighttpd/lighttpd1.4\">https://github.com/lighttpd/lighttpd1.4</a></li><li>Wiki Arch : <a href=\"https://wiki.archlinux.org/title/Lighttpd\">https://wiki.archlinux.org/title/Lighttpd</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nobara-linux",
+  "titre": "Nobara Linux : Fedora préparée pour le jeu par GloriousEggroll",
+  "resume": "Nobara Linux : Fedora préparée pour le jeu par GloriousEggroll Nobara Linux est une distribution basée sur Fedora , pensée pour le jeu, le streaming et la création de contenu. Elle…",
+  "date": "2026-12-16",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "nobara-linux",
+   "linux",
+   "gaming",
+   "fedora",
+   "proton",
+   "steam"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Nobara Linux est une distribution basée sur <strong>Fedora</strong>, pensée pour le jeu, le streaming et la création de contenu. Elle est menée par <strong>Thomas Crider</strong>, mieux connu sous le nom de <strong>GloriousEggroll</strong> — le même développeur derrière <strong>Proton-GE</strong>, la version communautaire de Proton qui débloque bien des jeux Windows sous Linux. La version actuelle est <strong>Nobara 44</strong> (base Fedora 44, première sortie le 28 août 2026), en modèle <strong>rolling</strong> depuis Nobara 42 : le numéro dit surtout à quel point l'ISO est récente, les systèmes installés reçoivent les mises à jour en continu. Les ISO du moment datent du <strong>11 décembre 2026</strong>.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le principe : Fedora de base est volontairement « vanilla » — pas de codecs propriétaires, pas de pilotes NVIDIA, pas d'outils de jeu. Nobara ajoute tout ce qu'un joueur installerait de toute façon à la main, pour qu'une installation fraîche soit prête à jouer presque immédiatement."
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qui est inclus"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Steam</strong> en paquet natif, avec <strong>Proton-GE</strong> accessible et mis à jour par l'outil de mise à jour maison.</li><li><strong>Lutris</strong>, <strong>MangoHud</strong> (affichage des performances en jeu) et <strong>Gamescope</strong> pour le mode jeu plein écran.</li><li><strong>OBS Studio</strong> avec ses greffons de capture et d'encodage, pensé pour le streaming.</li><li>Les <strong>codecs multimédias</strong> (H.264, H.265…) et les dépendances Wine que Fedora laisse de côté.</li><li>Les dépôts <strong>RPM Fusion</strong> et les dépôts Nobara déjà activés, Flathub aussi.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté noyau, Nobara utilise une base de type CachyOS avec ses propres correctifs orientés jeu et matériel : module <strong>NTSYNC</strong> pour réduire le coût des jeux Wine/Proton, correctifs Gamescope, support de matériel comme le Steam Deck, l'ASUS ROG Ally ou les portables Surface. Mesa et les pilotes graphiques sont aussi tenus très à jour.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les éditions"
+   },
+   {
+    "type": "html",
+    "html": "<p>Depuis les ISO de décembre 2026, le téléchargement se simplifie en <strong>trois éditions</strong>, chacune en une seule image qui couvre AMD/Intel et NVIDIA :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Desktop</strong> : l'expérience principale. Dans l'installateur, on choisit le bureau : KDE Plasma avec le thème Nobara, <strong>Tessel</strong> (le nouveau bureau maison du projet, encore jeune) ou GNOME.</li><li><strong>Steam-HTPC</strong> : pour un PC de salon branché à la télé, interface façon console, pensée pour la manette.</li><li><strong>Steam-Handheld</strong> : pour les consoles portables style Steam Deck et les petits écrans.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention côté NVIDIA : l'image unifiée couvre les cartes <strong>Turing et plus récentes</strong> (GTX série 16, RTX série 20 et suivantes). Les GTX série 10 et plus anciennes ne sont plus prises en charge par ces ISO.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "html",
+    "html": "<p>On télécharge l'ISO de son édition sur le site officiel, on vérifie la somme de contrôle, puis on écrit l'image sur une clé USB avec <strong>Ventoy</strong> (recommandé par le projet), Fedora Media Writer ou Rufus en mode DD. L'installation se fait en <strong>UEFI seulement</strong>, et il faut <strong>désactiver Secure Boot</strong> dans le micrologiciel, Nobara ne le prend pas en charge. Le chiffrement complet du disque LUKS est offert par l'installateur. Après le premier démarrage, on lance l'outil de mise à jour Nobara — pas un simple <code>dnf</code> : il met à jour les groupes de paquets dans un ordre précis (noyau, pile graphique, cœur du système, bureau…) avec retour arrière automatique en cas de problème.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Nobara ou Bazzite ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les deux visent le joueur, mais pas avec la même philosophie. <strong>Bazzite</strong> (voir l'article précédent) est atomique : système en lecture seule, mises à jour par image complète, difficile à casser, mais on administre moins. <strong>Nobara</strong> reste un Fedora classique et modifiable paquet par paquet avec DNF : plus de contrôle et de souplesse, en échange d'un système qu'on peut aussi défaire soi-même. Nobara met aussi davantage l'accent sur le streaming et la création (OBS, codecs, DaVinci Resolve), là où Bazzite vise la console de salon sans entretien.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour un joueur ou un créateur qui veut Fedora avec les devoirs déjà faits : pilotes, codecs, Proton-GE, OBS. Il faut garder en tête que c'est un <strong>projet personnel et communautaire</strong>, indépendant de Fedora et de Red Hat, prévu pour un usage personnel — pas un produit avec support professionnel. Pour une machine de jeu à la maison, c'est justement ce côté « fait par un joueur, pour les joueurs » qui fait son charme.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://www.nobaraproject.org/\">https://www.nobaraproject.org/</a></li><li>Téléchargement : <a href=\"https://nobaraproject.org/download.html\">https://nobaraproject.org/download.html</a></li><li>Wiki : <a href=\"https://wiki.nobaraproject.org/\">https://wiki.nobaraproject.org/</a></li><li>GitHub : <a href=\"https://github.com/Nobara-Project\">https://github.com/Nobara-Project</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "omarchy",
+  "titre": "Omarchy : Arch Linux, Hyprland, et les choix déjà faits pour toi",
+  "resume": "Omarchy : Arch Linux, Hyprland, et les choix déjà faits pour toi Omarchy, c'est Arch Linux avec le gestionnaire de fenêtres en tuiles Hyprland, entièrement configuré d'avance par D…",
+  "date": "2026-12-16",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "omarchy",
+   "linux",
+   "arch-linux",
+   "hyprland",
+   "dhh"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Omarchy, c'est Arch Linux avec le gestionnaire de fenêtres en tuiles Hyprland, entièrement configuré d'avance par <strong>David Heinemeier Hansson (DHH)</strong> — le créateur de Ruby on Rails et cofondateur de 37signals. Le concept s'appelle « omakase », comme au restaurant japonais : le chef choisit, tu manges. La version actuelle est <strong>Omarchy 4.6.1</strong> (10 décembre 2026). Le projet a commencé comme un script de configuration en juin 2025 ; la 2.0, première version avec installateur ISO, est sortie en août 2025.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'on obtient"
+   },
+   {
+    "type": "p",
+    "texte": "Un bureau Hyprland complet et soigné, pensé pour le clavier : Neovim comme éditeur, terminal Foot, Chrome, Obsidian, LibreOffice, Docker et Docker Compose, mise pour gérer les versions de langages (Ruby, Node…). Le jeu n'est pas oublié : Steam et RetroArch sont prêts, pilotes graphiques configurés pendant l'installation, NVIDIA compris sur le matériel pris en charge."
+   },
+   {
+    "type": "p",
+    "texte": "Omarchy ne cherche pas à ressembler à Windows ou macOS — le manuel le dit clairement. C'est un environnement pour travailler vite au clavier, avec des choix très affirmés qu'on peut ensuite modifier à sa guise."
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer — attention au disque"
+   },
+   {
+    "type": "p",
+    "texte": "L'installation se fait par une ISO sur clé USB, et elle est rapide. Mais il faut lire les avertissements :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>L'installation plein disque efface tout le disque sélectionné.</strong> Sauvegarde d'abord.</li><li>Une option « espace libre » permet d'installer à côté de Windows ou d'un autre système ; avec Windows, BitLocker doit être désactivé au préalable.</li><li><strong>Le chiffrement LUKS est toujours activé</strong> : mot de passe à saisir au démarrage, avec un clavier filaire ou à dongle 2,4 GHz — un clavier Bluetooth ne fonctionne pas à cette étape.</li><li>Secure Boot doit être désactivé dans l'UEFI pour installer (configurable ensuite).</li><li>On peut essayer le bureau complet depuis la clé USB sans toucher aux disques.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les mises à jour"
+   },
+   {
+    "type": "html",
+    "html": "<p>On ne met pas Omarchy à jour avec <code>pacman -Syu</code> : la commande <code>omarchy update</code> s'en occupe, avec un instantané système automatique avant chaque mise à jour. Si quelque chose casse, on redémarre sur l'instantané précédent. Le canal stable suit un miroir Arch maintenu environ un mois derrière les paquets les plus récents, le temps de détecter les incompatibilités. Attention : l'instantané restaure le système, pas le dossier personnel — ce n'est pas une sauvegarde.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un utilisateur averti qui veut Arch et Hyprland sans passer des soirées à tout configurer, et qui accepte les choix du chef comme point de départ. La base reste une rolling release : malgré les instantanés, il faut être à l'aise avec le terminal et un peu de maintenance. Pour un premier Linux, ce n'est pas la porte d'entrée ; pour un développeur curieux de voir comment DHH a monté sa machine, c'est une visite guidée très instructive."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://omarchy.org/\">https://omarchy.org/</a></li><li>Manuel : <a href=\"https://omarchy.org/manual/\">https://omarchy.org/manual/</a></li><li>GitHub : <a href=\"https://github.com/omacom/omarchy\">https://github.com/omacom/omarchy</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "pop-os",
+  "titre": "Pop!_OS et COSMIC : le Linux de System76 a son propre bureau",
+  "resume": "Pop! OS et COSMIC : le Linux de System76 a son propre bureau Pop! OS est la distribution de System76 , fabricant américain d'ordinateurs Linux. Basée sur Ubuntu LTS, elle est préin…",
+  "date": "2026-12-16",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "pop-os",
+   "linux",
+   "system76",
+   "cosmic",
+   "ubuntu"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Pop!_OS est la distribution de <strong>System76</strong>, fabricant américain d'ordinateurs Linux. Basée sur Ubuntu LTS, elle est préinstallée sur leurs machines mais s'installe sur la plupart des PC. La version actuelle est <strong>Pop!_OS 26.04 LTS</strong>, sortie le <strong>24 novembre 2026</strong> sur la base d'Ubuntu 26.04 LTS.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "COSMIC : un bureau maison, en Rust"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le gros morceau, c'est <strong>COSMIC</strong> : un environnement de bureau entièrement nouveau, écrit en <strong>Rust</strong> pour <strong>Wayland</strong>, qui remplace l'ancien bureau fondé sur GNOME et des extensions. Sa première version stable, <strong>COSMIC Epoch 1</strong>, est sortie avec Pop!_OS 24.04 LTS le 11 décembre 2025 ; on est maintenant à <strong>Epoch 1.12</strong>, avec des thèmes complets modifiables en un clic (fond d'écran, accents, icônes, polices), un effet verre dépoli, le bureau à distance et des applications maison qui se multiplient : fichiers, terminal, éditeur, magasin, moniteur système.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La signature de Pop!_OS reste le <strong>pavage automatique des fenêtres</strong> : les fenêtres s'organisent en tuiles, à la souris ou au clavier, avec des espaces de travail et des raccourcis pensés pour la productivité.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les détails qui comptent"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Partition de récupération</strong> : une copie du média d'installation vit sur le disque ; on peut réinstaller le système sans perdre ses comptes ni ses fichiers personnels (« Refresh Install »).</li><li><strong>Chiffrement complet</strong> proposé dès l'installation, et pas de télémétrie.</li><li>Démarrage avec systemd-boot plutôt que GRUB.</li><li>Images d'installation séparées : générique Intel/AMD, NVIDIA (pilote propriétaire préinstallé, pour GTX 16 et plus récent), et même ARM64.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "html",
+    "html": "<p>On télécharge l'ISO correspondant à son matériel, on l'écrit sur une clé USB et on installe. System76 demande de <strong>désactiver Secure Boot</strong> avant l'installation. Prérequis : processeur 64 bits, 4 Go de RAM minimum (8 Go recommandés) et une vingtaine de gigaoctets de stockage. La mise à niveau intégrée depuis la 24.04 LTS devait être activée en décembre 2026 ; pour profiter de tout tout de suite, System76 recommandait une installation propre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pop!_OS vise historiquement les développeurs, les scientifiques et les créateurs — plus largement, quiconque veut une base Ubuntu LTS solide, un bon support NVIDIA sans bricolage, et un bureau productif au clavier qui ne ressemble à aucun autre. COSMIC est jeune comparé à GNOME ou KDE, mais il est maintenant stable et avance vite. Pour un poste de travail de tous les jours, c'est une option sérieuse — et pour un labo, une belle occasion de voir ce qu'un bureau écrit en Rust peut donner."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://system76.com/pop\">https://system76.com/pop</a></li><li>Annonce 26.04 LTS : <a href=\"https://system76.com/blog/post/pop_os-26-04-lts-has-landed\">https://system76.com/blog/post/pop_os-26-04-lts-has-landed</a></li><li>Guide d'installation : <a href=\"https://system76.com/support/install-pop\">https://system76.com/support/install-pop</a></li><li>COSMIC sur GitHub : <a href=\"https://github.com/pop-os/cosmic-epoch\">https://github.com/pop-os/cosmic-epoch</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "zorin-os",
+  "titre": "Zorin OS : Linux qui ressemble à ce que tu connais déjà",
+  "resume": "Zorin OS : Linux qui ressemble à ce que tu connais déjà Zorin OS est une distribution Linux pensée pour les gens qui arrivent de Windows ou de macOS et qui veulent retrouver leurs…",
+  "date": "2026-12-16",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "zorin-os",
+   "linux",
+   "ubuntu",
+   "debutant",
+   "windows"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Zorin OS est une distribution Linux pensée pour les gens qui arrivent de Windows ou de macOS et qui veulent retrouver leurs repères tout de suite : menu démarrer, barre des tâches, fenêtres familières. La version actuelle est <strong>Zorin OS 18.2</strong>, sortie le <strong>9 décembre 2026</strong>, basée sur <strong>Ubuntu 24.04 LTS</strong> avec le noyau Linux <strong>7.0</strong>. Les mises à jour de sécurité sont promises jusqu'au <strong>1er juin 2029</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les éditions"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Core</strong> (gratuite) : le bureau complet, la suite bureautique, Zorin Connect pour relier le téléphone, et 4 dispositions de bureau au choix.</li><li><strong>Pro</strong> (payante, environ 48 $ en paiement unique pour la série 18) : 8 dispositions supplémentaires (style macOS, Windows 11, ChromeOS…), des logiciels créatifs et de productivité en plus, et du support d'installation. Même base, même noyau : Pro n'est pas plus rapide ni plus sécurisé, c'est un choix de confort — et une façon de soutenir le projet.</li><li><strong>Education</strong> (gratuite) : pour les écoles et les étudiants, avec des logiciels éducatifs.</li><li><strong>Lite</strong> (gratuite) : bureau Xfce pour les machines anciennes ou limitées. À noter : Zorin prévoit d'arrêter Lite à partir de la version 19, mais la série 18 reste supportée jusqu'en 2029.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Le bureau principal repose sur GNOME, entièrement redessiné pour ressembler à ce que les utilisateurs de Windows connaissent."
+   },
+   {
+    "type": "h2",
+    "texte": "Le pont avec Windows"
+   },
+   {
+    "type": "p",
+    "texte": "Zorin met beaucoup d'efforts à adoucir la transition : une base de plus de 430 applications Windows reconnues, avec des alternatives Linux suggérées quand on essaie d'en installer une ; Wine 11 inclus pour faire tourner certains logiciels Windows ; des polices libres compatibles avec celles de Microsoft, pour que les documents gardent leur mise en page. La 18.2 ajoute aussi un sélecteur de navigateur au premier démarrage."
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "p",
+    "texte": "On télécharge l'ISO sur le site officiel, on l'écrit sur une clé USB avec balenaEtcher, on démarre dessus et on choisit « Try or Install Zorin OS ». La session live permet de tester avant d'installer, en double démarrage ou en remplacement complet."
+   },
+   {
+    "type": "html",
+    "html": "<p>Les minimums officiels sont modestes : processeur 64 bits double cœur, <strong>2 Go de RAM</strong>, 15 Go de stockage pour Core (45 Go pour Pro). C'est x86-64 seulement : pas de version Raspberry Pi ni Mac Apple Silicon pour l'instant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quelqu'un qui veut quitter Windows sans réapprendre son ordinateur — un proche, un parent, ou un PC incompatible avec Windows 11 qu'on veut prolonger plutôt que jeter. Pour un labo ou une machine de bidouille, on ira vers autre chose ; mais pour un poste de tous les jours simple et familier, Zorin fait partie des distributions les plus accueillantes."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://zorin.com/os/\">https://zorin.com/os/</a></li><li>Téléchargement : <a href=\"https://zorin.com/os/download/\">https://zorin.com/os/download/</a></li><li>Annonce 18.2 : <a href=\"https://blog.zorin.com/2026/12/09/zorin-os-18.2-has-landed/\">https://blog.zorin.com/2026/12/09/zorin-os-18.2-has-landed/</a></li><li>Aide à l'installation : <a href=\"https://help.zorin.com/docs/getting-started/install-zorin-os/\">https://help.zorin.com/docs/getting-started/install-zorin-os/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "arch-linux",
   "titre": "Arch Linux : simple, à jour, et à ton image",
   "resume": "Arch Linux : simple, à jour, et à ton image Arch Linux, c'est une distribution Linux en rolling release : pas de version numérotée, pas de mise à niveau tous les six mois — le syst…",
