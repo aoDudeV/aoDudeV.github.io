@@ -7656,6 +7656,113 @@
   "source": "mon-blog"
  },
  {
+  "slug": "algorithme-bfs",
+  "titre": "BFS, le parcours en largeur : explorer un graphe niveau par niveau",
+  "resume": "BFS, le parcours en largeur : explorer un graphe niveau par niveau Le parcours en largeur , ou BFS pour Breadth First Search , est probablement l'algorithme de graphe le plus simpl…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "bfs",
+   "algorithmes",
+   "graphes",
+   "parcours",
+   "python"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le <strong>parcours en largeur</strong>, ou <strong>BFS</strong> pour <em>Breadth-First Search</em>, est probablement l'algorithme de graphe le plus simple qui soit — et l'un des plus utiles. Son idée tient en une image : une <strong>onde</strong> qui se propage depuis un point de départ. On visite d'abord tous les voisins directs, puis les voisins des voisins, puis ceux d'après, <strong>niveau par niveau</strong>, comme les ronds dans l'eau quand on lance une pierre.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté histoire, l'idée a été décrite dès <strong>1945</strong> par <strong>Konrad Zuse</strong> dans sa thèse, restée non publiée jusqu'en 1972. Elle a été réinventée par <strong>Edward F. Moore</strong> en <strong>1959</strong> pour trouver la sortie d'un labyrinthe, puis développée par <strong>C. Y. Lee</strong> en <strong>1961</strong> pour router des fils sur des circuits imprimés. Labyrinthes et circuits : deux problèmes très concrets, et c'est exactement là que BFS brille encore.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À quoi ça sert ?"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Plus court chemin en nombre d'étapes</strong> : dans un graphe où chaque arête compte pour 1, la première fois que BFS atteint un sommet, c'est par le chemin le plus court possible. Sortie de labyrinthe, nombre de déplacements dans une grille de jeu, nombre d'arrêts entre deux stations : c'est son terrain.</li><li><strong>Accessibilité</strong> : savoir quels sommets on peut atteindre depuis un départ, et lesquels sont isolés.</li><li><strong>Distances par couches</strong> : tout ce qui est à 1, 2, 3 pas du départ — par exemple les cases qu'une unité peut atteindre avec ses points de mouvement dans un jeu de stratégie, ou les contacts à deux poignées de main dans un réseau social.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment ça marche"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'outil central est une <strong>file</strong> : premier entré, premier sorti. C'est elle qui garantit l'ordre par niveaux.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>On met le sommet de départ dans la file et on le marque comme <strong>visité</strong>, avec une distance de 0.</li><li>On retire le sommet en tête de file.</li><li>Pour chaque voisin <strong>non visité</strong> : on le marque, sa distance vaut celle du sommet courant + 1, et on l'ajoute <strong>à la fin</strong> de la file.</li><li>On répète jusqu'à ce que la file soit vide.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le détail qui compte : marquer un sommet comme visité <strong>au moment où il entre dans la file</strong>, pas quand il en sort. Sinon, le même sommet peut être ajouté plusieurs fois par des voisins différents, et le travail explose pour rien.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un petit exemple chiffré"
+   },
+   {
+    "type": "p",
+    "texte": "Un graphe de sept sommets : A est relié à B et C ; B à D et E ; C à F ; D, E et F mènent tous à G."
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Niveau 0 : <strong>A</strong> (distance 0).</li><li>Niveau 1 : <strong>B</strong> et <strong>C</strong> (distance 1).</li><li>Niveau 2 : depuis B on découvre <strong>D</strong> et <strong>E</strong>, depuis C on découvre <strong>F</strong> (distance 2).</li><li>Niveau 3 : <strong>G</strong>, découvert depuis D (distance 3). Quand E et F seront traités, G sera déjà marqué : on ne l'ajoute pas une deuxième fois.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le plus court chemin de A à G compte donc 3 arêtes, par exemple A → B → D → G. Pour reconstruire le chemin, il suffit de noter pour chaque sommet <strong>depuis qui</strong> on l'a découvert, puis de remonter la chaîne depuis l'arrivée.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En Python"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import deque\n\ndef bfs(graphe, depart):\n    distance = {depart: 0}\n    file = deque([depart])\n    while file:\n        u = file.popleft()\n        for v in graphe[u]:\n            if v not in distance:\n                distance[v] = distance[u] + 1\n                file.append(v)\n    return distance"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le dictionnaire <code>distance</code> sert à la fois de marque « visité » et de résultat. On utilise <code>deque</code> plutôt qu'une liste : retirer en tête d'une liste décale tous les éléments, ce qui rendrait l'algorithme beaucoup plus lent sur les gros graphes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Complexité"
+   },
+   {
+    "type": "html",
+    "html": "<p>BFS coûte <strong>O(V + E)</strong> : chaque sommet entre et sort de la file une seule fois, et chaque arête est examinée une fois (deux fois si le graphe n'est pas orienté, ce qui ne change rien à l'ordre de grandeur). C'est <strong>linéaire</strong> : doubler la taille du graphe double à peu près le temps. En mémoire, il faut O(V) pour la file et les distances.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Avantage :</strong> simple, rapide, et il trouve le plus court chemin dès que toutes les étapes coûtent pareil.</li><li><strong>Limite principale : les arêtes pondérées.</strong> Si une route fait 2 km et l'autre 50, BFS compte les étapes, pas les kilomètres : il peut te proposer un chemin « court » en nombre d'arêtes mais très long en distance. Dans ce cas, il faut <strong>Dijkstra</strong>, qui est en quelque sorte un BFS où la file est remplacée par une file de priorité.</li><li><strong>Limite mémoire :</strong> sur un graphe immense, la file peut contenir tout un niveau d'un coup, ce qui peut faire beaucoup de sommets.</li><li>Son cousin, le <strong>parcours en profondeur (DFS)</strong>, remplace la file par une pile : il fonce dans une direction avant de revenir en arrière. Utile pour d'autres choses, mais il ne garantit pas le chemin le plus court.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Sur une grille de jeu — cases libres, murs, unité qui avance case par case — BFS est souvent le premier outil à sortir : zones de déplacement, propagation d'un effet, recherche de la case libre la plus proche. Simple, prévisible, et presque impossible à rater."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia (français) : <a href=\"https://fr.wikipedia.org/wiki/Algorithme_de_parcours_en_largeur\">https://fr.wikipedia.org/wiki/Algorithme_de_parcours_en_largeur</a></li><li>Wikipédia (anglais, historique détaillé) : <a href=\"https://en.wikipedia.org/wiki/Breadth_first_search\">https://en.wikipedia.org/wiki/Breadth_first_search</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "casaos",
   "titre": "CasaOS : ton cloud personnel open source en une commande",
   "resume": "CasaOS : ton cloud personnel open source en une commande CasaOS est un cloud personnel open source créé par IceWhale (l'équipe du ZimaBoard). Tu l'installes sur un vieux PC, un min…",
@@ -8554,6 +8661,85 @@
   "source": "mon-blog"
  },
  {
+  "slug": "kanban",
+  "titre": "Kanban : un tableau, des cartes, et finir avant de commencer",
+  "resume": "Kanban : un tableau, des cartes, et finir avant de commencer Kanban est une méthode de gestion du travail qui repose sur deux idées : rendre le travail visible sur un tableau, et l…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "kanban",
+   "agile",
+   "gestion-de-projet",
+   "productivite",
+   "wip",
+   "methodes"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>Kanban</strong> est une méthode de gestion du travail qui repose sur deux idées : <strong>rendre le travail visible</strong> sur un tableau, et <strong>limiter le nombre de tâches en cours</strong> en même temps. Chaque tâche est une <strong>carte</strong> qui avance de colonne en colonne, de « À faire » jusqu'à « Terminé ». Le mot japonais <em>kanban</em> (看板) signifie « panneau » ou « étiquette visuelle » — et ce n'est pas un hasard, tout commence par des cartes en papier dans une usine.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans les <strong>années 1950</strong>, chez <strong>Toyota</strong>, l'ingénieur <strong>Taiichi Ohno</strong> cherche à éliminer le gaspillage (<em>muda</em>) dans la production automobile. Au lieu de fabriquer des pièces en grandes quantités et de les stocker, chaque poste de travail ne produit que ce que le poste suivant lui demande. Le signal, c'est une carte physique qui circule entre les postes : quand un poste a besoin de pièces, il envoie un kanban en amont, qui lance la production. C'est le <strong>flux tiré</strong> (<em>pull</em>) : le travail est déclenché par la demande réelle, pas poussé par une planification centrale — comme un rayon de supermarché réapprovisionné au rythme où les clients se servent. Ce système devient un pilier du <strong>Toyota Production System</strong> et de la production <strong>juste-à-temps</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le passage au logiciel vient beaucoup plus tard : <strong>David J. Anderson</strong>, alors chez Microsoft puis Corbis, adapte ces idées au travail de connaissance dans les années 2000, les présente à la communauté agile en <strong>2007</strong>, et les formalise dans son livre <em>Kanban: Successful Evolutionary Change for Your Technology Business</em> (<strong>2010</strong>). C'est la <strong>méthode Kanban</strong> telle qu'on la connaît aujourd'hui.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment ça marche"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un tableau Kanban a au minimum trois colonnes — <strong>À faire</strong>, <strong>En cours</strong>, <strong>Terminé</strong> — mais tu y mets les étapes réelles de ton processus : par exemple « À faire », « En développement », « En relecture », « En test », « Terminé ». Chaque tâche est une carte qui se déplace de gauche à droite. Anderson résume la méthode en <strong>six pratiques</strong> : visualiser le travail, limiter le travail en cours, gérer le flux, rendre les règles explicites, installer des boucles de retour, et améliorer le système par petites expériences.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La pratique qui change tout, c'est la <strong>limite de WIP</strong> (<em>work in progress</em>, travail en cours) : chaque colonne a un nombre maximum de cartes. Si « En cours » est plafonné à trois, personne ne démarre une quatrième tâche avant d'en avoir terminé une. Ça semble contre-intuitif — on irait plus vite en commençant tout ? — mais c'est l'inverse : dix tâches commencées et aucune terminée, c'est du stock, pas du progrès. La limite force à <strong>finir avant de commencer</strong>, et quand on ne peut plus rien démarrer, on aide à débloquer ce qui est coincé. C'est exactement le flux tiré de Toyota : l'aval « tire » le travail quand il a de la place, au lieu que l'amont le « pousse ».</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autre différence avec Scrum : <strong>pas de sprints</strong>. Les tâches entrent au fil de l'eau, quand une place se libère, et sortent dès qu'elles sont finies. On mesure le flux : combien de cartes terminées par semaine (<strong>débit</strong>), et combien de temps une carte passe dans le système (<strong>temps de cycle</strong>).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple concret"
+   },
+   {
+    "type": "p",
+    "texte": "Prends un projet personnel, par exemple ton homelab ou un jeu en développement. Ton tableau : « Idées », « À faire », « En cours (max 2) », « À tester », « Terminé ». Tu as envie de tout faire à la fois : un nouvel écran, un correctif, une migration de conteneur, un article de blog. La limite de 2 en cours t'oblige à choisir, et surtout à terminer l'écran commencé avant d'ouvrir le chantier suivant. En une semaine, tu vois honnêtement ce qui avance et ce qui stagne dans « À tester » depuis trop longtemps. Un tableau physique avec des notes autocollantes fait très bien l'affaire ; sinon, les outils ne manquent pas, de Trello aux tableaux intégrés à ton Gitea ou ton Nextcloud."
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites, honnêtement"
+   },
+   {
+    "type": "p",
+    "texte": "Les avantages : c'est simple à démarrer — tu pars de ton processus actuel au lieu de tout réorganiser —, ça rend les blocages visibles, et ça convient très bien au travail qui arrive en continu (support, maintenance, projets personnels). Les limites : sans limites de WIP respectées, ce n'est qu'une liste de tâches déguisée. Kanban ne dit pas non plus quelles tâches choisir ni dans quel ordre : la priorisation reste ton affaire. Et pour un projet avec une date de livraison ferme et un périmètre fixe, le découpage en sprints de Scrum peut mieux convenir."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque jongle avec plus de tâches qu'il ne peut en terminer — une équipe logicielle, un homelab, ou simplement ta propre liste de projets. Trois colonnes, une limite honnête, et la discipline de finir : c'est tout, et c'est déjà beaucoup."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/Kanban\">https://fr.wikipedia.org/wiki/Kanban</a></li><li>Kanban University (méthode Kanban, David J. Anderson) : <a href=\"https://kanban.university/\">https://kanban.university/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "kasm-workspaces",
   "titre": "Kasm Workspaces : des bureaux et des navigateurs jetables dans ton navigateur",
   "resume": "Kasm Workspaces : des bureaux et des navigateurs jetables dans ton navigateur Kasm Workspaces transforme des conteneurs Docker en bureaux Linux, navigateurs ou applications uniques…",
@@ -8633,6 +8819,505 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://kasmweb.com\">https://kasmweb.com</a></li><li>Documentation : <a href=\"https://kasm.com/docs/\">https://kasm.com/docs/</a></li><li>Suivi des problèmes (GitHub) : <a href=\"https://github.com/kasmtech/workspaces-issues\">https://github.com/kasmtech/workspaces-issues</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "algorithme-a-etoile",
+  "titre": "L'algorithme A* : Dijkstra avec un sens de l'orientation",
+  "resume": "L'algorithme A : Dijkstra avec un sens de l'orientation A\\ (on prononce « A étoile ») est l'algorithme de pathfinding le plus connu des jeux vidéo : c'est lui qui fait contourner l…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "a-etoile",
+   "algorithmes",
+   "graphes",
+   "pathfinding",
+   "jeux",
+   "python"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>A\\</strong>* (on prononce « A étoile ») est l'algorithme de <strong>pathfinding</strong> le plus connu des jeux vidéo : c'est lui qui fait contourner les obstacles à tes unités, trouver le chemin dans un labyrinthe ou guider un personnage jusqu'à sa cible sans explorer toute la carte. Son idée : prendre l'algorithme de <strong>Dijkstra</strong>, qui explore dans toutes les directions, et lui ajouter un <strong>sens de l'orientation</strong> pour foncer d'abord vers le but.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>A\\* a été publié en <strong>1968</strong> par <strong>Peter Hart</strong>, <strong>Nils Nilsson</strong> et <strong>Bertram Raphael</strong>, au <strong>Stanford Research Institute</strong> (SRI), pour <strong>Shakey</strong>, un robot mobile qui devait planifier ses déplacements parmi les obstacles.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'idée : g + h"
+   },
+   {
+    "type": "p",
+    "texte": "Pour chaque sommet, A\\* calcule trois nombres :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>g</strong> : le coût réel du chemin déjà parcouru, du départ jusqu'ici. C'est le nombre que Dijkstra utilise.</li><li><strong>h</strong> : l'<strong>heuristique</strong>, une estimation du coût restant jusqu'au but. Sur une carte, c'est souvent la distance à vol d'oiseau, ou la <strong>distance de Manhattan</strong> sur une grille (le nombre de cases en horizontal plus vertical).</li><li><strong>f = g + h</strong> : l'estimation du coût total du trajet en passant par ce sommet.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>A\\* explore toujours en premier le sommet avec le plus petit <strong>f</strong> : celui qui promet le trajet complet le plus court. Les sommets qui s'éloignent du but voient leur h grandir et attendent leur tour — souvent indéfiniment, parce qu'on s'arrête dès que le but est atteint.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment ça marche, étape par étape"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>On met le départ dans une <strong>file de priorité</strong> triée par f, avec g = 0.</li><li>On retire le sommet avec le plus petit f. Si c'est le but, on a fini : on reconstruit le chemin en remontant les prédécesseurs.</li><li>Sinon, pour chaque voisin, on calcule le nouveau g. S'il est meilleur que celui connu, on met à jour le voisin, son f, et on l'ajoute à la file.</li><li>On recommence jusqu'à atteindre le but ou vider la file (pas de chemin).</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est exactement Dijkstra, sauf que la file trie par <strong>f</strong> au lieu de trier par <strong>g</strong>. D'ailleurs, si h vaut toujours 0, A\\<em> </em>devient* Dijkstra.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un petit exemple chiffré"
+   },
+   {
+    "type": "p",
+    "texte": "Un graphe avec un départ S, un but G, et des heuristiques h entre parenthèses : S–A = 2 (h de A = 3), S–B = 4 (h de B = 3), A–C = 2 (h de C = 1), B–C = 1, C–G = 2, A–G = 7."
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>On part de S (g = 0). Voisins : A avec g = 2, f = 2 + 3 = <strong>5</strong> ; B avec g = 4, f = 4 + 3 = <strong>7</strong>.</li><li>On traite A (f = 5) : C obtient g = 4, f = 4 + 1 = <strong>5</strong> ; G obtient g = 9, f = 9.</li><li>On traite C (f = 5) : G s'améliore à g = 6, f = <strong>6</strong>.</li><li>Le prochain dans la file est G (f = 6), avant B (f = 7). On s'arrête : chemin S → A → C → G, coût 6, sans jamais avoir exploré B.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Dijkstra, lui, aurait aussi traité B avant de conclure. Sur un petit graphe, la différence est minuscule ; sur une grande carte de jeu, c'est souvent ce qui rend le calcul instantané."
+   },
+   {
+    "type": "h2",
+    "texte": "La condition qui garantit l'optimalité"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout repose sur la qualité de l'heuristique. Si h <strong>ne surestime jamais</strong> le coût réel restant, on dit qu'elle est <strong>admissible</strong>, et A\\* garantit alors de trouver le chemin optimal. La distance à vol d'oiseau est admissible : aucun trajet réel ne peut être plus court que la ligne droite. La distance de Manhattan l'est aussi, si on se déplace case par case sans diagonales.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Si h surestime, A\\* peut rater un meilleur chemin : plus rapide, mais approximatif — un compromis que certains jeux acceptent volontiers."
+   },
+   {
+    "type": "h2",
+    "texte": "Complexité"
+   },
+   {
+    "type": "html",
+    "html": "<p>Il n'y a pas de formule unique : tout dépend de l'heuristique. Dans le pire cas — h = 0 ou heuristique inutile — A\\* explore autant que Dijkstra, soit <strong>O((V + E) log V)</strong> avec un tas binaire sur un graphe explicite. Avec une bonne heuristique, il n'explore qu'un corridor étroit vers le but, et le nombre de sommets visités chute énormément. En mémoire, il faut garder la file et les sommets visités, ce qui peut peser sur de très grandes cartes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Avantage :</strong> optimal comme Dijkstra (heuristique admissible), mais généralement beaucoup plus rapide quand on vise un but précis. Les jeux 4X et de stratégie l'utilisent pour déplacer leurs unités sur une grille aux terrains de coûts différents — plaine, forêt, montagne — sans balayer toute la carte.</li><li><strong>Limite :</strong> il faut une bonne heuristique, adaptée au problème. Mal choisie, elle ne sert à rien ou casse l'optimalité.</li><li><strong>Limite :</strong> comme Dijkstra, il n'aime pas les poids négatifs ; et pour beaucoup d'unités vers la même destination, d'autres approches (cartes de flux) peuvent battre mille A\\* séparés.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En résumé : Dijkstra répond à « quels sont les plus courts chemins partout ? », A\\<em> répond à « quel est le plus court chemin </em>là-bas* ? ». Quand tu sais où tu vas, autant regarder dans la bonne direction.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/Algorithme_A*\">https://fr.wikipedia.org/wiki/Algorithme_A*</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "algorithme-dijkstra",
+  "titre": "L'algorithme de Dijkstra : le plus court chemin, pas à pas",
+  "resume": "L'algorithme de Dijkstra : le plus court chemin, pas à pas Tu as une carte, des routes avec des distances, et tu veux le trajet le plus court entre deux points. C'est exactement le…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "dijkstra",
+   "algorithmes",
+   "graphes",
+   "plus-court-chemin",
+   "python"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Tu as une carte, des routes avec des distances, et tu veux le trajet le plus court entre deux points. C'est exactement le problème que résout <strong>l'algorithme de Dijkstra</strong>. On modélise la carte comme un <strong>graphe</strong> : des <strong>sommets</strong> (les villes, les carrefours, les bureaux de poste) reliés par des <strong>arêtes</strong> qui portent un <strong>poids</strong> — une distance, un temps, un coût. Dijkstra calcule, depuis un sommet de départ, la distance minimale vers tous les autres sommets.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'algorithme porte le nom de l'informaticien néerlandais <strong>Edsger Dijkstra</strong>, qui l'a publié en <strong>1959</strong>. Plus de soixante ans plus tard, il reste partout : calcul d'itinéraires, routage réseau (le protocole <strong>OSPF</strong> s'en sert pour choisir ses routes), et déplacement d'unités dans les jeux de stratégie.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Imagine, par exemple, une tournée de livraison de colis entre bureaux de poste en Abitibi : chaque bureau est un sommet, chaque route un poids en kilomètres ou en minutes. Dijkstra ne planifie pas toute la tournée — ça, c'est un autre problème, on y reviendra dans un autre article — mais il répond parfaitement à la question « quel est le chemin le plus court d'ici à là ? »."
+   },
+   {
+    "type": "h2",
+    "texte": "L'idée en une phrase"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dijkstra avance comme une tache d'huile : il explore toujours en premier le sommet <strong>le plus proche du départ</strong> parmi ceux dont la distance n'est pas encore fixée. Quand il choisit ce sommet, sa distance est définitive — aucun autre chemin ne pourra faire mieux, puisque tous les autres candidats sont déjà plus loin et que les poids sont positifs.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment ça marche, étape par étape"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>On note la distance du départ : <strong>0</strong>. Toutes les autres sont à <strong>l'infini</strong> (on ne sait pas encore).</li><li>On prend le sommet non traité avec la plus petite distance connue. Au début, c'est le départ.</li><li>Pour chaque voisin, on calcule la distance en passant par ce sommet. Si elle est meilleure que celle notée, on la remplace : c'est la <strong>relaxation</strong>.</li><li>On marque le sommet comme traité, et on recommence à l'étape 2 jusqu'à ce qu'il n'en reste plus.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En pratique, on utilise une <strong>file de priorité</strong> (un tas) pour toujours ressortir le sommet le plus proche sans tout balayer.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un petit exemple chiffré"
+   },
+   {
+    "type": "p",
+    "texte": "Cinq sommets, A le départ. Les arêtes : A–B = 4, A–C = 2, C–B = 1, B–D = 5, C–D = 8, C–E = 10, D–E = 2."
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Départ A (0) : B passe à 4, C passe à 2.</li><li>On traite C (2), le plus proche : B s'améliore à 2 + 1 = <strong>3</strong> (mieux que 4 !), D passe à 10, E à 12.</li><li>On traite B (3) : D s'améliore à 3 + 5 = <strong>8</strong>.</li><li>On traite D (8) : E s'améliore à 8 + 2 = <strong>10</strong>.</li><li>On traite E (10). Terminé.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Résultat : C à 2, B à 3, D à 8, E à 10. Le chemin vers E est A → C → B → D → E. Remarque le piège évité : l'arête directe A–B (4) semblait bonne, mais passer par C donne 3. C'est pour ça qu'on ne fige jamais une distance avant son tour."
+   },
+   {
+    "type": "h2",
+    "texte": "En Python"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import heapq\n\ndef dijkstra(graphe, depart):\n    dist = {depart: 0}\n    file = [(0, depart)]\n    while file:\n        d, u = heapq.heappop(file)\n        if d > dist.get(u, float(\"inf\")):\n            continue  # entrée périmée dans le tas\n        for v, poids in graphe[u]:\n            nd = d + poids\n            if nd < dist.get(v, float(\"inf\")):\n                dist[v] = nd\n                heapq.heappush(file, (nd, v))\n    return dist"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le graphe est un dictionnaire : chaque sommet pointe vers une liste de couples (voisin, poids). Le test <code>if d &gt; dist...</code> écarte les anciennes entrées du tas devenues inutiles après une amélioration.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Complexité"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec un <strong>tas binaire</strong> comme file de priorité, la complexité est <strong>O((V + E) log V)</strong>, où <strong>V</strong> est le nombre de sommets et <strong>E</strong> le nombre d'arêtes. Chaque sommet sort du tas une fois, chaque arête peut provoquer une insertion, et chaque opération sur le tas coûte log V. C'est largement assez rapide pour des cartes de millions de sommets.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Avantage :</strong> il donne les plus courts chemins vers <em>tous</em> les sommets en une seule passe, et le résultat est garanti optimal.</li><li><strong>Limite principale : les poids négatifs sont interdits.</strong> Si une arête peut « rembourser » de la distance, le raisonnement s'effondre : un sommet déjà traité pourrait être amélioré après coup. Pour les poids négatifs, il faut <strong>Bellman-Ford</strong>, plus lent.</li><li><strong>Limite pratique :</strong> Dijkstra explore dans toutes les directions, même à l'opposé de ta destination. Quand on vise un seul but, <strong>A\\</strong>* fait mieux en se laissant guider — ce sera le sujet d'un autre article.</li><li>Si toutes les arêtes valent 1, Dijkstra est du luxe : le <strong>parcours en largeur (BFS)</strong> fait le même travail plus simplement.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans un jeu 4X ou de stratégie, c'est le même principe : les cases de la carte sont des sommets, entrer dans une forêt coûte plus cher qu'une plaine, et l'unité suit le chemin de moindre coût. Dijkstra est l'outil de base derrière ce genre de <strong>pathfinding</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/Algorithme_de_Dijkstra\">https://fr.wikipedia.org/wiki/Algorithme_de_Dijkstra</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "methode-agile",
+  "titre": "La méthode agile : livrer petit, livrer souvent, s'adapter",
+  "resume": "La méthode agile : livrer petit, livrer souvent, s'adapter La méthode agile n'est pas une méthode unique : c'est une façon de travailler qui consiste à livrer un projet par petits…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "agile",
+   "manifeste-agile",
+   "scrum",
+   "kanban",
+   "xp",
+   "gestion-de-projet",
+   "methodes"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>La <strong>méthode agile</strong> n'est pas une méthode unique : c'est une <strong>façon de travailler</strong> qui consiste à livrer un projet par petits morceaux fonctionnels, à recueillir des retours tôt, et à accepter que les besoins changent en cours de route. Au lieu de tout spécifier d'avance puis de coder pendant des mois avant de découvrir que ce n'est pas ce qu'il fallait, tu avances par <strong>itérations courtes</strong> et tu ajustes.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout part d'un texte très court : le <strong>Manifeste pour le développement agile de logiciels</strong>, rédigé en <strong>février 2001</strong> à <strong>Snowbird</strong>, une station de ski de l'Utah, par <strong>17 praticiens</strong> du logiciel — parmi eux <strong>Kent Beck</strong> (Extreme Programming), <strong>Jeff Sutherland</strong> et <strong>Ken Schwaber</strong> (Scrum), <strong>Martin Fowler</strong>, <strong>Ward Cunningham</strong> ou <strong>Robert C. Martin</strong>. Ils réagissaient aux méthodes « lourdes » de l'époque, très documentées, où le client ne voyait le produit qu'à la toute fin. Le manifeste tient en quatre valeurs et douze principes, et il est toujours en ligne sur agilemanifesto.org.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre valeurs"
+   },
+   {
+    "type": "p",
+    "texte": "Le manifeste dit ce qu'on privilégie — sans dire que le reste n'a aucune valeur :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Les individus et leurs interactions</strong> plus que les processus et les outils.</li><li><strong>Un logiciel fonctionnel</strong> plus qu'une documentation exhaustive.</li><li><strong>La collaboration avec le client</strong> plus que la négociation contractuelle.</li><li><strong>L'adaptation au changement</strong> plus que le suivi d'un plan.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les <strong>douze principes</strong> déclinent ces valeurs : satisfaire le client en livrant tôt et régulièrement, accueillir les changements même tardifs, livrer un logiciel fonctionnel toutes les quelques semaines, mesurer l'avancement au logiciel qui marche plutôt qu'aux documents produits, et, à intervalles réguliers, réfléchir à sa façon de travailler pour l'améliorer (la fameuse <strong>rétrospective</strong>).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment ça marche en pratique"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le manifeste ne prescrit aucun processus : ce sont des <strong>cadres de travail</strong> (<em>frameworks</em>) qui le mettent en pratique, chacun à sa façon :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Scrum</strong> : le travail est découpé en <strong>sprints</strong> de une à quatre semaines. Une liste priorisée de tâches (le <em>backlog</em>), une réunion quotidienne courte, une démonstration à la fin du sprint, une rétrospective. Des rôles définis : <em>Product Owner</em>, <em>Scrum Master</em>, équipe de développement.</li><li><strong>Kanban</strong> : pas de sprints, un <strong>flux continu</strong>. Un tableau de colonnes, des cartes qui avancent, et une limite au nombre de tâches en cours en même temps. (Il a son propre article ici.)</li><li><strong>XP</strong> (<strong>Extreme Programming</strong>) : l'accent sur les pratiques techniques — <strong>tests automatisés</strong>, <strong>programmation en binôme</strong>, intégration continue, petites livraisons fréquentes.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "En vrai, beaucoup d'équipes mélangent : un tableau Kanban, des rétrospectives façon Scrum, des tests façon XP. L'important n'est pas l'étiquette, c'est la boucle courte : faire, montrer, apprendre, ajuster."
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple concret"
+   },
+   {
+    "type": "p",
+    "texte": "Imagine que tu développes un jeu, disons un 4X spatial dans Godot. En mode « cascade », tu écrirais un document de conception complet — économie, combats, diplomatie, interface — puis tu coderais six mois avant de jouer une première partie. En mode agile, tu commences par le plus petit morceau jouable : une carte, une planète, un bouton « tour suivant ». Tu joues, tu vois ce qui cloche, tu ajoutes les vaisseaux, puis les chantiers navals, un écran à la fois. Chaque étape est un jeu qui fonctionne, et tes choix de conception profitent de ce que la version précédente t'a appris. C'est la même logique pour un homelab : un service à la fois, testé, plutôt qu'une grande migration d'un bloc."
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites, honnêtement"
+   },
+   {
+    "type": "p",
+    "texte": "Les avantages : tu découvres les erreurs tôt, quand elles coûtent peu ; le produit colle mieux au besoin réel, parce que le besoin se précise en voyant quelque chose fonctionner ; la motivation tient mieux avec des résultats visibles chaque semaine. Les limites : l'agile demande un client (ou un utilisateur) disponible pour donner des retours, sinon la boucle tourne à vide. Il rend les estimations à long terme difficiles — « ce sera prêt quand ? » n'a pas de réponse nette. Et dans certaines organisations, il a dégénéré en réunions et en rituels vidés de leur sens : le tableau est là, l'adaptation, non. L'agile n'est pas non plus adapté à tout : un pont ou un système embarqué critique ne se livrent pas par itérations approximatives."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour tout projet où tu ne sais pas exactement, au départ, à quoi ressemblera le résultat final — ce qui, honnêtement, couvre la plupart des projets logiciels, et pas mal de projets personnels. Commence petit : une liste priorisée, des livraisons fréquentes, un moment pour réfléchir à ce qui a marché. Le reste est affaire de goût."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Le Manifeste agile (texte officiel, traduit en français) : <a href=\"https://agilemanifesto.org/iso/fr/manifesto.html\">https://agilemanifesto.org/iso/fr/manifesto.html</a></li><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/M%C3%A9thode_agile\">https://fr.wikipedia.org/wiki/M%C3%A9thode_agile</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "methode-merise",
+  "titre": "La méthode Merise : concevoir une base de données avant de coder",
+  "resume": "La méthode Merise : concevoir une base de données avant de coder Merise est une méthode française d' analyse et de conception des systèmes d'information . Son idée centrale est sim…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "merise",
+   "base-de-donnees",
+   "conception",
+   "mcd",
+   "sql",
+   "methodes"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>Merise</strong> est une méthode française d'<strong>analyse et de conception des systèmes d'information</strong>. Son idée centrale est simple : avant d'écrire le moindre code, tu décris séparément <strong>les données</strong> (ce que le système doit retenir) et <strong>les traitements</strong> (ce qu'il doit en faire), et tu descends par étapes du plus abstrait au plus concret, jusqu'au script SQL. C'est une méthode de conception, pas un langage ni un logiciel.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Elle naît à la fin des années 1970 : en <strong>1977</strong>, le <strong>ministère de l'Industrie</strong> constitue un groupe de travail pour doter les grands projets informatiques français d'une méthode commune, avec des sociétés de services et le CETE d'Aix-en-Provence, où <strong>Hubert Tardieu</strong> est l'expert en bases de données. La méthode voit le jour en <strong>1978</strong>, puis se diffuse au début des années 1980 ; l'ouvrage de référence, <em>La méthode Merise</em> de Tardieu, <strong>Arnold Rochfeld</strong> et <strong>René Colletti</strong>, paraît en <strong>1983</strong>. Le nom renvoie au <strong>merisier</strong>, le cerisier sauvage qui ne donne de bons fruits qu'une fois greffé : la méthode se « greffe » sur l'organisation qu'elle informatise. Elle s'appuie sur le modèle relationnel d'<strong>Edgar F. Codd</strong> (1970) et le modèle entité-association de <strong>Peter Chen</strong> (1976).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À quoi ça sert"
+   },
+   {
+    "type": "html",
+    "html": "<p>Merise sert à ne pas découvrir tes erreurs de conception une fois la base remplie. Une table mal pensée — une information répétée partout, une relation oubliée — coûte cher à corriger quand l'application tourne déjà. En modélisant d'abord sur papier, tu peux montrer le schéma à quelqu'un qui ne connaît rien au SQL et lui demander : « Est-ce que c'est bien comme ça que ça marche chez toi ? » C'est encore aujourd'hui la partie la plus vivante de Merise en France : le <strong>MCD</strong> et ses règles de passage aux tables, enseignés dans tous les BTS SIO.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment ça marche : trois niveaux"
+   },
+   {
+    "type": "p",
+    "texte": "Merise découpe la conception en niveaux, du conceptuel au physique :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Niveau conceptuel</strong> : quelles données, quelles règles ? Le <strong>MCD</strong> (<strong>modèle conceptuel des données</strong>) décrit des <strong>entités</strong> (un client, un livre), leurs <strong>propriétés</strong> et les <strong>associations</strong> entre elles, avec des <strong>cardinalités</strong> qui disent combien : un client passe 0 à n commandes, une commande appartient à 1 seul client. Aucune technique là-dedans : le MCD serait le même avec MySQL, PostgreSQL ou des fiches cartonnées.</li><li><strong>Niveau logique</strong> : comment ranger ça dans des tables ? Le <strong>MLD</strong> (<strong>modèle logique des données</strong>) transforme le MCD en tables avec <strong>clés primaires</strong> et <strong>clés étrangères</strong>, selon des règles de passage précises. On suppose une base relationnelle, sans dire laquelle.</li><li><strong>Niveau physique</strong> : comment créer ça dans tel SGBD ? Le <strong>MPD</strong> (<strong>modèle physique des données</strong>), c'est le script SQL concret : types, contraintes, index, pour PostgreSQL, MariaDB ou SQLite.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En parallèle, les traitements ont leurs propres modèles : le <strong>MCT</strong> (<strong>modèle conceptuel des traitements</strong>) décrit les <strong>opérations</strong> déclenchées par des <strong>événements</strong> (« quand une commande est validée, on décrémente le stock »), sans dire qui les fait ni comment. Le <strong>MOT</strong> (modèle organisationnel des traitements) ajoute ensuite qui fait quoi, où et quand.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple concret"
+   },
+   {
+    "type": "html",
+    "html": "<p>Imagine que tu te fais une petite application pour gérer ta collection de jeux vidéo. Au niveau conceptuel, tu poses deux entités : <strong>JEU</strong> (titre, année, genre) et <strong>PLATEFORME</strong> (nom). Un jeu peut exister sur plusieurs plateformes, une plateforme accueille plusieurs jeux : association « n à n ». Le MLD transforme ça en trois tables : <code>jeu</code>, <code>plateforme</code>, et une table de liaison <code>jeu_plateforme</code> avec les deux clés étrangères. Le MPD, lui, devient le <code>CREATE TABLE</code> que tu exécutes dans ton SQLite ou ton PostgreSQL. Trois minutes de crayon t'ont évité le piège classique : une colonne « plateformes » avec « PC, Switch, PS5 » en texte libre, impossible à filtrer proprement ensuite.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites, honnêtement"
+   },
+   {
+    "type": "p",
+    "texte": "Les avantages : une démarche rigoureuse, un vocabulaire commun, des schémas lisibles par les non-techniciens, et des bases de données propres dès le départ. Les limites : Merise complète, avec ses six modèles, est lourde — elle vient de l'ère des grands projets en cascade, où l'on spécifiait tout avant de coder quoi que ce soit. Pour un petit projet personnel, tu n'utiliseras que le MCD, peut-être le MLD, et c'est très bien ainsi. Elle ne dit rien non plus sur l'interface, l'expérience utilisateur ou l'organisation du travail : pour ça, regarde du côté des méthodes agiles."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque conçoit une base de données qui doit durer : un homelab qui grandit, une application de gestion, un suivi d'inventaire. Apprends le MCD et les cardinalités, c'est l'essentiel ; le reste vient quand le projet grossit."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/Merise\">https://fr.wikipedia.org/wiki/Merise</a></li><li>FAQ Merise de Developpez.com : <a href=\"https://merise.developpez.com/faq/?page=Generalites\">https://merise.developpez.com/faq/?page=Generalites</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "tsp-voyageur-de-commerce",
+  "titre": "Le problème du voyageur de commerce : simple à énoncer, redoutable à résoudre",
+  "resume": "Le problème du voyageur de commerce : simple à énoncer, redoutable à résoudre Voici un problème que tout le monde comprend en dix secondes : tu dois visiter une liste de villes, pa…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "tsp",
+   "optimisation",
+   "algorithmes",
+   "graphes",
+   "logistique"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Voici un problème que tout le monde comprend en dix secondes : tu dois visiter une liste de villes, passer <strong>une seule fois</strong> dans chacune, et revenir à ton point de départ, en parcourant la <strong>plus courte distance totale</strong> possible. C'est le <strong>problème du voyageur de commerce</strong>, ou <strong>TSP</strong> pour <em>Travelling Salesman Problem</em>. Et c'est l'un des problèmes les plus célèbres — et les plus têtus — de l'informatique.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La formulation moderne date des <strong>années 1930</strong> : à Vienne, le mathématicien <strong>Karl Menger</strong> parle du « problème du messager », en remarquant qu'il se pose en pratique à chaque facteur et à bien des voyageurs. Il note déjà le piège : aller toujours vers la ville la plus proche ne donne pas, en général, la tournée la plus courte.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Imagine, par exemple, une tournée de livraison entre bureaux de poste en Abitibi : un dépôt, une série d'arrêts, et le retour au dépôt. Dans quel ordre visiter les arrêts pour rouler le moins possible ? C'est exactement un TSP. La vraie vie ajoute des contraintes — horaires, capacité du camion, routes fermées — mais le cœur du problème est là."
+   },
+   {
+    "type": "h2",
+    "texte": "Pourquoi c'est si dur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le réflexe naturel : essayer toutes les tournées et garder la meilleure. C'est la <strong>force brute</strong>. Pour n villes, le départ étant fixé, il y a <strong>(n − 1)! / 2</strong> tournées distinctes (chaque tournée comptée une fois, pas deux : le sens inverse donne la même longueur).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>5 villes : 12 tournées. Trivial.</li><li>10 villes : 181 440. Encore facile.</li><li>20 villes : environ 6 × 10¹⁶. Même à un milliard de tournées par seconde, il faudrait des années.</li><li>25 villes : plus de 3 × 10²³. Oublie ça.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est l'<strong>explosion combinatoire</strong> : chaque ville ajoutée multiplie le travail. En <strong>1972</strong>, <strong>Richard Karp</strong> a montré que la version décision du problème (« existe-t-il une tournée de longueur au plus L ? ») est <strong>NP-complète</strong>, et le problème d'optimisation est <strong>NP-difficile</strong> : on ne connaît aucun algorithme qui le résolve exactement et rapidement dans tous les cas, et la plupart des chercheurs pensent qu'il n'en existe pas. C'est lié à la grande question ouverte <strong>P contre NP</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un petit exemple chiffré"
+   },
+   {
+    "type": "p",
+    "texte": "Cinq arrêts, A le dépôt, distances en kilomètres : A–B = 1, A–C = 4, A–D = 4, A–E = 8, B–C = 5, B–D = 6, B–E = 9, C–D = 4, C–E = 5, D–E = 8."
+   },
+   {
+    "type": "html",
+    "html": "<p>L'heuristique du <strong>plus proche voisin</strong> — toujours aller à l'arrêt non visité le plus proche — donne : A → B (1), B → C (5), C → D (4), D → E (8), retour E → A (8). Total : <strong>26 km</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Mais la tournée A → B → C → E → D → A fait 1 + 5 + 5 + 8 + 4 = <strong>23 km</strong>. Le choix « évident » C → D a coincé E loin de tout à la fin. C'est exactement le piège que Menger signalait en 1930. Et remarque : on peut réparer la première tournée en inversant un segment — remplacer C → D → E → A par C → E → D → A. C'est le principe de l'amélioration <strong>2-opt</strong> : retirer deux arêtes, reconnecter dans l'autre sens, garder si c'est meilleur, répéter.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les méthodes exactes"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand il faut la réponse optimale prouvée, on fait mieux que la force brute. L'algorithme de <strong>Held-Karp</strong> (1962, <strong>Michael Held</strong> et <strong>Richard Karp</strong>, et indépendamment <strong>Richard Bellman</strong>) utilise la <strong>programmation dynamique</strong> : au lieu de réessayer les mêmes débuts de tournée des millions de fois, il note les meilleurs résultats pour chaque sous-ensemble de villes. Complexité : <strong>O(n² · 2ⁿ)</strong>. C'est immensément mieux que (n − 1)! — mais ça reste exponentiel : vers 30 villes, ça devient déjà très lourd, et la mémoire suit la même courbe.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Les solveurs exacts modernes prouvent l'optimalité de tournées de dizaines de milliers de villes, mais ce sont des machines de guerre, pas des programmes du dimanche."
+   },
+   {
+    "type": "h2",
+    "texte": "Les méthodes approchées"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour les tournées réelles — livraison, ramassage, perçage de circuits imprimés, ordre de visite dans un entrepôt — on accepte presque toujours une tournée <strong>très bonne</strong> plutôt que <strong>prouvée optimale</strong> :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Plus proche voisin</strong> : rapide, mais peut finir loin de l'optimum, comme dans l'exemple.</li><li><strong>2-opt et 3-opt</strong> : améliorations locales qui défont les croisements et les mauvais enchaînements. Le couple plus proche voisin + 2-opt est un classique simple et efficace.</li><li><strong>Recuit simulé, algorithmes génétiques, Lin-Kernighan</strong> : des méthodes plus poussées qui explorent intelligemment l'espace des tournées et frôlent souvent l'optimum à quelques pourcents près.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Exact ou approché ?"
+   },
+   {
+    "type": "p",
+    "texte": "C'est le vrai choix du TSP. Exact : la certitude, au prix d'un temps de calcul qui explose avec la taille. Approché : une réponse en quelques secondes, presque toujours excellente, mais sans preuve qu'on ne peut pas faire un peu mieux. Pour une tournée de livraison du matin, la question se tranche vite : une tournée à 2 % de l'optimum obtenue tout de suite vaut mieux que l'optimum parfait livré la semaine prochaine."
+   },
+   {
+    "type": "p",
+    "texte": "Énoncé en une phrase, compris par un enfant, il résiste depuis près d'un siècle — tout en faisant rouler chaque jour les camions de livraison du monde entier."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/Problème_du_voyageur_de_commerce\">https://fr.wikipedia.org/wiki/Problème_du_voyageur_de_commerce</a></li><li>Explication illustrée (français) : <a href=\"https://pictorx.com/about-traveling-salesman?lang=fr\">https://pictorx.com/about-traveling-salesman?lang=fr</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -9245,6 +9930,115 @@
   "source": "mon-blog"
  },
  {
+  "slug": "quicksort",
+  "titre": "Quicksort (tri rapide) : diviser pour régner, avec un pivot",
+  "resume": "Quicksort (tri rapide) : diviser pour régner, avec un pivot Le tri rapide , ou quicksort en anglais, est un des algorithmes de tri les plus utilisés au monde. Son idée : choisir un…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "algorithmes",
+   "tri",
+   "quicksort",
+   "tri-rapide",
+   "python",
+   "complexite"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le <strong>tri rapide</strong>, ou <strong>quicksort</strong> en anglais, est un des algorithmes de tri les plus utilisés au monde. Son idée : choisir un élément de la liste, le <strong>pivot</strong>, puis réorganiser la liste pour que tous les éléments plus petits que le pivot se retrouvent à sa gauche, et tous les plus grands à sa droite. Cette étape s'appelle la <strong>partition</strong>. Le pivot est alors à sa place définitive. Il ne reste qu'à recommencer, <strong>récursivement</strong>, sur la partie de gauche et sur la partie de droite, jusqu'à ce qu'il ne reste que des morceaux d'un seul élément — forcément triés.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est la méthode <strong>diviser pour régner</strong> : au lieu de trier toute la liste d'un coup, on la coupe en deux problèmes plus petits, qu'on coupe encore, et ainsi de suite.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'algorithme a été inventé en <strong>1959</strong> par le Britannique <strong>Tony Hoare</strong>, alors jeune étudiant en visite à l'université d'État de Moscou. Il travaillait sur un projet de traduction automatique du russe vers l'anglais, et il avait besoin de trier les mots des phrases russes pour les chercher dans un dictionnaire. Le tri qu'il connaissait était trop lent ; il a eu l'idée de la partition. De retour en Angleterre, il a parié six pence avec son patron qu'il connaissait un tri plus rapide que celui qu'on lui demandait de programmer. Il a gagné le pari, et publié l'algorithme en <strong>1961</strong> dans <em>Communications of the ACM</em>. Hoare est ensuite devenu une des grandes figures de l'informatique.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple pas à pas"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trions la liste <code>[8, 3, 7, 1, 5]</code>, en prenant le dernier élément comme pivot : <strong>5</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Partition autour de 5 :</strong> les éléments plus petits que 5 sont 3 et 1 ; les plus grands sont 8 et 7. La liste devient, par exemple :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "[3, 1, 5, 8, 7]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le 5 est à sa place définitive : tout ce qui est à gauche est plus petit, tout ce qui est à droite est plus grand. Il reste à trier <code>[3, 1]</code> à gauche et <code>[8, 7]</code> à droite.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>À gauche, pivot <strong>1</strong> : rien de plus petit, 3 plus grand → <code>[1, 3]</code>.</li><li>À droite, pivot <strong>7</strong> : rien de plus petit, 8 plus grand → <code>[7, 8]</code>.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Résultat : <code>[1, 3, 5, 7, 8]</code>. Remarque qu'on n'a jamais « fusionné » quoi que ce soit : chaque pivot tombe à sa place, et les morceaux finissent par se recoller tout seuls dans le bon ordre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En Python"
+   },
+   {
+    "type": "p",
+    "texte": "Version courte et lisible, parfaite pour comprendre :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def tri_rapide(liste):\n    if len(liste) <= 1:\n        return liste\n    pivot = liste[-1]\n    petits = [x for x in liste[:-1] if x <= pivot]\n    grands = [x for x in liste[:-1] if x > pivot]\n    return tri_rapide(petits) + [pivot] + tri_rapide(grands)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention, cette version pédagogique crée de nouvelles listes à chaque étape. La vraie version, celle des bibliothèques, fait la partition <strong>en place</strong>, dans la liste d'origine, en échangeant les éléments deux à deux : elle n'utilise presque pas de mémoire supplémentaire (seulement la pile des appels récursifs). L'idée reste exactement la même.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La complexité, et le rôle du pivot"
+   },
+   {
+    "type": "html",
+    "html": "<p>En moyenne, le tri rapide est en <strong>O(n log n)</strong> : pour 1 000 éléments, de l'ordre de 10 000 comparaisons, contre environ 500 000 pour le tri à bulles. C'est le meilleur ordre de grandeur possible pour un tri par comparaisons, et en pratique quicksort est souvent un des plus rapides, parce qu'il travaille en place et parcourt la mémoire de façon régulière.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Mais il a un <strong>pire cas en O(n²)</strong>. Si le pivot choisi est à chaque fois le plus petit ou le plus grand élément, la partition ne coupe rien du tout : un côté est vide, l'autre contient presque toute la liste, et on recommence n fois. Ça arrive par exemple avec une liste déjà triée si on prend toujours le premier ou le dernier élément comme pivot. Tout l'art est donc dans le <strong>choix du pivot</strong> : élément du milieu, médiane de quelques éléments, ou pivot <strong>aléatoire</strong>, ce qui rend le pire cas pratiquement impossible à provoquer par accident.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autre limite : le tri rapide classique n'est <strong>pas stable</strong>. Deux éléments égaux peuvent changer d'ordre relatif pendant les partitions. Si cet ordre compte — trier des articles par date en gardant l'ordre alphabétique à date égale, par exemple — il faut un tri stable, comme le tri fusion ou Timsort.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En pratique"
+   },
+   {
+    "type": "html",
+    "html": "<p>Comme pour les autres tris, tu n'écriras presque jamais ton propre quicksort en production : les langages fournissent des tris intégrés, souvent des hybrides qui combinent quicksort avec d'autres algorithmes pour éviter son pire cas (c'est le principe d'<strong>introsort</strong>) ou pour profiter des listes presque triées. En Python, <code>sorted()</code> utilise <strong>Timsort</strong>, qui est stable. Mais comprendre quicksort, c'est comprendre une des idées les plus rentables de l'informatique : un bon pivot, une partition, et la récursion fait le reste.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/Quicksort\">https://fr.wikipedia.org/wiki/Quicksort</a></li><li>VisuAlgo, visualisation des tris (choisir QUI) : <a href=\"https://visualgo.net/en/sorting/print\">https://visualgo.net/en/sorting/print</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "rackula",
   "titre": "Rackula : dessine ton rack serveur en glisser-déposer avant de le monter",
   "resume": "Rackula : dessine ton rack serveur en glisser déposer avant de le monter Tu planifies un rack, ou tu veux enfin documenter celui qui ronronne déjà dans le coin ? Rackula est un con…",
@@ -9393,6 +10187,102 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://rxresu.me/\">https://rxresu.me/</a></li><li>Documentation : <a href=\"https://docs.rxresu.me/\">https://docs.rxresu.me/</a></li><li>Guide d'auto-hébergement Docker : <a href=\"https://docs.rxresu.me/guides/self-hosting-with-docker\">https://docs.rxresu.me/guides/self-hosting-with-docker</a></li><li>GitHub : <a href=\"https://github.com/reactive-resume/reactive-resume\">https://github.com/reactive-resume/reactive-resume</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "recherche-binaire",
+  "titre": "Recherche binaire : trouver vite dans une liste triée",
+  "resume": "Recherche binaire : trouver vite dans une liste triée La recherche binaire , aussi appelée recherche dichotomique ( binary search en anglais), sert à trouver une valeur dans une li…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "algorithmes",
+   "recherche-binaire",
+   "dichotomie",
+   "python",
+   "complexite"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>La <strong>recherche binaire</strong>, aussi appelée <strong>recherche dichotomique</strong> (<em>binary search</em> en anglais), sert à trouver une valeur dans une <strong>liste déjà triée</strong>. Au lieu de regarder les éléments un par un, tu regardes celui du milieu. S'il est trop petit, la valeur cherchée ne peut être que dans la moitié de droite. S'il est trop grand, elle ne peut être que dans la moitié de gauche. À chaque étape, tu élimines la moitié des possibilités.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "C'est exactement ce que tu fais avec un dictionnaire papier : tu ne commences pas à la première page, tu ouvres au milieu, tu regardes si ton mot vient avant ou après, et tu recommences avec la bonne moitié. Même idée pour chercher un nom dans une liste d'articles triés par titre, ou un score dans un classement trié."
+   },
+   {
+    "type": "html",
+    "html": "<p>L'idée de trier pour chercher plus vite est très ancienne. Pour l'informatique, la première mention connue de la recherche binaire vient de <strong>John Mauchly</strong>, en <strong>1946</strong>, dans les cours de la Moore School, à l'époque des premiers ordinateurs. Donald Knuth note d'ailleurs que la première version publiée sans bogue pour toutes les longueurs de liste n'est arrivée qu'en 1962 : l'idée est simple, mais les détails — surtout les bornes — sont faciles à rater.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple pas à pas"
+   },
+   {
+    "type": "html",
+    "html": "<p>Cherchons <strong>27</strong> dans cette liste triée de 11 nombres :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "[3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43]"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>Le milieu de la liste est <strong>23</strong>. Or 27 est plus grand que 23 : on jette toute la moitié de gauche, il reste <code>[27, 31, 35, 39, 43]</code>.</li><li>Le milieu de ce qui reste est <strong>35</strong>. Or 27 est plus petit que 35 : on jette la moitié de droite, il reste <code>[27, 31]</code>.</li><li>Le milieu est <strong>27</strong> : trouvé, en <strong>3 comparaisons</strong>.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En recherche simple, élément par élément, il aurait fallu 7 comparaisons pour arriver au 27. Et plus la liste grandit, plus l'écart devient énorme : dans une liste triée de 1 000 éléments, la recherche binaire prend au plus une dizaine de comparaisons ; pour 1 000 000 d'éléments, une vingtaine. On dit que sa complexité est <strong>O(log n)</strong> : quand la taille de la liste double, on ajoute seulement une étape.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En Python"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def recherche_binaire(liste, cible):\n    gauche = 0\n    droite = len(liste) - 1\n    while gauche <= droite:\n        milieu = gauche + (droite - gauche) // 2\n        if liste[milieu] == cible:\n            return milieu          # trouvé : on renvoie la position\n        elif liste[milieu] < cible:\n            gauche = milieu + 1    # on continue à droite\n        else:\n            droite = milieu - 1    # on continue à gauche\n    return -1                      # pas trouvé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux détails comptent. D'abord les <strong>bornes</strong> : quand on écarte le milieu, on avance de <code>milieu + 1</code> ou on recule de <code>milieu - 1</code>, sinon la boucle peut tourner sans fin sur le même élément. Ensuite le calcul du milieu : on écrit souvent <code>(gauche + droite) // 2</code>, mais dans des langages à entiers de taille fixe (C, Java), cette addition peut <strong>déborder</strong> pour de très grandes listes — un bogue célèbre, resté des années dans la bibliothèque Java, signalé par Joshua Bloch en 2006. La forme <code>gauche + (droite - gauche) // 2</code> donne le même résultat sans ce risque. En Python, les entiers grandissent tout seuls, donc le piège ne s'applique pas, mais la bonne habitude reste.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La condition de départ : une liste triée"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le prix à payer, c'est que la liste <strong>doit être triée</strong>, et le rester. Sur une liste en désordre, la recherche binaire peut passer à côté d'une valeur pourtant présente, sans aucun message d'erreur : elle écarte des moitiés en supposant un ordre qui n'existe pas. Si tu dois d'abord trier la liste pour une seule recherche, le tri coûte plus cher que ce que la recherche économise. La recherche binaire vaut le coup quand la liste est déjà triée, ou quand tu vas y chercher souvent.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Autre limite : elle suppose qu'on peut sauter directement au milieu de la liste, ce qui est vrai pour un tableau ou une liste Python, mais pas pour une liste chaînée, où il faut traverser les éléments un par un pour atteindre le milieu."
+   },
+   {
+    "type": "h2",
+    "texte": "En pratique"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tu n'auras presque jamais à l'écrire toi-même : les langages la fournissent. En Python, le module <strong><code>bisect</code></strong> fait exactement ça, et il sert aussi à trouver où insérer un nouvel élément en gardant la liste triée. Connaître le principe reste utile : c'est la même idée « couper en deux » qu'on retrouve pour traquer un bogue dans l'historique d'un projet (<code>git bisect</code>) ou pour trouver à partir de quelle version un problème est apparu.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "En résumé : liste triée, on regarde au milieu, on écarte une moitié, on recommence. Simple, rapide — à condition de respecter la condition de départ."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/Recherche_dichotomique\">https://fr.wikipedia.org/wiki/Recherche_dichotomique</a></li><li>VisuAlgo, visualisation de la recherche binaire (dans le module récursion) : <a href=\"https://visualgo.net/en/recursion/print\">https://visualgo.net/en/recursion/print</a></li><li>Joshua Bloch, « Nearly All Binary Searches and Mergesorts are Broken » (2006), sur le débordement du milieu — référence citée dans les notes ci-dessous.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -9932,6 +10822,114 @@
   "source": "mon-blog"
  },
  {
+  "slug": "tri-bubble-sort",
+  "titre": "Tri à bulles (bubble sort) : simple, lent, et parfait pour apprendre",
+  "resume": "Tri à bulles (bubble sort) : simple, lent, et parfait pour apprendre Le tri à bulles , ou bubble sort en anglais, est probablement le premier algorithme de tri qu'on apprend. Son p…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "algorithmes",
+   "tri",
+   "bubble-sort",
+   "tri-a-bulles",
+   "python",
+   "complexite"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le <strong>tri à bulles</strong>, ou <strong>bubble sort</strong> en anglais, est probablement le premier algorithme de tri qu'on apprend. Son principe tient en une phrase : tu parcours la liste en comparant chaque élément avec son voisin de droite, et tu les <strong>échanges</strong> s'ils sont dans le mauvais ordre. Tu recommences les parcours jusqu'à ce qu'il n'y ait plus aucun échange à faire.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le nom vient de l'image : à chaque parcours, le plus grand élément encore en désordre « remonte » jusqu'à la fin de la liste, comme une bulle d'air qui remonte à la surface d'un liquide. Après le premier parcours, le plus grand élément est à sa place définitive. Après le deuxième, le deuxième plus grand aussi, et ainsi de suite."
+   },
+   {
+    "type": "html",
+    "html": "<p>L'algorithme est vieux : on le trouve décrit dès <strong>1956</strong> par Edward Friend, sous le nom de « tri par échange ». Le nom <em>bubble sort</em> apparaît en imprimé en <strong>1962</strong>, chez Kenneth Iverson. Donald Knuth, dans <em>The Art of Computer Programming</em>, a eu ce jugement resté célèbre : le tri à bulles semble n'avoir rien pour lui, « sauf son nom accrocheur ». On va voir qu'il n'a pas tout à fait tort — mais que l'algorithme garde un vrai intérêt pour apprendre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple pas à pas"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trions la liste <code>[5, 1, 4, 2, 8]</code> :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Premier parcours</strong> — on compare les voisins deux à deux :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>5 et 1 : mauvais ordre, on échange → <code>[1, 5, 4, 2, 8]</code></li><li>5 et 4 : mauvais ordre, on échange → <code>[1, 4, 5, 2, 8]</code></li><li>5 et 2 : mauvais ordre, on échange → <code>[1, 4, 2, 5, 8]</code></li><li>5 et 8 : bon ordre, on ne touche à rien.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le 8, plus grand élément, est déjà à sa place à la fin. La liste est devenue <code>[1, 4, 2, 5, 8]</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Deuxième parcours :</strong></p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>1 et 4 : bon ordre.</li><li>4 et 2 : mauvais ordre, on échange → <code>[1, 2, 4, 5, 8]</code></li><li>4 et 5, puis 5 et 8 : bon ordre.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Troisième parcours :</strong> aucun échange. La liste est triée, on peut s'arrêter là — c'est la petite optimisation importante : si un parcours complet ne fait aucun échange, c'est terminé.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En Python"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def tri_a_bulles(liste):\n    n = len(liste)\n    for fin in range(n - 1, 0, -1):\n        echange = False\n        for i in range(fin):\n            if liste[i] > liste[i + 1]:\n                liste[i], liste[i + 1] = liste[i + 1], liste[i]\n                echange = True\n        if not echange:\n            break   # déjà triée : on arrête\n    return liste"
+   },
+   {
+    "type": "html",
+    "html": "<p>La boucle externe raccourcit la zone à parcourir à chaque fois, puisque la fin de la liste est déjà en place. Le drapeau <code>echange</code> permet de sortir tôt quand tout est en ordre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La complexité : là où ça fait mal"
+   },
+   {
+    "type": "html",
+    "html": "<p>En moyenne et dans le pire des cas, le tri à bulles est en <strong>O(n²)</strong> : pour une liste de 1 000 éléments, on parle de l'ordre de 500 000 comparaisons ; pour 10 000 éléments, environ 50 millions. Doubler la taille de la liste quadruple le travail. C'est pour ça qu'on ne l'utilise pratiquement jamais sur de vraies données : trier des scores ou des articles, dès qu'il y en a quelques centaines, un algorithme en O(n log n) comme le tri rapide fait le même travail en une fraction du temps.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Il a quand même deux qualités honnêtes. D'abord, avec la détection « aucun échange », il est en <strong>O(n)</strong> sur une liste <strong>déjà triée</strong> : un seul parcours suffit pour le constater. Ensuite, il trie <strong>en place</strong> (pas de liste supplémentaire en mémoire) et il est <strong>stable</strong> : deux éléments égaux gardent leur ordre de départ, ce qui compte par exemple quand on trie des articles par date après les avoir triés par titre.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Son autre faiblesse a un nom amusant : les <strong>tortues</strong>. Un grand élément au début remonte vite vers la fin (c'est un « lièvre »), mais un petit élément coincé à la fin ne recule que d'une place par parcours. C'est ce qui rend l'algorithme si lent sur les listes presque triées mais avec quelques petits éléments égarés à la fin.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand l'utiliser, quand l'éviter"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour apprendre, pour une démonstration, ou pour une poignée d'éléments où la simplicité compte plus que la vitesse : très bien. Pour tout le reste, utilise la fonction de tri intégrée de ton langage — en Python, <code>sorted()</code> et <code>list.sort()</code> utilisent <strong>Timsort</strong>, un algorithme hybride rapide et stable, écrit et testé par d'autres. Le tri à bulles, lui, reste ce qu'il a toujours été : le meilleur premier tri à comprendre, et à peu près le dernier à choisir en production.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/Tri_%C3%A0_bulles\">https://fr.wikipedia.org/wiki/Tri_%C3%A0_bulles</a></li><li>VisuAlgo, visualisation des tris (choisir BUB) : <a href=\"https://visualgo.net/en/sorting/print\">https://visualgo.net/en/sorting/print</a></li><li>Owen Astrachan, « Bubble Sort: An Archaeological Algorithmic Analysis » (2003), sur l'histoire de l'algorithme : <a href=\"https://courses.cs.duke.edu/fall03/cps182s/latex/bubble182.pdf\">https://courses.cs.duke.edu/fall03/cps182s/latex/bubble182.pdf</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "trilium-notes",
   "titre": "Trilium Notes : une base de connaissances en arbre, hébergée chez toi",
   "resume": "Trilium Notes : une base de connaissances en arbre, hébergée chez toi Trilium Notes est une application de prise de notes libre pensée pour construire une grande base de connaissan…",
@@ -10161,6 +11159,97 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://umbrel.com/umbrelos\">https://umbrel.com/umbrelos</a></li><li>Téléchargement : <a href=\"https://umbrel.com/downloads\">https://umbrel.com/downloads</a></li><li>Installation sur Raspberry Pi : <a href=\"https://umbrel.com/support/install-umbrelos-on-your-own-hardware/installing-umbrelos-on-raspberry-pi\">https://umbrel.com/support/install-umbrelos-on-your-own-hardware/installing-umbrelos-on-raspberry-pi</a></li><li>GitHub : <a href=\"https://github.com/getumbrel/umbrel\">https://github.com/getumbrel/umbrel</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "uml",
+  "titre": "UML : dessiner un logiciel avant de l'écrire",
+  "resume": "UML : dessiner un logiciel avant de l'écrire UML ( Unified Modeling Language , « langage de modélisation unifié ») est un langage graphique pour décrire un logiciel : ce qu'il doit…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "uml",
+   "conception",
+   "modelisation",
+   "diagrammes",
+   "oriente-objet",
+   "methodes"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>UML</strong> (<em>Unified Modeling Language</em>, « langage de modélisation unifié ») est un <strong>langage graphique</strong> pour décrire un logiciel : ce qu'il doit faire, ce qu'il manipule, comment ses parties se parlent. Point important dès le départ : UML est un <strong>langage</strong>, pas une méthode. Il te donne un vocabulaire et une notation pour dessiner des <strong>diagrammes</strong> ; il ne te dit ni dans quel ordre travailler, ni comment organiser ton projet.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Son origine, c'est la « guerre des méthodes » du début des années 1990 : des dizaines de notations orientées objet coexistaient, incompatibles entre elles. Trois dominaient : <strong>Booch</strong> (de <strong>Grady Booch</strong>), <strong>OMT</strong> (de <strong>James Rumbaugh</strong>) et <strong>OOSE</strong> (d'<strong>Ivar Jacobson</strong>, l'inventeur des cas d'utilisation). Réunis chez Rational, les trois « amigos » fusionnent leurs notations : UML 1.1 est adopté en <strong>novembre 1997</strong> par l'<strong>OMG</strong> (<em>Object Management Group</em>), qui en assure l'évolution depuis. La version actuelle de la spécification est <strong>UML 2.5.1</strong>, publiée en <strong>2017</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À quoi ça sert"
+   },
+   {
+    "type": "html",
+    "html": "<p>UML sert à <strong>communiquer</strong> et à <strong>réfléchir</strong> avant — ou pendant — le code. Un diagramme tient sur une page ce qui prendrait dix paragraphes : les grandes pièces du système, leurs relations, le déroulement d'une opération. Il sert à discuter d'une conception avec quelqu'un d'autre, à documenter une architecture, ou simplement à mettre tes idées au clair avant d'ouvrir l'éditeur. Comme c'est un standard, un diagramme UML se lit partout, sans avoir à expliquer ta notation personnelle.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment ça marche : quatorze diagrammes, deux familles"
+   },
+   {
+    "type": "html",
+    "html": "<p>UML 2.5 définit <strong>14 types de diagrammes</strong>, en deux familles. Tu n'en utiliseras jamais les quatorze ; trois ou quatre couvrent l'essentiel.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les <strong>diagrammes structurels</strong> montrent ce que le système <strong>est</strong> :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Le <strong>diagramme de classes</strong>, le plus connu : les classes, leurs attributs et méthodes, et les relations entre elles (héritage, association, composition). C'est le plan de ton modèle de données côté objet.</li><li>Le <strong>diagramme de composants</strong> : les modules logiciels et leurs interfaces.</li><li>Le <strong>diagramme de déploiement</strong> : où le logiciel s'exécute — serveurs, conteneurs, machines.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les <strong>diagrammes comportementaux</strong> montrent ce que le système <strong>fait</strong> :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Le <strong>diagramme de cas d'utilisation</strong> : les <strong>acteurs</strong> (utilisateurs, autres systèmes) et les services qu'ils peuvent demander. Idéal pour cadrer les besoins sans parler technique.</li><li>Le <strong>diagramme de séquence</strong> : comment les objets se parlent dans le temps, message par message — parfait pour décrire un échange client-serveur ou un scénario d'erreur.</li><li>Le <strong>diagramme d'activités</strong> : le déroulement d'un processus, avec décisions et branches parallèles, un peu comme un organigramme moderne.</li><li>Le <strong>diagramme d'états</strong> : les états par lesquels passe un objet et les événements qui le font changer d'état (une commande : créée, payée, expédiée, livrée).</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple concret"
+   },
+   {
+    "type": "html",
+    "html": "<p>Imagine que tu conçois une petite application de gestion pour ton labo : suivre tes machines et leurs services. Un diagramme de cas d'utilisation pose les acteurs (toi, en administrateur) et les actions : « ajouter une machine », « voir l'état des services », « recevoir une alerte ». Un diagramme de classes décrit les concepts : <strong>Machine</strong> (nom, adresse IP), <strong>Service</strong> (nom, port, état), avec la relation « une machine héberge plusieurs services ». Un diagramme de séquence montre ce qui se passe quand tu demandes l'état d'un service : l'interface interroge le contrôleur, qui sonde la machine, qui répond. Trois dessins, et tu as une conception discutable et modifiable avant la première ligne de code. Pour dessiner, pas besoin d'un gros logiciel : <strong>PlantUML</strong> génère les diagrammes depuis du texte, ce qui les rend faciles à versionner dans Git à côté du code.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites, honnêtement"
+   },
+   {
+    "type": "p",
+    "texte": "Les avantages : une notation standard comprise partout, une vue d'ensemble rapide, un support de discussion qui fait apparaître les malentendus tôt. Les limites sont réelles aussi : UML complet est énorme, et personne ne maîtrise les quatorze diagrammes. Un diagramme trop détaillé devient un second programme à maintenir, qui diverge du code dès la première modification. Et UML ne remplace ni les tests ni le code qui fonctionne : dans les années 2000, on a vu des projets dessiner des centaines de diagrammes avant d'écrire quoi que ce soit — exactement ce que les méthodes agiles critiquaient. La bonne dose, pour la plupart des projets : quelques diagrammes simples, à jour sur l'essentiel, jetables pour le reste."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque conçoit une application un peu structurée et veut y voir clair, seul ou en équipe. Commence par les cas d'utilisation et les classes ; ajoute une séquence quand un échange devient compliqué. Le reste, seulement si le besoin s'en fait sentir."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia : <a href=\"https://fr.wikipedia.org/wiki/UML_(informatique\">https://fr.wikipedia.org/wiki/UML_(informatique</a>)</li><li>Spécification officielle UML (OMG) : <a href=\"https://www.omg.org/spec/UML\">https://www.omg.org/spec/UML</a></li><li>PlantUML : <a href=\"https://plantuml.com/fr/\">https://plantuml.com/fr/</a></li></ul>"
    }
   ],
   "source": "mon-blog"
