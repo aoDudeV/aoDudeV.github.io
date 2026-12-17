@@ -7763,6 +7763,219 @@
   "source": "mon-blog"
  },
  {
+  "slug": "branchlet",
+  "titre": "Branchlet : gérer ses git worktrees sans se battre avec la ligne de commande",
+  "resume": "Branchlet : gérer ses git worktrees sans se battre avec la ligne de commande Si tu travailles sur plusieurs branches en même temps, tu connais le problème : tu es en plein milieu d…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "branchlet",
+   "git",
+   "worktree",
+   "cli",
+   "nodejs",
+   "developpement"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Si tu travailles sur plusieurs branches en même temps, tu connais le problème : tu es en plein milieu d'une fonctionnalité, on te demande une correction urgente sur <code>main</code>, et tu dois tout mettre de côté, changer de branche, puis revenir. Les <strong>git worktrees</strong> règlent ça proprement : un même dépôt, plusieurs dossiers de travail, chacun sur sa branche. Le seul hic, c'est que la commande <code>git worktree add</code> est longue à taper et facile à rater.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Branchlet</strong> est un petit outil en ligne de commande qui met une interface simple par-dessus <code>git worktree</code>. Je l'ai repéré pendant ma recherche d'outils TUI en octobre 2026 et j'ai vérifié la <strong>v1.2.0</strong> le 20 octobre 2026. Il est écrit en TypeScript, publié sous licence <strong>MIT</strong>, et demande <strong>Node.js 20 ou plus</strong> avec Git dans le PATH. Il fonctionne sur Linux, macOS et Windows.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install -g branchlet"
+   },
+   {
+    "type": "p",
+    "texte": "Ensuite, dans n'importe quel dépôt Git :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "branchlet"
+   },
+   {
+    "type": "p",
+    "texte": "Tu obtiens un menu interactif : créer, lister ou supprimer un worktree, plus les réglages. C'est le mode que tu utiliseras le plus souvent au quotidien, parce qu'il te guide au lieu de te laisser deviner les options."
+   },
+   {
+    "type": "h2",
+    "texte": "L'usage concret"
+   },
+   {
+    "type": "p",
+    "texte": "Tu peux aussi aller directement à l'action voulue :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "branchlet create    # créer un worktree\nbranchlet list      # lister les worktrees existants\nbranchlet delete    # en supprimer un"
+   },
+   {
+    "type": "p",
+    "texte": "Et si tu préfères scripter, il y a un mode non interactif avec des options :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Crée le dossier my-feature à partir de main\nbranchlet create -n my-feature -s main\n\n# Nom de dossier et nom de branche différents\nbranchlet create -n ticket-3121-backend -s main -b feature/ticket-3121"
+   },
+   {
+    "type": "html",
+    "html": "<p>Par défaut, le nom de la nouvelle branche reprend celui du dossier ; l'option <code>-b</code> sert quand tu veux les séparer.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le vrai gain, à mon avis, c'est la configuration. Branchlet lit un fichier <code>.branchlet.json</code> à la racine de ton projet (ou une configuration globale dans <code>~/.branchlet/settings.json</code>). Tu peux y dire quels fichiers copier dans le nouveau worktree — les fichiers de configuration locale que Git ne suit pas, par exemple — et quelles commandes lancer juste après la création, comme un <code>npm install</code>. Tu peux même configurer l'ouverture automatique de ton éditeur dans le nouveau dossier. Ce sont exactement les étapes qu'on finit habituellement par scripter soi-même, en moins propre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>Branchlet ne remplace pas Git : c'est une couche de confort au-dessus de <code>git worktree</code>, et c'est très bien comme ça. Si tu ne crées un worktree qu'une fois par mois, la commande Git de base suffit amplement. L'outil prend son sens quand tu jongles souvent entre branches, ou quand la préparation d'un nouveau dossier de travail comporte toujours les mêmes étapes.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Autre point à savoir : c'est un projet d'un seul auteur, encore jeune à l'échelle des outils Git. Il est actif et simple, ce qui limite les risques, mais ne t'attends pas à la communauté d'un gros projet. Et comme il s'installe par npm, il faut déjà avoir Node.js sur la machine — si ton poste est 100 % Rust ou Python, ça fait un runtime de plus juste pour ça."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour les développeurs qui vivent dans Git toute la journée et qui en ont assez de retaper les mêmes commandes de worktree. Le menu interactif pour le quotidien, le mode scriptable pour l'automatisation, et la configuration par projet pour ne plus oublier une étape : c'est petit, ciblé, et ça fait bien son travail."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/raghavpillai/branchlet\">https://github.com/raghavpillai/branchlet</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "cargo-seek",
+  "titre": "cargo-seek : chercher et installer des crates Rust sans quitter le terminal",
+  "resume": "cargo seek : chercher et installer des crates Rust sans quitter le terminal Quand tu codes en Rust et que tu cherches une bibliothèque, le réflexe habituel, c'est d'ouvrir crates.i…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "cargo-seek",
+   "rust",
+   "cargo",
+   "tui",
+   "crates",
+   "developpement"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Quand tu codes en Rust et que tu cherches une bibliothèque, le réflexe habituel, c'est d'ouvrir crates.io dans le navigateur, de comparer les résultats, puis de revenir au terminal pour taper <code>cargo add</code> ou <code>cargo install</code>. <strong>cargo-seek</strong> court-circuite ce va-et-vient : c'est une interface terminal (TUI) pour chercher, ajouter et installer des crates, sans quitter ton terminal.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Je l'ai repéré pendant ma recherche d'outils TUI en octobre 2026. Le projet, de <strong>tareqimbasher</strong>, est écrit en Rust avec la bibliothèque <strong>ratatui</strong>, sous licence <strong>MIT</strong>, et son interface s'inspire de pacseek, un outil similaire pour les paquets Arch Linux. La version <strong>0.2.0</strong> est sortie en juillet 2026, après une 0.1.0 en avril 2025 : on est donc encore en 0.x, mais le projet avance et il est déjà empaqueté ailleurs, par exemple dans l'AUR d'Arch Linux et chez Alpine.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo install --locked cargo-seek"
+   },
+   {
+    "type": "p",
+    "texte": "Il existe aussi des binaires précompilés pour Linux, macOS et Windows (x86_64 et arm64) dans les releases GitHub, et un paquet communautaire sur l'AUR :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "yay -S cargo-seek"
+   },
+   {
+    "type": "p",
+    "texte": "Une fois installé, tu le lances de deux façons, au choix :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo-seek\n# ou, comme sous-commande de cargo :\ncargo seek"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tu peux aussi lui donner le dossier d'un projet précis : <code>cargo seek /chemin/vers/projet</code>. Si un <code>Cargo.toml</code> est trouvé dans le dossier courant ou un dossier parent, cargo-seek sait dans quel projet il travaille.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'usage concret"
+   },
+   {
+    "type": "p",
+    "texte": "La recherche interroge crates.io avec plusieurs tris : pertinence, nom, téléchargements, téléchargements récents, mises à jour récentes, nouveautés. Tu peux aussi limiter la portée de la recherche : en ligne, dans ton projet, parmi les binaires déjà installés, ou tout à la fois. C'est pratique pour répondre vite à des questions comme « qu'est-ce que j'ai déjà d'installé ? » ou « cette crate est-elle déjà dans mon projet ? »."
+   },
+   {
+    "type": "p",
+    "texte": "Une fois la crate sélectionnée, tout se fait au clavier :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>a</code> : ajouter la crate au projet courant, en choisissant ses <em>features</em>.</li><li><code>r</code> : la retirer du projet.</li><li><code>i</code> : installer le binaire (<code>cargo install</code>), là aussi avec choix des <em>features</em>.</li><li><code>u</code> : désinstaller le binaire.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le choix des <em>features</em> est le détail que j'aime le plus : ta sélection construit la vraie commande <code>cargo add</code> ou <code>cargo install</code>, y compris <code>--no-default-features</code> quand tu décoches une feature par défaut. Pas de surprise, pas de commande approximative recopiée d'un site web. Tu peux aussi ouvrir le README d'une crate directement dans le terminal, si tu as <code>glow</code> ou <code>mdcat</code> d'installé.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>On reste en version 0.x : l'outil est jeune, porté par un seul auteur, et l'interface peut encore changer d'une version à l'autre. Si tu sais déjà exactement quelle crate tu veux, <code>cargo add nom</code> reste plus rapide que d'ouvrir une TUI. cargo-seek sert surtout au moment de l'exploration, quand tu compares des options et que tu veux voir les téléchargements, les versions et les features avant de décider.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Il faut aussi une connexion réseau pour la recherche en ligne, évidemment, puisque les données viennent de crates.io. Et comme pour tout outil installé par <code>cargo install</code>, la compilation prend un moment la première fois ; les binaires précompilés évitent ça.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour les développeurs Rust qui passent leur temps dans le terminal et qui en ont assez d'ouvrir le navigateur juste pour choisir une dépendance. Chercher, comparer, ajouter au projet ou installer le binaire, le tout au clavier : c'est exactement le genre de petit outil qui rend le quotidien plus fluide."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/tareqimbasher/cargo-seek\">https://github.com/tareqimbasher/cargo-seek</a></li><li>crates.io via lib.rs : <a href=\"https://lib.rs/crates/cargo-seek\">https://lib.rs/crates/cargo-seek</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "casaos",
   "titre": "CasaOS : ton cloud personnel open source en une commande",
   "resume": "CasaOS : ton cloud personnel open source en une commande CasaOS est un cloud personnel open source créé par IceWhale (l'équipe du ZimaBoard). Tu l'installes sur un vieux PC, un min…",
@@ -7830,6 +8043,99 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://www.casaos.io/\">https://www.casaos.io/</a></li><li>GitHub : <a href=\"https://github.com/IceWhaleTech/CasaOS\">https://github.com/IceWhaleTech/CasaOS</a></li><li>Wiki : <a href=\"https://wiki.casaos.io/en/home\">https://wiki.casaos.io/en/home</a></li><li>Fork communautaire ReCasaOS : <a href=\"https://github.com/ReCasaOS/CasaOS\">https://github.com/ReCasaOS/CasaOS</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "clin",
+  "titre": "clin : tes notes Markdown façon Obsidian, directement dans le terminal",
+  "resume": "clin : tes notes Markdown façon Obsidian, directement dans le terminal Obsidian est un excellent outil de notes, mais c'est une application graphique lourde, et elle n'est pas touj…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "clin",
+   "markdown",
+   "notes",
+   "tui",
+   "rust",
+   "obsidian"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Obsidian est un excellent outil de notes, mais c'est une application graphique lourde, et elle n'est pas toujours là où tu travailles : sur un serveur en SSH, par exemple, ou sur une machine modeste. <strong>clin</strong> reprend l'idée d'Obsidian et la met dans le terminal : un gestionnaire de notes Markdown en TUI, écrit en Rust, qui travaille sur un coffre de fichiers <code>.md</code> ordinaires.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Je l'ai repéré pendant ma recherche d'outils TUI en octobre 2026 et je l'ai testé sur une autre machine. Le projet, de <strong>reekta92</strong>, est sous licence <strong>GPL-3.0</strong>. Je le dis tout de suite : c'est un projet jeune, né en 2026, encore en versions 0.x, avec un développement très actif. Ça bouge vite, dans les deux sens du terme.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo install clin-rs"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le README recommande la forme avec <code>--locked</code> et demande Rust 1.90 ou plus pour compiler depuis les sources. Il y a aussi des binaires précompilés dans les releases GitHub, surtout pour Linux ; sur macOS et Windows, la compilation depuis les sources est la voie la plus sûre.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Au premier lancement, un assistant de configuration te fait choisir la disposition, les fonctionnalités, l'apparence et le jeu de raccourcis. Ensuite :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "clin                          # ouvrir clin (configuration au premier lancement)\nclin --vault /chemin/coffre   # ouvrir un coffre existant"
+   },
+   {
+    "type": "p",
+    "texte": "Le point important : tu peux pointer clin sur un coffre Obsidian existant. Tes notes restent des fichiers Markdown ordinaires, donc rien n'est enfermé dans un format propriétaire."
+   },
+   {
+    "type": "h2",
+    "texte": "Ce que tu peux faire dedans"
+   },
+   {
+    "type": "p",
+    "texte": "L'écran des notes te donne l'arborescence de tes dossiers, un aperçu Markdown de la note sélectionnée, les étiquettes, la recherche plein texte, le tri et l'épinglage. L'éditeur intégré fait la coloration Markdown en direct, avec un panneau d'aperçu et un mode zen pour écrire sans distraction ; si tu préfères ton éditeur habituel, clin sait aussi l'ouvrir pour toi."
+   },
+   {
+    "type": "html",
+    "html": "<p>Le cœur « façon Obsidian », ce sont les liens entre notes : tu écris <code>[[nom de la note]]</code> dans ton texte, et clin construit les liens aller et retour. La <strong>vue graphe</strong> affiche ces connexions avec une simulation physique en temps réel, directement dans le terminal — on peut même créer ou modifier des connexions depuis le graphe, et limiter l'affichage au voisinage d'une note. Il y a aussi un <strong>canvas</strong> compatible avec le format <code>.canvas</code> d'Obsidian : des nœuds de texte, de fichiers, de liens et d'images reliés entre eux sur une toile infinie.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté navigation, le préréglage par défaut est proche de Vim : <code>j</code>/<code>k</code> pour se déplacer, <code>Entrée</code> pour ouvrir, <code>:</code> ou <code>Ctrl+P</code> pour la palette de commandes, <code>Ctrl+G</code> pour le graphe. La souris fonctionne aussi, ce qui rend l'outil moins intimidant qu'une TUI purement clavier.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>Projet jeune oblige, il faut y aller en connaissance de cause. Les versions sont en 0.x et les fonctionnalités évoluent vite ; une fonction présente aujourd'hui peut changer de forme demain. Les greffons Obsidian ne sont pas exécutés — si ton flux de travail repose sur des greffons communautaires, clin ne les remplacera pas. La compatibilité Canvas et Bases mérite d'être vérifiée sur tes propres fichiers avant de t'y fier pour de bon. Et comme toujours avec tes notes : garde une copie de sauvegarde de ton coffre, surtout avec un outil en pleine évolution. La bonne nouvelle, c'est que tes notes sont de simples fichiers <code>.md</code> : si clin disparaît demain, tes textes restent lisibles partout.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour ceux qui aiment le modèle d'Obsidian — Markdown, wikilinks, graphe — mais qui vivent dans le terminal, travaillent en SSH ou veulent un outil léger. Si tu cherches la stabilité d'un produit fini, attends encore un peu. Si tu aimes tester des outils prometteurs pendant qu'ils grandissent, clin vaut le détour."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/reekta92/clin-rs/\">https://github.com/reekta92/clin-rs/</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -8046,6 +8352,96 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel et téléchargements : <a href=\"https://duplicati.com/download\">https://duplicati.com/download</a></li><li>Documentation : <a href=\"https://docs.duplicati.com/\">https://docs.duplicati.com/</a></li><li>GitHub : <a href=\"https://github.com/duplicati/duplicati\">https://github.com/duplicati/duplicati</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "eza",
+  "titre": "eza : un ls moderne, en couleurs, qui connaît Git",
+  "resume": "eza : un ls moderne, en couleurs, qui connaît Git La commande ls fait partie du paysage depuis des décennies, et elle fait son travail. Mais avouons le : sa sortie est terne, les t…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "eza",
+   "ls",
+   "linux",
+   "terminal",
+   "rust",
+   "git"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>La commande <code>ls</code> fait partie du paysage depuis des décennies, et elle fait son travail. Mais avouons-le : sa sortie est terne, les tailles en octets ne veulent rien dire, et elle ne sait rien de ton dépôt Git. <strong>eza</strong> est un remplacement moderne de <code>ls</code>, écrit en Rust : couleurs par type de fichier, tailles lisibles, dates relatives, état Git dans la liste, vue en arbre, icônes si tu veux.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Petit bout d'histoire : eza est le successeur d'<strong>exa</strong>, un projet similaire dont l'auteur a cessé le développement ; exa a été archivé en 2023, et la communauté a repris le flambeau sous le nom eza, maintenu par l'organisation <strong>eza-community</strong>. Le projet est sous licence <strong>EUPL-1.2</strong> (la licence publique de l'Union européenne, moins courante que MIT, mais une vraie licence libre). Je l'ai vérifié pendant ma recherche d'outils TUI en octobre 2026 : la <strong>v0.23.4</strong> tournait sur mon Beelink sous Lubuntu (Ubuntu 26.04.1). Une v0.23.5 est sortie depuis, en juillet 2026.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "p",
+    "texte": "eza est dans les dépôts de la plupart des distributions :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Debian / Ubuntu\nsudo apt install eza\n\n# Arch Linux\nsudo pacman -S eza\n\n# Fedora\nsudo dnf install eza\n\n# macOS / Linux avec Homebrew\nbrew install eza\n\n# Ou via Cargo\ncargo install eza"
+   },
+   {
+    "type": "h2",
+    "texte": "L'usage concret"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans option, <code>eza</code> liste les fichiers avec des couleurs qui distinguent dossiers, exécutables, liens symboliques et types de fichiers. Les options que tu utiliseras le plus :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "eza -l                  # format long : permissions, taille lisible, date\neza -l --git            # ajoute l'état Git de chaque fichier\neza --tree --level=2    # vue en arbre, deux niveaux de profondeur\neza -l --icons          # avec des icônes (demande une police Nerd Font)"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'option <code>--git</code> est celle qui change le quotidien : dans un dépôt, tu vois d'un coup d'œil quels fichiers sont modifiés, nouveaux ou ignorés, sans lancer <code>git status</code>. eza affiche aussi les cibles des liens symboliques, les attributs étendus des fichiers, les hyperliens cliquables dans les terminaux qui les supportent, et les détails des points de montage sur Linux et macOS.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La personnalisation reste volontairement simple : un fichier <code>theme.yml</code> dans <code>~/.config/eza/</code> (ou dans le dossier pointé par <code>EZA_CONFIG_DIR</code>), et les variables <code>LS_COLORS</code> habituelles continuent de fonctionner. Si l'outil te plaît, beaucoup de gens en font leur <code>ls</code> par défaut avec un alias dans leur fichier de configuration du shell :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "alias ls='eza'"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>eza n'est pas un remplacement strictement identique de <code>ls</code> : ses options sont proches, mais pas les mêmes, et le projet le dit lui-même. Garde donc le vrai <code>ls</code> dans tes scripts, où la sortie doit être prévisible d'une machine à l'autre ; eza, c'est pour tes yeux, en interactif. Les icônes demandent une police spéciale (Nerd Font), sinon tu verras des carrés vides. Et selon ta distribution, la version dans les dépôts peut être un peu en retard sur la dernière release — sans gravité pour un outil de ce genre, mais bon à savoir.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque passe ses journées dans un terminal, surtout dans des dépôts Git. C'est le genre d'outil qu'on installe en une commande, qu'on adopte en une journée, et dont on se demande ensuite comment on faisait sans. Si tu utilisais encore exa, la migration est naturelle : c'est le même esprit, maintenu activement."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/eza-community/eza\">https://github.com/eza-community/eza</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -8431,6 +8827,131 @@
   "source": "mon-blog"
  },
  {
+  "slug": "helius",
+  "titre": "helius : tes finances personnelles dans le terminal, sans nuage",
+  "resume": "helius : tes finances personnelles dans le terminal, sans nuage La plupart des applications de finances personnelles veulent tes données sur leurs serveurs, avec un compte, un abon…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "helius",
+   "finances",
+   "budget",
+   "tui",
+   "rust",
+   "sqlite",
+   "local"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>La plupart des applications de finances personnelles veulent tes données sur leurs serveurs, avec un compte, un abonnement et une synchronisation bancaire. <strong>helius</strong> prend le chemin inverse : un outil de finances personnelles <strong>local-first</strong>, écrit en Rust, qui fonctionne en ligne de commande et en interface terminal (TUI), avec toutes tes données dans <strong>un seul fichier SQLite</strong> sur ta propre machine. Pas de compte, pas de nuage, pas d'abonnement.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Je l'ai découvert pendant ma recherche d'outils TUI en octobre 2026. Chez moi, je l'ai cloné depuis mon Gitea local et j'ai installé la <strong>v1.4.4</strong>. Le projet public vit sur GitHub, sous licence <strong>AGPL-3.0</strong>, et il est jeune lui aussi : créé en 2026, développé activement, avec déjà des budgets, des factures récurrentes, la réconciliation avec les relevés et des prévisions de trésorerie.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le projet propose un installeur en une commande pour Linux, qui télécharge la dernière version, vérifie sa somme de contrôle SHA-256 et place le binaire dans <code>~/.local/bin</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -fsSL https://raw.githubusercontent.com/Helius-Finance/helius-finance-tracker/main/install.sh | sh"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si tu préfères compiler toi-même, il faut la chaîne d'outils Rust stable, puis un <code>cargo build --release</code> dans le dépôt cloné. Dans les deux cas, tu obtiens un seul binaire, sans runtime à installer.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Au premier lancement, tu initialises ta base avec ta devise :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "helius init --currency CAD"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sous Linux, tes données vivent dans <code>~/.local/share/helius/tracker.db</code>. Tout ton grand livre tient dans ce fichier : pour le sauvegarder, tu fermes helius et tu copies le fichier ailleurs. Difficile de faire plus simple, et c'est exactement ce que je veux pour des données financières.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Trois façons de s'en servir"
+   },
+   {
+    "type": "p",
+    "texte": "Le même binaire offre trois modes :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>helius</code> tout court : l'interface terminal complète, avec tableau de bord, budgets et planification, pour le quotidien.</li><li><code>helius shell</code> : un mode guidé, question par question, quand tu ne veux pas te souvenir des options.</li><li><code>helius &lt;commande&gt;</code> : la ligne de commande directe, scriptable, avec sortie JSON pour l'automatisation et export CSV pour les tableurs.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "En pratique, tu crées tes comptes et tes catégories, puis tu enregistres revenus, dépenses et transferts entre comptes. Par exemple, une dépense générique :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "helius tx add --type expense --amount 85.00 --date 2026-12-01 \\\n  --account Compte --category Epicerie --payee \"Marché du coin\""
+   },
+   {
+    "type": "p",
+    "texte": "Les budgets mensuels se règlent par catégorie, et tu peux suivre leur progression :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "helius budget set Epicerie --month 2026-12 --amount 400.00 --account Compte\nhelius budget status 2026-12"
+   },
+   {
+    "type": "p",
+    "texte": "Et pour voir où tu en es, le résumé mensuel donne la vue d'ensemble du mois :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "helius summary month 2026-12\nhelius balance"
+   },
+   {
+    "type": "p",
+    "texte": "Au-delà de ça, helius gère les factures récurrentes, la réconciliation avec tes relevés bancaires, des prévisions de trésorerie sur 90 jours avec des scénarios « et si… », et des objectifs d'épargne. L'import CSV existe, avec des préréglages pour plusieurs banques (surtout américaines, britanniques et européennes) ; pour une banque d'ici, il faudra probablement ajuster le format toi-même, et il n'y a pas de synchronisation bancaire automatique — ce qui, vu l'approche local-first, est cohérent."
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est un projet jeune, porté par un petit nombre de personnes, et l'interface terminal demande un temps d'apprentissage si tu n'es pas habitué aux TUI. Il n'y a pas d'application mobile ni de synchronisation entre machines : ton fichier SQLite est chez toi, à toi de le copier ou de le synchroniser par tes propres moyens, avec la prudence que ça demande pour éviter les conflits. Et comme tes données sont un fichier local, la sauvegarde est ta responsabilité — une copie régulière de <code>tracker.db</code> sur un autre disque ou ton NAS, et tu dors tranquille.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour ceux qui veulent suivre leur argent de près sans le confier à un service en ligne, et qui sont à l'aise dans un terminal. Un seul binaire, un seul fichier de données, des budgets, des prévisions, et la possibilité de tout scripter : pour un labo maison et un suivi personnel, c'est une combinaison que j'aime beaucoup."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/Helius-Finance/helius-finance-tracker\">https://github.com/Helius-Finance/helius-finance-tracker</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "hoptodesk",
   "titre": "HopToDesk : le bureau à distance libre et gratuit, même pour le travail",
   "resume": "HopToDesk : le bureau à distance libre et gratuit, même pour le travail HopToDesk est un logiciel de bureau à distance dans la même famille que TeamViewer et AnyDesk : tu vois l'éc…",
@@ -8492,6 +9013,109 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://www.hoptodesk.com/\">https://www.hoptodesk.com/</a></li><li>Téléchargement : <a href=\"https://www.hoptodesk.com/download.html\">https://www.hoptodesk.com/download.html</a></li><li>Code source (GitLab) : <a href=\"https://gitlab.com/hoptodesk/hoptodesk\">https://gitlab.com/hoptodesk/hoptodesk</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "imdb-id",
+  "titre": "imdb-id : retrouver le code IMDb d'un film depuis le terminal",
+  "resume": "imdb id : retrouver le code IMDb d'un film depuis le terminal Tu connais ce petit code qui commence par tt suivi de chiffres, dans les adresses d'IMDb ? C'est l'identifiant unique…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "imdb-id",
+   "rust",
+   "terminal",
+   "cinema",
+   "linux",
+   "cli"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Tu connais ce petit code qui commence par <code>tt</code> suivi de chiffres, dans les adresses d'IMDb ? C'est l'identifiant unique d'un film ou d'une série. Plusieurs outils de médiathèque, de renommage de fichiers ou de fiches d'information s'en servent pour être sûrs de parler du bon titre — pas du remake, pas du film homonyme sorti dix ans plus tard. Le retrouver à la main veut dire ouvrir un navigateur, chercher, copier le code dans l'adresse. <strong>imdb-id</strong> fait la même chose depuis le terminal, en une commande.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est un petit programme écrit en <strong>Rust</strong> par <strong>alpha-tango-kilo</strong> (Atk). Il interroge l'<strong>API OMDb</strong> (The Open Movie Database), un service qui expose des informations sur les films et les séries. Tu lui donnes un titre, il te propose les résultats correspondants, tu choisis, et il te rend le code <code>tt…</code> prêt à coller où tu en as besoin. Le projet a déménagé : il vivait sur GitHub, il vit maintenant surtout sur <strong>Codeberg</strong>. Le dépôt GitHub existe encore, mais c'est sur Codeberg que ça se passe.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Installation"
+   },
+   {
+    "type": "p",
+    "texte": "Il te faut Rust et Cargo sur ta machine, puis une seule commande :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo install imdb-id"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour mettre à jour plus tard, la même commande avec <code>--force</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo install --force imdb-id"
+   },
+   {
+    "type": "html",
+    "html": "<p>Par défaut, la sortie en format structuré se limite au <strong>JSON</strong>. Si tu veux aussi le YAML, il faut le demander dès l'installation, avec <code>--all-features</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo install imdb-id --all-features"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dernier prérequis, et il est important : l'API OMDb demande une <strong>clé API personnelle</strong>. L'inscription de base est gratuite sur le site d'OMDb. Au premier lancement, imdb-id te guide pour l'obtenir et la conserver ; tu peux aussi la passer ponctuellement avec l'option <code>--api-key</code>. Garde ta clé pour toi : elle est liée à ton compte, elle n'a rien à faire dans un article de blog ni dans un dépôt public.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Usage concret"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "imdb-id \"blade runner\""
+   },
+   {
+    "type": "p",
+    "texte": "L'outil cherche, affiche les titres trouvés avec leur année, et te laisse choisir le bon dans une petite interface de sélection. Le code IMDb du titre choisi ressort ensuite, propre, sans fioritures — pratique à enchaîner dans un script ou à copier dans ton outil de médiathèque."
+   },
+   {
+    "type": "p",
+    "texte": "Quelques réflexes qui aident : mets le titre entre guillemets s'il contient des espaces, ajoute l'année quand un remake porte le même nom, et essaie le titre original anglais si le titre français ne donne rien, puisque la base OMDb est d'abord anglophone."
+   },
+   {
+    "type": "h2",
+    "texte": "Limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Dépendant d'OMDb</strong> : sans connexion Internet ou si le service tombe, l'outil ne peut rien. Et la clé gratuite vient avec un quota de requêtes quotidiennes — largement assez pour un usage personnel, pas pour traiter une énorme collection d'un coup.</li><li><strong>La recherche a ses caprices</strong> : les limites de l'API OMDb sont connues du projet lui-même, qui documente des contournements. Un titre exotique ou très récent peut ne pas ressortir du premier coup.</li><li><strong>Petit projet, petit rythme</strong> : c'est l'outil d'une seule personne, déplacé de GitHub vers Codeberg. Il fait une chose, il la fait bien, mais ne t'attends pas à une usine à fonctions ni à un support commercial.</li><li>Il faut <strong>Rust</strong> pour l'installer via Cargo, ce qui est un gros morceau si tu n'as pas déjà la chaîne d'outils.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour toi si tu gères une médiathèque maison et que tu croises régulièrement ces codes <code>tt…</code> : renommage, fiches, vérification d'un titre avant de l'ajouter à ta collection. Un aller-retour navigateur de moins, à chaque fois. Si tu ne touches jamais à IMDb, passe ton chemin, l'outil ne fait vraiment que ça — et c'est très bien comme ça.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Dépôt principal (Codeberg) : <a href=\"https://codeberg.org/alpha-tango-kilo/imdb-id\">https://codeberg.org/alpha-tango-kilo/imdb-id</a></li><li>Clé API OMDb (inscription gratuite) : <a href=\"https://www.omdbapi.com/apikey.aspx\">https://www.omdbapi.com/apikey.aspx</a></li><li>Page de l'auteur : <a href=\"https://codeberg.org/alpha-tango-kilo\">https://codeberg.org/alpha-tango-kilo</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -8656,6 +9280,91 @@
    {
     "type": "html",
     "html": "<ul><li>Instance publique : <a href=\"https://it-tools.tech/\">https://it-tools.tech/</a></li><li>GitHub : <a href=\"https://github.com/CorentinTh/it-tools\">https://github.com/CorentinTh/it-tools</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "jrnl",
+  "titre": "jrnl : un journal personnel en une ligne de terminal",
+  "resume": "jrnl : un journal personnel en une ligne de terminal Le problème des journaux personnels, ce n'est pas d'écrire : c'est d'ouvrir l'application, attendre, cliquer au bon endroit, pe…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "jrnl",
+   "journal",
+   "terminal",
+   "linux",
+   "python",
+   "cli"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le problème des journaux personnels, ce n'est pas d'écrire : c'est d'ouvrir l'application, attendre, cliquer au bon endroit, pendant que l'idée s'évapore. <strong>jrnl</strong> règle ça à la manière Unix : tu tapes une ligne dans ton terminal, tu appuies sur Entrée, c'est noté, daté, rangé. Écrit en <strong>Python</strong>, libre sous licence <strong>GPL-3.0</strong>, le projet vit sur GitHub sous l'organisation <strong>jrnl-org</strong> et sa documentation sur jrnl.sh. Il est mature : la version 4.6 est sortie en août 2026.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le principe tient en trois idées. D'abord, tes entrées vivent dans un <strong>fichier texte lisible</strong>, chez toi, pas dans un nuage obligatoire. Ensuite, jrnl comprend les <strong>dates en langage naturel</strong> en anglais : <code>yesterday:</code>, <code>last sunday:</code>, <code>today at 3am:</code> deviennent l'horodatage de l'entrée. Enfin, tout mot qui commence par <code>@</code> devient une <strong>étiquette</strong> que tu pourras rechercher plus tard : <code>@travail</code>, <code>@idee</code>, <code>@labo</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Installation"
+   },
+   {
+    "type": "html",
+    "html": "<p>La méthode recommandée passe par <strong>pipx</strong>, qui installe l'outil Python dans son propre environnement isolé, sans polluer ton système. Sur une base Debian ou Ubuntu :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "sudo apt install pipx\npipx ensurepath\npipx install jrnl"
+   },
+   {
+    "type": "html",
+    "html": "<p>Il te faut Python 3.11 ou plus récent. Évite d'installer jrnl lui-même avec <code>sudo</code> : la documentation le déconseille, ça crée des problèmes de chemins. Au premier lancement, jrnl te demande où créer le fichier du journal et si tu veux le chiffrer. Tu peux aussi configurer ton éditeur préféré pour les entrées plus longues : lancer <code>jrnl</code> sans texte ouvre alors la composition.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Usage concret"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Une entrée rapide, datée de maintenant\njrnl Le Lubuntu a redémarré sans souci. @labo\n\n# Une entrée antidatée, avec le langage naturel\njrnl yesterday: Longue journée de livraison, mais tout est passé. @travail\n\n# Relire les 5 dernières entrées\njrnl -n 5\n\n# Chercher par étiquette ou par mot\njrnl @labo\njrnl -contains redémarré"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout ce qui précède la première ponctuation de fin de phrase devient le titre, le reste devient le corps de l'entrée. La recherche combine dates, étiquettes et mots-clés, et l'export existe en plusieurs formats, dont JSON et Markdown, si tu veux réutiliser tes notes ailleurs. Tu peux aussi tenir <strong>plusieurs journaux</strong> — un personnel, un pour le travail — déclarés dans le fichier de configuration YAML sous <code>~/.config/jrnl/</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté vie privée, le <strong>chiffrement optionnel en AES</strong> est confirmé par la documentation : un journal chiffré est illisible si on ouvre le fichier directement, et jrnl demande ton code d'accès à chaque usage. Les commandes <code>jrnl --encrypt</code> et <code>jrnl --decrypt</code> convertissent un journal existant. Attention, c'est du sérieux : si tu oublies ton code d'accès, personne ne pourra rouvrir le journal, pas même les développeurs. Et les journaux en dossier de fichiers datés, eux, ne peuvent pas être chiffrés.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Dates en anglais seulement</strong> : <code>yesterday:</code> fonctionne, <code>hier:</code> non. Il faut prendre le réflexe, ou dater à la main.</li><li><strong>Pas de synchronisation intégrée</strong> : le fichier est à toi, la sauvegarde et la synchro entre machines aussi — un dépôt Git privé ou ton Nextcloud font très bien l'affaire, mais c'est à toi de le brancher.</li><li><strong>Texte seulement</strong> : pas de photos, pas de pièces jointes, pas de liens entre entrées. C'est un journal, pas un wiki.</li><li>Le chiffrement protège le fichier au repos, mais une entrée affichée à l'écran reste lisible par qui regarde par-dessus ton épaule. Évident, mais bon à rappeler.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour toi si tu vis déjà dans un terminal et que tu veux noter des choses vite — un suivi de quart, une idée de projet, un événement de labo — sans ouvrir une application de notes. Le fichier texte reste lisible dans vingt ans, avec ou sans jrnl. C'est exactement le genre d'outil qui vieillit bien."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site et documentation : <a href=\"https://jrnl.sh/\">https://jrnl.sh/</a></li><li>GitHub : <a href=\"https://github.com/jrnl-org/jrnl\">https://github.com/jrnl-org/jrnl</a></li><li>Page chiffrement : <a href=\"https://jrnl.sh/en/stable/encryption/\">https://jrnl.sh/en/stable/encryption/</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -9217,6 +9926,92 @@
   "source": "mon-blog"
  },
  {
+  "slug": "lazyrsync",
+  "titre": "lazyrsync : rsync avec une interface, des profils et un vrai aperçu",
+  "resume": "lazyrsync : rsync avec une interface, des profils et un vrai aperçu rsync est l'outil de copie et de synchronisation que tout le monde respecte et que personne ne tape de mémoire s…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "lazyrsync",
+   "rsync",
+   "rust",
+   "tui",
+   "terminal",
+   "sauvegarde",
+   "linux"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>rsync</strong> est l'outil de copie et de synchronisation que tout le monde respecte et que personne ne tape de mémoire sans vérifier ses options. Un slash de trop à la fin du chemin source, et ce n'est pas le même dossier qui part. Une option oubliée, et les suppressions ne se propagent pas — ou pire, elles se propagent. <strong>lazyrsync</strong> met une interface de terminal par-dessus : tu définis tes synchronisations une fois, tu regardes exactement ce qui va se passer avant de lancer, et tu suis la progression en direct.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est un programme <strong>Rust</strong> (interface construite avec la bibliothèque ratatui), libre sous licence <strong>MIT</strong>, publié par <strong>westpoint-io</strong> sur GitHub, avec sa documentation sur lazyrsync.westpoint.io. Point important : il ne réimplémente pas rsync, il pilote le rsync de ton système. C'est une bonne nouvelle — le moteur éprouvé reste le même, seule la conduite change.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Installation"
+   },
+   {
+    "type": "html",
+    "html": "<p>Prérequis : <strong>rsync 3.1 ou plus récent</strong> dans ton PATH. L'aperçu a besoin de <code>--itemize-changes</code>, la barre de progression de <code>--info=progress2</code>, les instantanés de <code>--link-dest</code>. Sur mon Beelink sous Lubuntu, rsync 3.4.1 est déjà là, donc aucun souci. Vérifie chez toi avec <code>rsync --version</code> ; lazyrsync t'avertit au démarrage si ta version est trop vieille.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo install lazyrsync"
+   },
+   {
+    "type": "html",
+    "html": "<p>D'autres voies existent : <code>cargo binstall lazyrsync</code> pour un binaire précompilé, Homebrew, ou l'AUR sur Arch. Note que l'installation par Cargo ne tire pas rsync avec elle : c'est à toi de l'avoir. Linux et macOS sont supportés.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Usage concret"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "lazyrsync"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'interface s'organise en <strong>profils</strong> réutilisables et en <strong>tâches</strong> : une source, une destination, une action — synchronisation ou instantané. Le geste qui change tout, c'est l'<strong>aperçu en dry-run honnête</strong> : avant d'écrire quoi que ce soit, lazyrsync te montre un diff structuré de ce qui serait copié, mis à jour ou supprimé. Tu relis, tu valides, puis tu lances avec la touche <code>r</code> et tu regardes la progression en direct, avec possibilité d'annuler en cours de route. Chaque exécution est consignée dans un historique.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les destinations distantes en <strong>SSH</strong> fonctionnent comme avec rsync : un chemin du type <code>utilisateur@machine:/dossier/</code> suffit, ce qui en fait un bon compagnon pour pousser vers un NAS ou un serveur maison. Les <strong>instantanés</strong> s'appuient sur les liens durs (<code>--link-dest</code>) : chaque sauvegarde semble complète, mais les fichiers inchangés ne prennent pas de place supplémentaire. Et quand tes profils sont au point, un mode sans interface permet de les lancer depuis cron — pense alors au chemin absolu du binaire, car le PATH de cron est minimal.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Projet jeune</strong> : la version vue fin 2026 tournait autour de 0.4.0. Ça bouge vite, les raccourcis et les écrans peuvent changer d'une version à l'autre. Pour un outil qui touche à tes sauvegardes, avance prudemment : aperçu d'abord, toujours.</li><li><strong>Il ne remplace pas la compréhension de rsync</strong> : si tu ne sais pas ce que « supprimer à destination » veut dire, l'interface ne te sauvera pas d'un mauvais profil. Elle rend l'erreur visible avant, ce qui est déjà énorme.</li><li><strong>Terminal seulement</strong> : pas de fenêtre graphique, pas de sélecteur de fichiers à la souris. Les chemins se tapent.</li><li>Sur macOS récent, le rsync fourni par le système est openrsync, incompatible avec les options requises : il faut installer le vrai rsync via Homebrew. Sur Linux, ce piège n'existe pas.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour toi si tu as des synchronisations qui reviennent — vers le NAS, entre machines du labo, sauvegardes de dossiers — et que tu en as assez de retaper des lignes rsync de mémoire en croisant les doigts. Les profils règlent la mémoire, l'aperçu règle la peur. Garde quand même une copie de secours ailleurs : un outil de synchro, même honnête, n'est pas une stratégie de sauvegarde à lui tout seul."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/westpoint-io/lazyrsync\">https://github.com/westpoint-io/lazyrsync</a></li><li>Documentation et installation : <a href=\"https://lazyrsync.westpoint.io/docs/install\">https://lazyrsync.westpoint.io/docs/install</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "tsp-voyageur-de-commerce",
   "titre": "Le problème du voyageur de commerce : simple à énoncer, redoutable à résoudre",
   "resume": "Le problème du voyageur de commerce : simple à énoncer, redoutable à résoudre Voici un problème que tout le monde comprend en dix secondes : tu dois visiter une liste de villes, pa…",
@@ -9586,6 +10381,109 @@
   "source": "mon-blog"
  },
  {
+  "slug": "navi",
+  "titre": "navi : l'aide-mémoire interactif de tes commandes",
+  "resume": "navi : l'aide mémoire interactif de tes commandes On a tous des commandes qu'on utilise deux fois par mois et qu'on ne retient jamais : celle qui liste les conteneurs avec le bon f…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "navi",
+   "terminal",
+   "fzf",
+   "cheatsheet",
+   "linux",
+   "productivite"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>On a tous des commandes qu'on utilise deux fois par mois et qu'on ne retient jamais : celle qui liste les conteneurs avec le bon format, celle qui convertit une vidéo avec les bonnes options, celle qui redémarre un service précis. Les options vivent dans un fichier texte quelque part, ou dans l'historique du shell, ou dans ta mémoire approximative. <strong>navi</strong> transforme ces aide-mémoire en quelque chose d'utilisable : tu cherches en tapant quelques lettres, tu choisis la commande, navi te demande les paramètres à remplir, et la commande part — ou s'écrit dans ton terminal pour que tu la relises avant.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le projet, de <strong>denisidoro</strong> sur GitHub, s'appuie sur <strong>fzf</strong>, le sélecteur flou bien connu, pour la recherche interactive. Je l'ai installé sur mon Lubuntu, et c'est exactement le genre d'outil qui se fait oublier jusqu'au moment où il te sauve trois minutes de fouille.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Installation"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dépendance d'abord : <strong>fzf</strong> doit être présent, navi l'utilise sous le capot. Ensuite, plusieurs voies. Le script d'installation officiel :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "bash <(curl -sL https://raw.githubusercontent.com/denisidoro/navi/master/scripts/install)"
+   },
+   {
+    "type": "p",
+    "texte": "Ou via Cargo si tu as Rust :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo install navi"
+   },
+   {
+    "type": "html",
+    "html": "<p>Homebrew et Nix existent aussi. Au premier lancement, navi te propose de télécharger des <strong>cheatsheets</strong> de départ : des collections de commandes toutes prêtes, maintenues par la communauté dans le dépôt denisidoro/cheats. Tu peux en ajouter d'autres avec <code>navi repo browse</code> et <code>navi repo add</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le vrai confort vient du <strong>widget de shell</strong> : une ligne dans ton fichier de configuration, et un raccourci — <code>Ctrl+G</code> par défaut — ouvre navi sans quitter ta ligne de commande en cours.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# bash\nsource <(navi widget bash)\n# zsh\nsource <(navi widget zsh)\n# fish\nnavi widget fish | source"
+   },
+   {
+    "type": "p",
+    "texte": "Avec le widget, la commande choisie s'écrit dans ton terminal, ton historique reste propre, et tu peux la modifier avant d'appuyer sur Entrée. C'est le mode que je recommande."
+   },
+   {
+    "type": "h2",
+    "texte": "Usage concret"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "navi              # ouvrir l'aide-mémoire\nnavi query docker # pré-filtrer sur « docker »\nnavi --print      # afficher la commande choisie sans l'exécuter"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les cheatsheets sont de simples fichiers <code>.cheat</code> en texte. Chaque commande y est décrite avec ses étiquettes, et les paramètres entre chevrons deviennent des questions posées au moment de l'exécution. Mieux : une ligne qui commence par <code>$</code> peut définir comment proposer les valeurs possibles — par exemple lister tes conteneurs en cours pour que tu choisisses au lieu de taper un nom de mémoire. Tu peux écrire tes propres cheatsheets pour tes machines et tes habitudes, et les garder dans un dépôt à toi : c'est là que navi devient vraiment personnel, parce que les commandes de ton labo ne ressemblent à celles de personne d'autre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>fzf est obligatoire</strong> : sans lui, navi ne démarre pas. C'est un excellent outil, mais c'est une pièce de plus.</li><li><strong>Les cheatsheets téléchargées ne sont pas toutes vérifiées</strong> : la documentation le dit elle-même, celles des dépôts communautaires sont à prendre avec un grain de sel. Relis une commande avant de l'exécuter, surtout si elle contient <code>sudo</code> ou une suppression.</li><li><strong>L'investissement est dans tes propres fiches</strong> : avec seulement les cheatsheets par défaut, navi est un bon catalogue ; il devient indispensable quand tu y mets tes commandes à toi. Ça demande un petit effort d'écriture au départ.</li><li>Le widget demande de toucher à la configuration de ton shell, et le raccourci par défaut peut entrer en conflit avec tes habitudes.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour toi si ton historique de shell sert de mémoire externe et que tu retombes toujours sur les mêmes commandes à moitié oubliées. navi ne remplace ni les pages de manuel ni l'apprentissage, mais il met tes commandes utiles à trois lettres de distance. Commence par les cheatsheets fournies, ajoute une fiche chaque fois que tu te surprends à chercher une commande pour la deuxième fois, et dans un mois tu auras ton aide-mémoire sur mesure."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/denisidoro/navi\">https://github.com/denisidoro/navi</a></li><li>Cheatsheets communautaires : <a href=\"https://github.com/denisidoro/cheats\">https://github.com/denisidoro/cheats</a></li><li>fzf : <a href=\"https://github.com/junegunn/fzf\">https://github.com/junegunn/fzf</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "nginx",
   "titre": "nginx : le serveur Web léger qui sert la moitié d'Internet",
   "resume": "nginx : le serveur Web léger qui sert la moitié d'Internet nginx (prononcé « engine x ») est un serveur Web et reverse proxy créé par Igor Sysoev en 2004, aujourd'hui développé sou…",
@@ -9764,6 +10662,96 @@
    {
     "type": "html",
     "html": "<ul><li>GitHub : <a href=\"https://github.com/gamosoft/NoteDiscovery\">https://github.com/gamosoft/NoteDiscovery</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "pastel",
+  "titre": "pastel : les couleurs, depuis la ligne de commande",
+  "resume": "pastel : les couleurs, depuis la ligne de commande Tu connais bat , le remplaçant coloré de cat ? Son auteur, sharkdp (David Peter), a aussi écrit pastel : un outil de ligne de com…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "pastel",
+   "couleurs",
+   "rust",
+   "terminal",
+   "cli",
+   "linux",
+   "design"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Tu connais <strong>bat</strong>, le remplaçant coloré de <code>cat</code> ? Son auteur, <strong>sharkdp</strong> (David Peter), a aussi écrit <strong>pastel</strong> : un outil de ligne de commande pour générer, analyser, convertir et manipuler des couleurs. Ça peut sembler un gadget jusqu'au jour où tu dois convertir un code hexadécimal en HSL pour une feuille de style, éclaircir une teinte de 20 % pour un survol de bouton, ou vérifier ce qu'une couleur donne en codes ANSI dans ton terminal. Ce jour-là, pastel répond en une ligne, sans ouvrir un site de conversion plein de publicités.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Écrit en <strong>Rust</strong>, libre sous double licence <strong>MIT / Apache-2.0</strong>, pastel en est à la version <strong>0.12.0</strong>, vérifiée en décembre 2026. C'est un projet installé dans le paysage : première version en 2019, rythme de publication tranquille, et la même finition soignée que les autres outils de sharkdp.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Installation"
+   },
+   {
+    "type": "p",
+    "texte": "Si tu as Rust 1.83 ou plus récent :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo install pastel"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur Debian et dérivées, un paquet <code>.deb</code> officiel accompagne chaque version sur la page des releases GitHub, installable avec <code>dpkg</code>. Homebrew fonctionne aussi sur macOS et Linux. Petit piège à connaître : ne confonds pas avec le paquet Python du même nom sur PyPI, qui n'a rien à voir. Ici, c'est bien l'outil Rust de sharkdp.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Usage concret"
+   },
+   {
+    "type": "html",
+    "html": "<p>pastel comprend presque toutes les façons d'écrire une couleur : nom (<code>red</code>), hexadécimal (<code>ff8800</code> ou <code>#ff8800</code>), <code>rgb(…)</code>, <code>hsl(…)</code>, et il sait les ressortir dans les autres formats — <strong>RGB, HSL, CIELAB, ANSI</strong>, et plus.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Afficher une couleur et ses conversions\npastel color ff8800\n\n# Convertir vers un format précis\npastel format hsl ff8800\npastel format ansi-24bit ff8800\n\n# Manipuler : éclaircir, assombrir, mélanger, tourner la teinte\npastel lighten 0.2 ff8800\npastel darken 0.2 ff8800\npastel mix ff8800 0044cc\npastel rotate 180 ff8800\n\n# Générer une palette ou une couleur au hasard\npastel random\npastel gradient ff8800 0044cc"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les commandes s'enchaînent par tuyaux, à la Unix : <code>pastel color red | pastel mix - blue</code> mélange le rouge avec du bleu, le <code>-</code> lisant la couleur précédente. C'est ce qui rend l'outil agréable dans des scripts : générer une variante de couleur pour un thème de terminal, produire les codes ANSI d'une bannière, ou <strong>peindre du texte</strong> en couleur dans une sortie de script avec <code>pastel paint</code>. Dans un terminal qui affiche les vraies couleurs, pastel montre aussi un aperçu visuel de chaque teinte, ce qui aide beaucoup plus qu'un code abstrait.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un détail qui surprend au début : la sortie par défaut d'une manipulation n'est pas de l'hexadécimal. <code>pastel darken 0.2 ff8800</code> répond en HSL. Si tu veux un format précis en sortie, enchaîne avec <code>pastel format hex</code> dans le tuyau.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Pas de sortie structurée</strong> : pas de mode JSON pour brancher facilement un autre programme dessus. On parse du texte, comme au bon vieux temps.</li><li><strong>L'aperçu visuel dépend de ton terminal</strong> : sans support des vraies couleurs (24 bits), les aperçus perdent leur intérêt, même si les conversions restent justes.</li><li><strong>C'est un outil de calcul, pas un studio</strong> : pas de roue chromatique interactive, pas de gestion de palettes de projet. Pour du design visuel prolongé, un logiciel graphique reste plus confortable.</li><li>L'installation par Cargo suppose Rust ; sinon, passe par le <code>.deb</code> officiel.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour toi si tu touches à des thèmes de terminal, à du CSS, à des interfaces de jeu ou à des scripts qui affichent du texte coloré. pastel fait en une ligne ce qui demandait un site web ou un tableur, et il le fait hors ligne, dans le terminal où tu es déjà. Le genre de petit outil qu'on installe pour une conversion et qu'on garde pour toujours."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/sharkdp/pastel\">https://github.com/sharkdp/pastel</a></li><li>Releases (paquet .deb officiel) : <a href=\"https://github.com/sharkdp/pastel/releases\">https://github.com/sharkdp/pastel/releases</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -10288,6 +11276,87 @@
   "source": "mon-blog"
  },
  {
+  "slug": "ripgrep",
+  "titre": "ripgrep : chercher dans tout un projet, en un éclair",
+  "resume": "ripgrep : chercher dans tout un projet, en un éclair ripgrep , commande rg , est un outil de recherche de texte récursive : tu lui donnes un mot ou une expression régulière, il fou…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "ripgrep",
+   "rg",
+   "linux",
+   "terminal",
+   "recherche",
+   "rust"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>ripgrep</strong>, commande <code>rg</code>, est un outil de recherche de texte récursive : tu lui donnes un mot ou une expression régulière, il fouille le dossier courant et tous ses sous-dossiers, et il affiche les lignes qui correspondent, avec le nom du fichier et le numéro de ligne. C'est le successeur moderne de <code>grep -r</code>, écrit en <strong>Rust</strong> par <strong>Andrew Gallant</strong> (BurntSushi), sous double licence <strong>MIT ou Unlicense</strong>. Il est dans les dépôts de presque toutes les distributions.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux choses le rendent agréable au quotidien. D'abord la vitesse : il utilise le parallélisme et les instructions SIMD du processeur, si bien que chercher dans un gros projet prend une fraction de seconde là où un <code>grep -r</code> naïf rame. Ensuite, le respect des règles d'ignorance : par défaut, <code>rg</code> saute les fichiers listés dans <code>.gitignore</code>, les fichiers cachés et les binaires. Résultat, tu cherches dans <em>ton code</em>, pas dans les dépendances ni les dossiers de compilation.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur ma machine, je l'ai installé par apt et je suis en version <strong>14.1.0</strong>, avec SIMD et PCRE2 activés. Le projet a continué depuis ; les distributions, elles, avancent à leur rythme, et c'est très bien comme ça pour un outil aussi stable.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Debian / Ubuntu\nsudo apt install ripgrep\n\n# Arch Linux\nsudo pacman -S ripgrep\n\n# macOS (Homebrew)\nbrew install ripgrep"
+   },
+   {
+    "type": "h2",
+    "texte": "Le mini-guide que j'utilise"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "rg \"motif\"              # chercher dans le dossier courant, récursivement\nrg \"motif\" ~/projet     # chercher dans un dossier précis\nrg -i \"motif\"           # insensible à la casse\nrg -t rust \"motif\"      # seulement les fichiers Rust\nrg -t py \"motif\"        # seulement les fichiers Python\nrg -g '*.md' \"motif\"    # seulement les fichiers Markdown, par glob\nrg --no-ignore \"motif\"  # ignorer les règles .gitignore pour cette fois"
+   },
+   {
+    "type": "p",
+    "texte": "Quelques réflexes à prendre :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>rg -l \"motif\"</code> n'affiche que les noms de fichiers, pratique pour enchaîner avec un autre outil.</li><li><code>rg --files</code> liste les fichiers que ripgrep voit, en respectant les mêmes règles d'ignorance — utile pour vérifier ce qui est réellement cherché.</li><li><code>rg -uuu \"motif\"</code> désactive tous les filtres automatiques : fichiers cachés, ignorés et binaires compris. À réserver aux cas désespérés, la sortie peut être énorme.</li><li>Les motifs sont des expressions régulières par défaut ; <code>rg -F \"texte.littéral\"</code> cherche une chaîne fixe, sans interprétation.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>ripgrep n'est pas un remplacement strictement compatible de <code>grep</code> : il ne suit pas la norme POSIX, et un script qui dépend du comportement exact de <code>grep</code> doit être revérifié avant de basculer. Il cherche ligne par ligne, donc un motif qui s'étend sur plusieurs lignes demande l'option <code>-U</code> (multiline), moins rapide. Et son filtrage par défaut peut surprendre : si tu ne trouves pas un texte que tu sais présent, c'est souvent qu'il vit dans un fichier ignoré — <code>--no-ignore</code> ou <code>-uuu</code> règlent la question.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour quiconque passe du temps dans un terminal : code, notes, configurations, journaux. C'est un de ces outils qu'on installe une fois et qu'on utilise tous les jours sans y penser. Si tu fais encore <code>grep -rn</code> dans tes projets, essaie <code>rg</code> une semaine : tu ne reviendras probablement pas en arrière.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/BurntSushi/ripgrep\">https://github.com/BurntSushi/ripgrep</a></li><li>Guide d'utilisation : <a href=\"https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md\">https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md</a></li><li>FAQ : <a href=\"https://github.com/BurntSushi/ripgrep/blob/master/FAQ.md\">https://github.com/BurntSushi/ripgrep/blob/master/FAQ.md</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "rustdesk-server",
   "titre": "RustDesk Server : ton propre serveur d'accès à distance, sans passer par les autres",
   "resume": "RustDesk Server : ton propre serveur d'accès à distance, sans passer par les autres RustDesk est un logiciel d'accès à distance libre, dans la famille de TeamViewer ou AnyDesk. Par…",
@@ -10557,6 +11626,659 @@
   "source": "mon-blog"
  },
  {
+  "slug": "shell-scripting-conditions-boucles-fonctions",
+  "titre": "Shell scripting : conditions, boucles et fonctions",
+  "resume": "Deuxième article de la série née de mes images aide-mémoire sur le shell scripting. Après les bases — shebang, variables, arguments — voici ce qui transforme une suite de commandes en vrai petit programme : décider…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "shell",
+   "bash",
+   "linux",
+   "script",
+   "conditions",
+   "boucles",
+   "fonctions"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Deuxième article de la série née de mes images aide-mémoire sur le shell scripting. Après les bases — shebang, variables, arguments — voici ce qui transforme une suite de commandes en vrai petit programme : décider avec <code>if</code>, répéter avec les boucles, et organiser avec les fonctions.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Décider : if et if-else"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nage=20\nif [ \"$age\" -ge 18 ]; then\n    echo \"Adulte\"\nelse\n    echo \"Mineur\"\nfi"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention aux espaces : <code>[ \"$age\" -ge 18 ]</code> — les crochets sont en fait une commande (<code>test</code>), donc il faut un espace après <code>[</code> et avant <code>]</code>. C'est l'erreur la plus fréquente des débutants.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Les opérateurs de comparaison numérique :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>-eq</code> égal à</li><li><code>-ne</code> différent de</li><li><code>-gt</code> plus grand que</li><li><code>-lt</code> plus petit que</li><li><code>-ge</code> plus grand ou égal</li><li><code>-le</code> plus petit ou égal</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Répéter : for, while, until"
+   },
+   {
+    "type": "html",
+    "html": "<p>La boucle <code>for</code> parcourt une liste :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nfor i in 1 2 3 4 5; do\n    echo \"Nombre : $i\"\ndone"
+   },
+   {
+    "type": "p",
+    "texte": "Elle sert tout le temps avec des fichiers, par exemple :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "for fichier in *.txt; do\n    echo \"Traitement de $fichier\"\ndone"
+   },
+   {
+    "type": "html",
+    "html": "<p>La boucle <code>while</code> répète tant que la condition est vraie :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\ncount=1\nwhile [ \"$count\" -le 5 ]; do\n    echo \"Compteur : $count\"\n    count=$((count + 1))\ndone"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans l'incrémentation <code>count=$((count + 1))</code>, la boucle ne se terminerait jamais — autre classique.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La boucle <code>until</code> fait l'inverse : elle répète <strong>jusqu'à</strong> ce que la condition devienne vraie.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nnum=1\nuntil [ \"$num\" -gt 5 ]; do\n    echo \"$num\"\n    num=$((num + 1))\ndone"
+   },
+   {
+    "type": "html",
+    "html": "<p>En pratique, <code>while</code> suffit presque toujours ; <code>until</code> rend parfois l'intention plus claire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Organiser : les fonctions"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une fonction regroupe des commandes qu'on réutilise, avec ses propres paramètres <code>$1</code>, <code>$2</code>…</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nsaluer() {\n    echo \"Salut, $1 !\"\n}\n\nsaluer \"Alice\"\nsaluer \"Bob\""
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour « retourner » une valeur, deux façons. Le code de retour avec <code>return</code> et <code>$?</code> — limité aux nombres de 0 à 255, pensé pour dire succès ou échec :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\naddition() {\n    return $(($1 + $2))\n}\n\naddition 3 4\necho \"Résultat : $?\""
+   },
+   {
+    "type": "p",
+    "texte": "Ou, plus souple, afficher le résultat et le capturer :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\naddition() {\n    echo $(($1 + $2))\n}\n\nresultat=$(addition 3 4)\necho \"Résultat : $resultat\""
+   },
+   {
+    "type": "p",
+    "texte": "La deuxième forme est celle qu'on utilise le plus : elle fonctionne avec du texte, pas seulement des nombres."
+   },
+   {
+    "type": "h2",
+    "texte": "S'exercer"
+   },
+   {
+    "type": "p",
+    "texte": "Mes images contenaient une belle liste d'exercices pour débutants, je la garde telle quelle — c'est en pratiquant qu'on apprend :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>un script qui demande un nom et salue l'utilisateur ;</li><li>vérifier si un fichier existe et afficher sa taille ;</li><li>dire si un nombre est pair ou impair ;</li><li>trouver le plus grand de trois nombres ;</li><li>calculer la factorielle d'un nombre ;</li><li>selon l'âge, dire mineur, adulte ou aîné.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Chaque exercice tient en quelques lignes avec ce qu'on vient de voir. Le prochain article passe aux fichiers, aux redirections et à la gestion d'erreurs."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Manuel GNU Bash : <a href=\"https://www.gnu.org/software/bash/manual/\">https://www.gnu.org/software/bash/manual/</a></li><li>Guide Bash de Greg Wooledge : <a href=\"https://mywiki.wooledge.org/BashGuide\">https://mywiki.wooledge.org/BashGuide</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "shell-scripting-fichiers-erreurs",
+  "titre": "Shell scripting : fichiers, redirections et gestion d'erreurs",
+  "resume": "Troisième article de la série sur le shell scripting, toujours à partir de mes images aide-mémoire. Un script utile travaille presque toujours avec des fichiers, enchaîne des commandes, et doit réagir proprement…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "shell",
+   "bash",
+   "linux",
+   "script",
+   "fichiers",
+   "redirection",
+   "erreurs",
+   "debogage"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Troisième article de la série sur le shell scripting, toujours à partir de mes images aide-mémoire. Un script utile travaille presque toujours avec des fichiers, enchaîne des commandes, et doit réagir proprement quand quelque chose tourne mal."
+   },
+   {
+    "type": "h2",
+    "texte": "Tester les fichiers avant d'agir"
+   },
+   {
+    "type": "p",
+    "texte": "Avant de lire, copier ou supprimer, on vérifie :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nfichier=\"notes.txt\"\nif [ -f \"$fichier\" ]; then\n    echo \"Le fichier existe\"\nelse\n    echo \"Introuvable : $fichier\"\nfi"
+   },
+   {
+    "type": "p",
+    "texte": "Les tests les plus utiles :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>-f</code> le fichier existe (et c'est un fichier ordinaire)</li><li><code>-d</code> le dossier existe</li><li><code>-r</code> lisible</li><li><code>-w</code> modifiable</li><li><code>-x</code> exécutable</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Redirections et pipes"
+   },
+   {
+    "type": "p",
+    "texte": "La redirection envoie la sortie d'une commande dans un fichier :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "echo \"Bonjour\" > sortie.txt    # écrase le fichier\necho \"Encore\" >> sortie.txt    # ajoute à la fin"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le pipe <code>|</code> envoie la sortie d'une commande dans l'entrée de la suivante :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "ls | grep \".txt\""
+   },
+   {
+    "type": "p",
+    "texte": "C'est le cœur de la philosophie Unix : de petits outils spécialisés, enchaînés. Dans un script, on s'en sert partout — filtrer, trier, compter."
+   },
+   {
+    "type": "h2",
+    "texte": "Les commandes à connaître dans un script"
+   },
+   {
+    "type": "p",
+    "texte": "Mes images donnaient une liste de « commandes utiles », la voici rangée :"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Fichiers :</strong> <code>ls</code>, <code>cd</code>, <code>pwd</code>, <code>cp source destination</code>, <code>mv ancien nouveau</code>, <code>rm fichier</code>, <code>mkdir dossier</code>, <code>cat fichier.txt</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Texte :</strong></p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "grep \"motif\" fichier.txt          # chercher\nsed \"s/ancien/nouveau/g\" fichier.txt   # remplacer\nawk '{print $1}' fichier.txt      # première colonne\nsort fichier.txt                  # trier\nwc -l fichier.txt                 # compter les lignes"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Réseau :</strong> <code>ping</code>, <code>curl &lt;url&gt;</code>, <code>wget &lt;url&gt;</code>, et <code>scp fichier.txt utilisateur@hote:/destination</code> pour copier vers une autre machine.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Gérer les erreurs avec le code de retour"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque commande se termine par un code de retour : <code>0</code> si tout va bien, autre chose en cas d'erreur. On le lit avec <code>$?</code> — immédiatement après la commande, car la suivante l'écrase.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\ncp fichier1 fichier2\nif [ $? -eq 0 ]; then\n    echo \"Copie réussie\"\nelse\n    echo \"Erreur pendant la copie\"\nfi"
+   },
+   {
+    "type": "p",
+    "texte": "Deux habitudes qui rendent les scripts beaucoup plus sûrs, dès la deuxième ligne :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nset -euo pipefail"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>-e</code> : le script s'arrête à la première commande qui échoue ;</li><li><code>-u</code> : une variable non définie devient une erreur (adieu les fautes de frappe silencieuses) ;</li><li><code>-o pipefail</code> : un échec au milieu d'un pipe compte, pas seulement la dernière commande.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Déboguer"
+   },
+   {
+    "type": "p",
+    "texte": "Quand un script ne fait pas ce qu'on attend, on le lance en mode trace :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "bash -x script.sh"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque commande s'affiche avant son exécution, avec les variables remplacées par leurs valeurs. On peut aussi mettre <code>set -x</code> dans le script, à l'endroit suspect, et <code>set +x</code> après.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le prochain article"
+   },
+   {
+    "type": "p",
+    "texte": "Il reste le morceau le plus concret : un script de sauvegarde complet, planifié avec cron, avec les bonnes pratiques et les règles de sécurité."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Manuel GNU Bash : <a href=\"https://www.gnu.org/software/bash/manual/\">https://www.gnu.org/software/bash/manual/</a></li><li>ShellCheck, pour vérifier ses scripts : <a href=\"https://www.shellcheck.net/\">https://www.shellcheck.net/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "shell-scripting-sauvegarde-cron",
+  "titre": "Shell scripting : un script de sauvegarde, cron et les règles de sécurité",
+  "resume": "Dernier article de la série tirée de mes images aide-mémoire sur le shell scripting. On met tout ensemble : un vrai script de sauvegarde, sa planification automatique avec cron, et les règles de sécurité à ne pas…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "shell",
+   "bash",
+   "linux",
+   "script",
+   "sauvegarde",
+   "cron",
+   "securite",
+   "automatisation"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Dernier article de la série tirée de mes images aide-mémoire sur le shell scripting. On met tout ensemble : un vrai script de sauvegarde, sa planification automatique avec cron, et les règles de sécurité à ne pas oublier."
+   },
+   {
+    "type": "h2",
+    "texte": "Un script de sauvegarde complet"
+   },
+   {
+    "type": "p",
+    "texte": "L'exemple de mes images était un bon point de départ. Voici la même idée, écrite proprement, avec une date dans le nom de l'archive et une vérification du résultat :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nset -euo pipefail\n\nsource_dir=\"$HOME/Documents\"\nbackup_dir=\"$HOME/sauvegardes\"\ndate_jour=$(date +%Y-%m-%d)\narchive=\"$backup_dir/backup-$date_jour.tar.gz\"\n\nmkdir -p \"$backup_dir\"\ntar -czf \"$archive\" \"$source_dir\"\necho \"Sauvegarde terminée : $archive\""
+   },
+   {
+    "type": "p",
+    "texte": "Ce qu'il faut remarquer :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>set -euo pipefail</code> : le script s'arrête proprement à la première erreur ;</li><li>les variables sont entre guillemets (<code>\"$archive\"</code>) — sans ça, un espace dans un chemin casse tout ;</li><li><code>mkdir -p</code> crée le dossier de destination s'il n'existe pas, sans erreur s'il existe déjà ;</li><li>la date dans le nom évite d'écraser la sauvegarde de la veille.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un homelab, on adaptera les dossiers : configurations, données d'un conteneur, dossier de notes… Le principe reste le même. Et une sauvegarde qu'on n'a jamais testé en restauration n'est qu'un espoir : de temps en temps, on décompresse une archive pour vérifier."
+   },
+   {
+    "type": "h2",
+    "texte": "Planifier avec cron"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un script qu'il faut lancer à la main finit par être oublié. <strong>cron</strong> l'exécute tout seul, à heure fixe :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "crontab -e"
+   },
+   {
+    "type": "code",
+    "lang": "cron",
+    "texte": "0 2 * * * /home/yves/scripts/backup.sh"
+   },
+   {
+    "type": "p",
+    "texte": "Cette ligne lance le script tous les jours à 2 h du matin. Les cinq champs sont : minute, heure, jour du mois, mois, jour de la semaine. Une étoile veut dire « tous »."
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux pièges classiques avec cron : il travaille avec un environnement minimal (le <code>PATH</code> est réduit, donc les chemins complets sont plus sûrs), et ses erreurs partent dans le vide si on ne les redirige pas vers un journal :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "cron",
+    "texte": "0 2 * * * /home/yves/scripts/backup.sh >> /home/yves/backup.log 2>&1"
+   },
+   {
+    "type": "h2",
+    "texte": "Les bonnes pratiques"
+   },
+   {
+    "type": "p",
+    "texte": "La liste de mes images, qui tient toujours :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>des noms de variables significatifs ;</li><li>des commentaires qui expliquent le pourquoi, pas le quoi ;</li><li>valider les entrées avant de s'en servir ;</li><li>gérer les erreurs au lieu de les ignorer ;</li><li>des fonctions pour la logique réutilisée ;</li><li>des guillemets autour des variables : <code>\"$variable\"</code>.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "La sécurité"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Ne pas lancer en root sans raison.</strong> Un script qui n'a pas besoin des pleins pouvoirs ne doit pas les avoir : une erreur de chemin y coûte beaucoup plus cher.</li><li><strong>Valider les entrées</strong> de l'utilisateur avant de les passer à une commande.</li><li><strong>Restreindre les permissions</strong> des scripts sensibles : <code>chmod 700 script.sh</code> (lecture, écriture et exécution pour le propriétaire seulement).</li><li><strong>Jamais de mot de passe en clair dans un script.</strong> Un script se copie, se sauvegarde, se partage — le secret finit par fuiter. Mieux vaut un fichier de configuration protégé, ou un gestionnaire de mots de passe.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites, en toute honnêteté"
+   },
+   {
+    "type": "p",
+    "texte": "Le shell scripting brille pour l'automatisation rapide : intégré à Linux, léger, parfait pour l'administration système et les pipelines DevOps, et il s'intègre à tous les outils du système."
+   },
+   {
+    "type": "p",
+    "texte": "Ses limites sont réelles aussi : pas idéal pour les grosses applications, débogage plus ardu que dans un langage de haut niveau, et dépendant de la plateforme. Quand un script dépasse quelques centaines de lignes ou manipule des données complexes, c'est le signal de passer à Python — qui aura droit à sa propre série."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Manuel GNU Bash : <a href=\"https://www.gnu.org/software/bash/manual/\">https://www.gnu.org/software/bash/manual/</a></li><li>ShellCheck, pour vérifier ses scripts : <a href=\"https://www.shellcheck.net/\">https://www.shellcheck.net/</a></li><li>Crontab.guru, pour lire une expression cron : <a href=\"https://crontab.guru/\">https://crontab.guru/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "shell-scripting-debuter",
+  "titre": "Shell scripting : écrire ton premier script, pas à pas",
+  "resume": "Avec les années, j'ai enregistré beaucoup d'images partagées sur Facebook comme aide-mémoire. En les relisant, un sujet revient souvent : le shell scripting. Pas les shells eux-mêmes — bash, zsh et fish ont déjà…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Linux",
+  "tags": [
+   "shell",
+   "bash",
+   "linux",
+   "script",
+   "automatisation",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Avec les années, j'ai enregistré beaucoup d'images partagées sur Facebook comme aide-mémoire. En les relisant, un sujet revient souvent : le <strong>shell scripting</strong>. Pas les shells eux-mêmes — bash, zsh et fish ont déjà leurs articles ici — mais la pratique : écrire de petits scripts qui automatisent les tâches répétitives sur Linux.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Un script shell, c'est simplement un fichier texte qui contient une suite de commandes, exécutées l'une après l'autre par le shell. Au lieu de taper les mêmes commandes chaque jour, on les écrit une fois, et le script les rejoue fidèlement : maintenance, gestion de fichiers, sauvegardes, déploiements, analyse de journaux…"
+   },
+   {
+    "type": "h2",
+    "texte": "Anatomie d'un script"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout script commence par le <strong>shebang</strong>, la première ligne qui dit à Linux quel interpréteur utiliser :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\n# Mon premier script\necho \"Bonjour, Linux !\"\ndate\nwhoami\npwd"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les lignes qui commencent par <code>#</code> sont des commentaires — sauf le shebang, qui est spécial. Les commandes s'exécutent ensuite ligne par ligne.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Créer et lancer son script"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "nano script.sh        # créer le fichier (extension .sh par convention)\nchmod +x script.sh    # le rendre exécutable\n./script.sh           # le lancer"
+   },
+   {
+    "type": "html",
+    "html": "<p>On peut aussi le lancer avec <code>bash script.sh</code>, sans le rendre exécutable — pratique pendant les essais. Et pour vérifier quel shell on utilise au quotidien : <code>echo $SHELL</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les variables"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une variable range une donnée sous un nom. Le piège classique : <strong>aucun espace autour du <code>=</code></strong>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nnom=\"Linux\"\necho \"Bonjour, $nom !\""
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour demander une saisie à l'utilisateur, on utilise <code>read</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nread -p \"Ton nom : \" utilisateur\necho \"Bonjour, $utilisateur !\""
+   },
+   {
+    "type": "h2",
+    "texte": "Les variables d'environnement"
+   },
+   {
+    "type": "p",
+    "texte": "Le système fournit déjà des variables toutes faites :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>$HOME</code> : ton dossier personnel</li><li><code>$USER</code> : ton nom d'utilisateur</li><li><code>$PATH</code> : les dossiers où le shell cherche les commandes</li><li><code>$SHELL</code> : ton shell par défaut</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "echo $HOME\necho $USER\necho $PATH"
+   },
+   {
+    "type": "h2",
+    "texte": "Passer des arguments au script"
+   },
+   {
+    "type": "p",
+    "texte": "Un script peut recevoir des arguments en ligne de commande, comme n'importe quelle commande :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\necho \"Premier argument : $1\"\necho \"Deuxième argument : $2\"\necho \"Nombre d'arguments : $#\""
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "./script.sh bonjour monde"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les paramètres spéciaux à retenir : <code>$0</code> le nom du script, <code>$1</code> à <code>$9</code> les arguments, <code>$#</code> leur nombre, <code>$@</code> tous les arguments, et <code>$?</code> le code de retour de la dernière commande — on y reviendra dans l'article sur la gestion d'erreurs.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Petit truc utile : une valeur par défaut si l'argument est absent."
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "#!/bin/bash\nnom=\"${1:-Yves}\"\necho \"Bonjour, $nom !\""
+   },
+   {
+    "type": "h2",
+    "texte": "Par où continuer"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec le shebang, les variables, <code>read</code> et les arguments, on a déjà de quoi écrire des scripts utiles. L'étape suivante, ce sont les décisions et les répétitions : conditions, boucles et fonctions — c'est l'article suivant de la série.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Manuel GNU Bash : <a href=\"https://www.gnu.org/software/bash/manual/\">https://www.gnu.org/software/bash/manual/</a></li><li>Guide Bash de Greg Wooledge : <a href=\"https://mywiki.wooledge.org/BashGuide\">https://mywiki.wooledge.org/BashGuide</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "shiki",
+  "titre": "shiki : des notes Markdown dans le terminal, versionnées par Git",
+  "resume": "shiki : des notes Markdown dans le terminal, versionnées par Git shiki est une application de prise de notes en mode texte (TUI), écrite en Rust par sazardev et publiée sous licenc…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "shiki",
+   "notes",
+   "markdown",
+   "terminal",
+   "tui",
+   "rust",
+   "git"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>shiki</strong> est une application de prise de notes en mode texte (TUI), écrite en <strong>Rust</strong> par <strong>sazardev</strong> et publiée sous licence <strong>MIT</strong>. Son idée de départ est simple et élégante : tes notes sont de simples fichiers <strong>Markdown</strong> (avec frontmatter YAML), rangés en <strong>carnets</strong>, et chaque carnet est un <strong>dépôt Git indépendant</strong>. Pas de base de données propriétaire, pas de nuage obligatoire : des dossiers, des fichiers texte, et Git pour l'historique.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'interface est en trois panneaux, dans l'esprit de <strong>Yazi</strong>, le gestionnaire de fichiers : navigation modale au clavier (<code>hjkl</code> ou flèches), colonnes qui s'adaptent à la largeur du terminal — trois colonnes sur un grand écran, panneaux empilés ou plein écran sur un petit. On édite dans l'application ou dans son éditeur externe, et la <strong>recherche floue</strong> (<em>fuzzy</em>) retrouve une note en tapant quelques lettres, dans un carnet ou partout.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le point qui m'a accroché : l'<strong>historique par note</strong>. Comme chaque carnet est un vrai dépôt Git, chaque validation (<em>commit</em>) qui touche une note devient une version consultable de cette note. Ce n'est pas un système de versions greffé par-dessus, c'est Git lui-même. La synchronisation suit la même logique : pousser et tirer (<em>push</em> / <em>pull</em>) carnet par carnet, vers le serveur Git de ton choix — ou aucun, si tu restes en local.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté confort, shiki propose des <strong>thèmes</strong> intégrés avec aperçu en direct (Catppuccin, Tokyo Night, Gruvbox, Nord, Dracula…), des modèles de notes (quotidienne, réunion, et d'autres), et des étiquettes. Je l'ai installé sur mon Lubuntu à l'automne 2026, pendant ma recherche d'outils TUI.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "p",
+    "texte": "Le projet publie des binaires précompilés pour Linux, Windows et macOS sur sa page de versions GitHub. Avec une chaîne d'outils Rust, l'installation par Cargo est directe :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Depuis crates.io\ncargo install shiki-cli\n\n# Ou depuis les sources\ngit clone https://github.com/sazardev/shiki\ncd shiki\ncargo install --path shiki-cli"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur Arch, des paquets AUR existent (<code>shiki-bin</code> pour le binaire précompilé) ; sur macOS, Homebrew propose <code>brew install sazardev/shiki/shiki</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>Soyons clairs : c'est un <strong>projet jeune</strong>. La version est encore en <strong>0.x</strong> (la 0.11 était récente en décembre 2026), ce qui veut dire que les choses bougent vite — nouvelles fonctions, mais aussi réglages et raccourcis qui peuvent changer d'une version à l'autre. L'auteur est seul aux commandes, donc la pérennité repose sur une personne. La bonne nouvelle, c'est que tes données ne sont pas prisonnières : si shiki disparaissait demain, il te resterait des fichiers Markdown et des dépôts Git, lisibles par n'importe quoi. C'est exactement le genre de filet de sécurité que je cherche.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Autre point à connaître : il faut être à l'aise avec Git, au moins en surface, pour profiter de l'historique et de la synchronisation. Et comme tout TUI, l'apprentissage des raccourcis prend un peu de temps avant de devenir un réflexe."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour les gens qui vivent dans le terminal, écrivent déjà en Markdown et veulent leurs notes en fichiers texte versionnés, sans dépendre d'un service en ligne. Si tu cherches une application grand public avec synchronisation automatique invisible, passe ton chemin. Si l'idée « un carnet = un dépôt Git » te parle, shiki vaut un essai — en gardant en tête sa jeunesse."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://sazardev.github.io/shiki/\">https://sazardev.github.io/shiki/</a></li><li>GitHub : <a href=\"https://github.com/sazardev/shiki\">https://github.com/sazardev/shiki</a></li><li>crates.io : <a href=\"https://crates.io/crates/shiki-tui\">https://crates.io/crates/shiki-tui</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "stirling-pdf",
   "titre": "Stirling-PDF : tous les outils PDF, sans envoyer tes documents à un site inconnu",
   "resume": "Stirling PDF : tous les outils PDF, sans envoyer tes documents à un site inconnu Fusionner deux PDF, en compresser un trop gros pour un courriel, signer un contrat, rendre un scan…",
@@ -10637,6 +12359,100 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://stirling.com/\">https://stirling.com/</a></li><li>Documentation : <a href=\"https://docs.stirlingpdf.com/\">https://docs.stirlingpdf.com/</a></li><li>GitHub : <a href=\"https://github.com/Stirling-Tools/Stirling-PDF\">https://github.com/Stirling-Tools/Stirling-PDF</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "stormy",
+  "titre": "stormy : la météo dans le terminal, façon neofetch",
+  "resume": "stormy : la météo dans le terminal, façon neofetch stormy est un petit outil météo en ligne de commande, écrit en Go par Ashish Kumar (ashish0kumar) et publié sous licence MIT . So…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "stormy",
+   "meteo",
+   "terminal",
+   "cli",
+   "go",
+   "ascii"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>stormy</strong> est un petit outil météo en ligne de commande, écrit en <strong>Go</strong> par <strong>Ashish Kumar</strong> (ashish0kumar) et publié sous licence <strong>MIT</strong>. Son principe : afficher la météo du moment comme neofetch affichait les infos système — un dessin <strong>ASCII</strong> du ciel à gauche, et à droite les chiffres qui comptent : <strong>température, vent, humidité et précipitations</strong>. Le projet est inspiré de <strong>rainy</strong>, un outil du même genre écrit en Python ; stormy en reprend l'idée en Go, ce qui donne un binaire unique, rapide, sans dépendances à installer.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les données viennent par défaut d'<strong>Open-Meteo</strong>, un service météo libre qui ne demande <strong>aucune inscription</strong> : tu installes, tu lances, ça marche. Un second fournisseur, OpenWeatherMap, est pris en charge pour ceux qui ont déjà un compte là-bas. Les unités sont configurables (métrique, impérial, standard), les couleurs aussi, et il existe un mode compact pour les petits terminaux.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chez moi, je l'ai compilé depuis les sources et installé dans <code>/usr/local/bin</code>, comme je fais souvent pour les petits outils Go. Premier essai, un beau jour d'automne : ciel dégagé, <strong>11,2 °C</strong>, le soleil en ASCII et les chiffres à côté. C'est le genre de sortie qu'on met volontiers dans le message d'accueil de son shell, ou qu'on lance d'un réflexe avant de sortir.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "p",
+    "texte": "Depuis les sources, avec Go installé :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "git clone https://github.com/ashish0kumar/stormy.git\ncd stormy\ngo build\nsudo mv stormy /usr/local/bin/"
+   },
+   {
+    "type": "p",
+    "texte": "Ou, plus simplement, si tu as déjà Go :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "go install github.com/ashish0kumar/stormy@latest"
+   },
+   {
+    "type": "html",
+    "html": "<p>Il existe aussi des paquets pour l'AUR (<code>yay -S stormy</code>), FreeBSD (<code>pkg install stormy</code>), Homebrew (<code>brew install stormy</code>) et Nix.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "S'en servir"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "stormy                        # météo de la ville configurée\nstormy --city \"La Sarre\"      # une autre ville, pour cette fois\nstormy --units imperial       # unités impériales\nstormy --compact              # affichage compact"
+   },
+   {
+    "type": "html",
+    "html": "<p>Au premier lancement, stormy crée son fichier de configuration dans <code>~/.config/stormy/stormy.toml</code> (il suit la spécification XDG). C'est là que tu mets ta ville, tes unités et tes préférences d'affichage. Il y a même un mode « live » qui rafraîchit l'affichage en continu, pour laisser tourner dans un coin d'écran.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>stormy affiche la météo <strong>actuelle</strong>, point : pas de prévisions sur plusieurs jours, pas d'alertes, pas de cartes. Si tu veux planifier ta semaine, il te faudra autre chose. Le projet est jeune — créé en 2025, encore en version <strong>0.3.x</strong> — mais il fait une chose simple et la fait bien, et le fournisseur par défaut ne demande aucun compte, ce qui évite bien des frictions. La précision, elle, dépend d'Open-Meteo et de la station la plus proche de ta ville : en région éloignée, prends les chiffres comme une bonne approximation, pas comme une vérité de terrain.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour les amateurs de terminal qui aiment les petits outils soignés : un coup d'œil le matin, dans le même esprit que neofetch. Ce n'est pas un remplaçant de ton application météo, c'est un plaisir de shell — et parfois, c'est exactement ce qu'il faut."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/ashish0kumar/stormy\">https://github.com/ashish0kumar/stormy</a></li><li>Open-Meteo (source de données par défaut) : <a href=\"https://open-meteo.com/\">https://open-meteo.com/</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -10729,6 +12545,87 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://syncthing.net/\">https://syncthing.net/</a></li><li>Documentation : <a href=\"https://docs.syncthing.net/\">https://docs.syncthing.net/</a></li><li>Téléchargements : <a href=\"https://syncthing.net/downloads/\">https://syncthing.net/downloads/</a></li><li>GitHub : <a href=\"https://github.com/syncthing/syncthing\">https://github.com/syncthing/syncthing</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "tealdeer",
+  "titre": "tealdeer : l'aide des commandes, en exemples plutôt qu'en roman",
+  "resume": "tealdeer : l'aide des commandes, en exemples plutôt qu'en roman Tu connais la scène : tu veux juste te rappeler comment décompresser une archive avec tar , tu tapes man tar , et tu…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "tealdeer",
+   "tldr",
+   "linux",
+   "terminal",
+   "aide",
+   "rust"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Tu connais la scène : tu veux juste te rappeler comment décompresser une archive avec <code>tar</code>, tu tapes <code>man tar</code>, et tu te retrouves devant plus de mille lignes. <strong>tldr</strong> est né de cette frustration : des pages d'aide simplifiées, maintenues par la communauté, qui donnent les exemples d'usage les plus courants, rien de plus. <strong>tealdeer</strong> est une implémentation de tldr écrite en <strong>Rust</strong>, très rapide, sous double licence <strong>MIT ou Apache-2.0</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Petit piège de nom à connaître dès le départ : le paquet s'appelle <strong>tealdeer</strong>, mais la commande installée s'appelle <strong><code>tldr</code></strong>, comme les autres clients du projet tldr-pages. C'est voulu : les pages sont communes à tous les clients, seul le programme qui les affiche change. Chez moi, j'ai pris le binaire statique <strong>musl</strong> de la page des versions GitHub et je l'ai mis dans <code>/usr/local/bin</code> ; aucun souci de dépendances, il démarre instantanément.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le principe d'usage tient en deux temps : une fois de temps en temps, tu mets à jour le cache local des pages ; ensuite, les consultations sont hors ligne et immédiates."
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Debian / Ubuntu\nsudo apt install tealdeer\n\n# Arch Linux\nsudo pacman -S tealdeer\n\n# macOS (Homebrew)\nbrew install tealdeer\n\n# Avec Cargo\ncargo install tealdeer"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ou le binaire statique Linux depuis la page des versions du projet, à déposer dans un dossier de ton <code>PATH</code> — c'est la voie que j'ai prise.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "S'en servir"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "tldr --update     # télécharger / rafraîchir les pages (à faire une première fois)\ntldr tar          # les exemples pour tar\ntldr git log      # les commandes à deux mots marchent aussi\ntldr --list       # toutes les commandes connues du cache"
+   },
+   {
+    "type": "html",
+    "html": "<p>La sortie est courte et colorée : une phrase de description, puis une poignée d'exemples commentés, avec les parties à adapter mises en évidence. Pour <code>tar</code>, tu obtiens en cinq lignes ce que tu cherchais dans le manuel. La configuration se fait dans un fichier <code>config.toml</code> : couleurs, langue des pages, mise à jour automatique du cache si tu la souhaites. Tu peux même écrire tes propres pages pour tes scripts maison.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>tldr ne remplace pas le manuel : il couvre les usages courants, pas les cas limites ni la liste complète des options. Quand une page n'existe pas pour une commande obscure, ou quand tu as besoin du détail exact d'un drapeau, <code>man</code> reste la référence. La qualité varie aussi d'une page à l'autre, puisque tout est maintenu par des bénévoles. Et attention aux vieilles versions fournies par certaines distributions : la 1.9.x était la version récente en décembre 2026, et les très anciennes peuvent peiner à mettre leur cache à jour. Si <code>tldr --update</code> échoue chez toi, essaie le binaire officiel du projet avant d'abandonner.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour tout le monde, honnêtement — du débutant qui découvre le terminal à l'administrateur qui ne se rappelle jamais l'ordre des options de <code>rsync</code>. C'est un de ces outils qu'on installe sur chaque machine, au même titre que son éditeur. La prochaine fois que tu hésites sur une commande, <code>tldr</code> d'abord, <code>man</code> si ça ne suffit pas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/tealdeer-rs/tealdeer\">https://github.com/tealdeer-rs/tealdeer</a></li><li>Manuel d'utilisation : <a href=\"https://docs.tealdeer.org\">https://docs.tealdeer.org</a></li><li>Le projet tldr-pages : <a href=\"https://github.com/tldr-pages/tldr\">https://github.com/tldr-pages/tldr</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -11402,6 +13299,79 @@
    {
     "type": "html",
     "html": "<ul><li>GitHub : <a href=\"https://github.com/dani-garcia/vaultwarden\">https://github.com/dani-garcia/vaultwarden</a></li><li>Wiki (configuration, Docker Compose, sauvegardes) : <a href=\"https://github.com/dani-garcia/vaultwarden/wiki\">https://github.com/dani-garcia/vaultwarden/wiki</a></li><li>Clients Bitwarden : <a href=\"https://bitwarden.com/download/\">https://bitwarden.com/download/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "watchit",
+  "titre": "watchit : choisir son prochain film sans quitter le terminal",
+  "resume": "watchit : choisir son prochain film sans quitter le terminal watchit est un navigateur de films et de séries en mode texte, écrit en Rust par Geir Isene (isene), sous licence Unlic…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "watchit",
+   "films",
+   "series",
+   "terminal",
+   "tui",
+   "rust",
+   "tmdb"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>watchit</strong> est un navigateur de films et de séries en mode texte, écrit en <strong>Rust</strong> par <strong>Geir Isene</strong> (isene), sous licence <strong>Unlicense</strong>. Il fait partie de sa suite <strong>Fe2O3</strong> (clin d'œil à la rouille, <em>rust</em> en anglais) : une collection d'outils de terminal en binaire unique, sans dépendances à installer, portés depuis ses anciens outils Ruby. watchit est ainsi le descendant d'<strong>IMDB-terminal</strong>, son navigateur du Top 250 d'IMDb.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une mise au point importante, parce que le projet a changé en cours de route : à l'origine, watchit récupérait le <strong>Top 250 d'IMDb</strong> pour les films et les séries. IMDb ayant bloqué ce type de récupération, l'auteur a basculé, à partir de la version 0.2.0, vers les listes de <strong>TMDB</strong> : films et séries les mieux notés et les plus populaires. L'esprit reste le même — partir d'une liste de référence, filtrer, et décider quoi regarder — mais la source a changé, et il faut maintenant un <strong>compte TMDB gratuit</strong> pour obtenir l'accès à ses données. Si tu avais lu d'anciennes descriptions parlant du Top 250, c'est pour ça qu'elles ne correspondent plus tout à fait.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans l'interface, tu parcours les listes, tu filtres par genre, par année et par note, et tu ranges les titres dans ta <strong>liste d'envies</strong> (<em>wish list</em>) ou ta liste de rejet (<em>dump list</em>) — ce que tu ne veux plus voir réapparaître. Les affiches s'affichent directement dans le terminal quand celui-ci le permet, et les informations de diffusion en continu (<em>streaming</em>) aident à savoir où regarder le titre choisi. L'idée, résumée par l'auteur : passer moins de temps à chercher, plus de temps à regarder.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'installer"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le projet publie des binaires précompilés pour <strong>Linux (x86_64 et aarch64)</strong> et <strong>macOS</strong> sur sa page de versions GitHub : tu télécharges, tu rends exécutable, tu mets dans ton <code>PATH</code>. Ou, avec une chaîne d'outils Rust, la compilation depuis les sources :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "git clone https://github.com/isene/watchit\ncd watchit\ncargo build --release\n# le binaire se trouve dans target/release/watchit"
+   },
+   {
+    "type": "p",
+    "texte": "Au premier lancement, l'application te guide pour brancher ton accès TMDB, puis récupère les listes. Si tu utilisais l'ancien IMDB-terminal en Ruby, tes listes et affiches en cache peuvent être reprises."
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est un <strong>petit projet personnel</strong>, avec une poignée d'utilisateurs : ne t'attends ni à un support, ni à une stabilité d'interface garantie. La dépendance à TMDB est réelle — compte gratuit à créer, et si le service change ses règles, l'outil devra s'adapter, comme il l'a déjà fait quand IMDb a fermé la porte. L'affichage des affiches dépend de ton terminal ; dans un terminal basique, tu auras une expérience plus sobre. Et bien sûr, watchit t'aide à <em>choisir</em> : il ne fournit aucun film, et la disponibilité en continu varie selon ton pays et tes abonnements.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour les cinéphiles qui vivent dans le terminal et aiment les outils d'auteur, faits pour un usage précis plutôt que pour le grand public. Si tu passes plus de temps à faire défiler des catalogues qu'à regarder des films, une liste filtrée au clavier, avec tes envies et tes rejets, a de quoi séduire. À essayer en connaissance de cause : petit projet, grande personnalité."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GitHub : <a href=\"https://github.com/isene/watchit\">https://github.com/isene/watchit</a></li><li>La suite Fe2O3 : <a href=\"https://isene.org/fe2o3/\">https://isene.org/fe2o3/</a></li><li>L'ancêtre Ruby, IMDB-terminal : <a href=\"https://github.com/isene/IMDB\">https://github.com/isene/IMDB</a></li></ul>"
    }
   ],
   "source": "mon-blog"
