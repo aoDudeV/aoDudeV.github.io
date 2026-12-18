@@ -7575,6 +7575,1460 @@
   ]
  },
  {
+  "slug": "guide-rust-yew",
+  "titre": "Guide rust (yew)",
+  "resume": "OpenCode Big Pickle (wsl beelink) J'aimerai que tu m'écrive un article sur la programmation en Rust(Yew), description, comment l'installer, developer, deployer, recommandation, con…",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "rust",
+   "yew"
+  ],
+  "contenu": [
+   {
+    "type": "h2",
+    "texte": "OpenCode -Big Pickle (wsl beelink)"
+   },
+   {
+    "type": "p",
+    "texte": "J'aimerai que tu m'écrive un article sur la programmation en Rust(Yew), description, comment l'installer, developer, deployer, recommandation, conclusion"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>/home/yves/mesTUI/yew-guide-complet.md</code></p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Programmer en Rust avec Yew : du projet au déploiement"
+   },
+   {
+    "type": "p",
+    "texte": "Yew est le framework Rust le plus ancien et le plus installé pour créer des applications web interactives compilées en WebAssembly. Il reprend les concepts de React — composants, props, hooks, DOM virtuel — tout en apportant la sûreté et les performances de Rust. Cet article couvre sa description, son installation, le développement quotidien, le déploiement et les cas où il est pertinent de l'adopter."
+   },
+   {
+    "type": "h2",
+    "texte": "Sommaire"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><a href=\"#1-description\">1. Description</a></li><li><a href=\"#2-installation\">2. Installation</a></li><li><a href=\"#3-développer-avec-yew\">3. Développer avec Yew</a></li><li><a href=\"#4-déployer-une-application-yew\">4. Déployer une application Yew</a></li><li><a href=\"#5-recommandations\">5. Recommandations</a></li><li><a href=\"#6-conclusion\">6. Conclusion</a></li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Description"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Yew</strong> est un framework frontend Rust créé en 2017, inspiré de React. Il compile vers <code>wasm32-unknown-unknown</code> et s'exécute dans le navigateur sous forme de module WebAssembly. Sa version actuelle est <strong>0.23</strong> (mars 2026), avec une version minimale de Rust de <strong>1.84.0</strong>.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Ses concepts clés :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Composants fonctionnels</strong> déclarés avec <code>#[component]</code>, renvoyant <code>Html</code>.</li><li><strong>Macro <code>html!</code></strong> : syntaxe proche de JSX pour décrire le DOM.</li><li><strong>DOM virtuel</strong> : Yew calcule un diff et ne met à jour que les nœuds modifiés.</li><li><strong>Hooks</strong> : <code>use_state</code>, <code>use_effect</code>, <code>use_node_ref</code>, <code>use_context</code>, etc.</li><li><strong>Rendu côté client (<code>csr</code>) ou côté serveur (<code>ssr</code>)</strong> via des <em>features</em> Cargo.</li><li><strong>Routing</strong> avec <code>yew-router</code>, état global avec <code>yewdux</code>, requêtes réseau avec <code>web-sys</code>, <code>gloo-net</code> ou <code>reqwasm</code>.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "À titre de comparaison, Yew privilégie la stabilité et la familiarité (modèle React), là où Leptos mise sur la réactivité fine et le SSR, et Dioxus sur le multi-plateforme."
+   },
+   {
+    "type": "h2",
+    "texte": "2. Installation"
+   },
+   {
+    "type": "h3",
+    "texte": "Prérequis"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# 1. Installer / mettre à jour Rust (MSRV : 1.84.0)\ncurl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\nrustup update\nrustc --version\n\n# 2. Ajouter la cible WebAssembly\nrustup target add wasm32-unknown-unknown\n\n# 3. Installer Trunk (bundler recommandé par Yew)\ncargo install --locked trunk"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trunk joue le rôle de bundler : il compile le WASM, injecte le script de démarrage dans le HTML, gère les assets et fournit un serveur de développement avec rechargement automatique. Des alternatives existent (<code>wasm-pack</code>, <code>wasm-run</code>, <code>xtask-wasm</code>), mais Trunk est la voie officiellement documentée.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Vérification :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "rustup target list --installed   # doit contenir wasm32-unknown-unknown\ntrunk --version"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Développer avec Yew"
+   },
+   {
+    "type": "h3",
+    "texte": "Initialiser le projet"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "cargo new mon-app-yew\ncd mon-app-yew"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>Cargo.toml</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "toml",
+    "texte": "[package]\nname = \"mon-app-yew\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nyew = { version = \"0.23\", features = [\"csr\"] }\nyew-router = \"0.20\"\ngloo-net = \"0.6\"\nweb-sys = \"0.3\""
+   },
+   {
+    "type": "html",
+    "html": "<p>La feature <code>csr</code> active le moteur de rendu côté client. Pour une bibliothèque de composants, on l'omet et on la place dans <code>[dev-dependencies]</code>. <strong>Toutes les dépendances doivent être compatibles <code>wasm32</code></strong> : une crate utilisant des appels système natifs ne compilera pas pour le navigateur.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Structure minimale"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>src/main.rs</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "rust",
+    "texte": "use yew::prelude::*;\n\n#[component]\nfn App() -> Html {\n    let compteur = use_state(|| 0);\n\n    let incrementer = {\n        let compteur = compteur.clone();\n        Callback::from(move |_| compteur.set(*compteur + 1))\n    };\n\n    html! {\n        <main>\n            <h1>{ \"Bonjour depuis Yew !\" }</h1>\n            <p>{ format!(\"Clics : {}\", *compteur) }</p>\n            <button onclick={incrementer}>{ \"Ajouter +1\" }</button>\n        </main>\n    }\n}\n\nfn main() {\n    yew::Renderer::<App>::new().render();\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>index.html</code> à la racine du projet :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "html",
+    "texte": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Mon application Yew</title>\n    <link data-trunk rel=\"css\" href=\"style.css\" />\n</head>\n<body></body>\n</html>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La balise <code>&lt;link data-trunk rel=\"css\" ...&gt;</code> indique à Trunk d'injecter la feuille de style dans la page finale.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Lancer le serveur de développement"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "trunk serve --open"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trunk surveille les fichiers, recompile à chaque modification et sert l'application sur <code>http://localhost:8080</code>. Un <code>Trunk.toml</code> permet de changer l'adresse, le port ou les options de build :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "toml",
+    "texte": "[serve]\naddress = \"127.0.0.1\"\nport = 8080\n\n[build]\ntarget = \"wasm32-unknown-unknown\"\ndist = \"dist\""
+   },
+   {
+    "type": "h3",
+    "texte": "Organisation d'une application réelle"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Composants</strong> : un fichier par composant, avec des <code>Properties</code> dérivées (<code>#[derive(Properties, PartialEq)]</code>) pour les props.</li><li><strong>État local</strong> : <code>use_state</code> pour les valeurs simples, <code>use_reducer</code> pour les états complexes.</li><li><strong>État global</strong> : <code>yewdux</code> ou <code>use_context</code> pour éviter le <em>prop drilling</em>.</li><li><strong>Routing</strong> : <code>&lt;BrowserRouter&gt;</code> avec <code>&lt;Routes&gt;</code> / <code>&lt;Route&gt;</code> de <code>yew-router</code>.</li><li><strong>Effets</strong> : <code>use_effect_with</code> pour les abonnements, timers et nettoyages.</li><li><strong>Réseau</strong> : <code>gloo-net::Request::get(url).send().await</code> dans un <code>use_future</code>.</li><li><strong>DOM natif</strong> : <code>web-sys</code> + <code>NodeRef</code> pour focaliser un champ, dessiner sur un canvas, etc.</li><li><strong>Tests</strong> : <code>cargo test</code> pour la logique pure, <code>wasm-bindgen-test</code> pour les tests nécessitant le navigateur.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Déployer une application Yew"
+   },
+   {
+    "type": "h3",
+    "texte": "Construire pour la production"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "trunk build --release"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les fichiers optimisés sont générés dans <code>dist/</code> :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>index.html</code></li><li>un fichier <code>.wasm</code> (avec un nom hashé pour le cache)</li><li>le script glue <code>wasm-bindgen</code> (<code>.js</code>)</li><li>les CSS et assets</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Option complémentaire : installer <code>wasm-opt</code> (Binaryen) pour réduire encore la taille du binaire. Activez également la compression gzip ou Brotli sur le serveur : le WASM se comprime très bien.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Hébergement statique"
+   },
+   {
+    "type": "p",
+    "texte": "Aucun serveur Rust n'est nécessaire en mode CSR : n'importe quel hébergeur statique convient — Nginx, Caddy, GitHub Pages, Netlify, Vercel, Cloudflare Pages, S3 + CloudFront."
+   },
+   {
+    "type": "p",
+    "texte": "Points d'attention :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Type MIME</strong> : servir <code>.wasm</code> avec <code>application/wasm</code>.</li><li><strong>Fallback SPA</strong> : avec <code>BrowserRouter</code>, toutes les routes inconnues doivent renvoyer <code>index.html</code>, sinon un rechargement sur <code>/apropos</code> donne un 404.</li><li><strong>Cache</strong> : <code>Cache-Control: immutable</code> sur les fichiers hashés, recharge court sur <code>index.html</code>.</li><li><strong>Compression</strong> : Brotli/gzip sur <code>.wasm</code> et <code>.js</code>.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Configuration Nginx minimale :"
+   },
+   {
+    "type": "code",
+    "lang": "nginx",
+    "texte": "server {\n    listen 80;\n    root /usr/share/nginx/html;\n    index index.html;\n\n    types { application/wasm wasm; }\n\n    gzip on;\n    gzip_types application/wasm application/javascript text/css;\n\n    location / {\n        try_files $uri $uri/ /index.html;\n    }\n\n    location ~* \\.[0-9a-f]{8,}\\.(js|wasm|css)$ {\n        expires 1y;\n        add_header Cache-Control \"public, immutable\";\n    }\n}"
+   },
+   {
+    "type": "h3",
+    "texte": "Exemple avec Docker + Nginx"
+   },
+   {
+    "type": "code",
+    "lang": "dockerfile",
+    "texte": "FROM rust:1.84 AS build\nWORKDIR /app\nRUN rustup target add wasm32-unknown-unknown \\\n && cargo install --locked trunk\nCOPY . .\nRUN trunk build --release\n\nFROM nginx:alpine\nCOPY --from=build /app/dist /usr/share/nginx/html\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nEXPOSE 80"
+   },
+   {
+    "type": "h3",
+    "texte": "SSR : cas particulier"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si vous utilisez la feature <code>ssr</code> de Yew, le rendu initial est produit par un serveur Rust (Axum ou Actix-web) qui sert le HTML puis hydrate le côté client. Le déploiement devient alors un binaire Rust classique — la même logique que pour une API : image conteneur, reverse proxy, variables d'environnement. Le gain est un meilleur SEO et un premier affichage plus rapide, au prix d'une architecture plus lourde.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Recommandations"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Situation</th><th>Conseil</th></tr></thead><tbody><tr><td>Équipe Rust, logique métier partagée avec le backend</td><td><strong>Yew est un excellent choix</strong></td></tr><tr><td>Application de visualisation, éditeur, outil technique</td><td><strong>Yew convient très bien</strong></td></tr><tr><td>Site vitrine, e-commerce, blog</td><td>Préférer un framework JS ou du SSR classique</td></tr><tr><td>SEO critique sans serveur Rust</td><td><strong>Leptos</strong> (SSR natif) ou un frontend JS</td></tr><tr><td>Besoin web + desktop + mobile avec un seul code</td><td><strong>Dioxus</strong></td></tr><tr><td>Débutant en Rust</td><td>Apprendre d'abord les bases du langage, puis Yew</td></tr><tr><td>Petit projet avec peu d'interactivité</td><td>Rester sur du HTML/CSS/JS léger</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avant de se lancer, vérifiez trois points : la compatibilité <code>wasm32</code> de vos dépendances, la taille acceptable du bundle, et la présence des composants UI dont vous avez besoin (il faudra parfois les développer soi-même).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "6. Conclusion"
+   },
+   {
+    "type": "html",
+    "html": "<p>Yew offre une porte d'entrée solide au frontend Rust : un modèle de composants familier, des hooks, un routeur et un outillage mature avec Trunk. Le cycle « installer → développer → <code>trunk build --release</code> → servir des fichiers statiques » est court et prévisible. Ses limites — bundle plus lourd, écosystème UI plus restreint que React, courbe d'apprentissage Rust — le réservent avant tout aux projets où la performance, la sûreté du code ou le partage avec un backend Rust apportent une valeur réelle. Dans ce cadre, c'est aujourd'hui le choix le plus sûr de l'écosystème WebAssembly en Rust.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "middleware-web",
+  "titre": "Le middleware web : le code entre la requête et la réponse",
+  "resume": "Dans mes images sauvegardées au fil des années, je garde des aide-mémoire sur les sujets que je veux creuser un jour. Un petit carrousel en anglais sur le middleware en faisait partie, et le sujet vaut un article : c'est",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "middleware",
+   "web",
+   "backend",
+   "express",
+   "nextjs",
+   "authentification",
+   "architecture"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dans mes images sauvegardées au fil des années, je garde des aide-mémoire sur les sujets que je veux creuser un jour. Un petit carrousel en anglais sur le <strong>middleware</strong> en faisait partie, et le sujet vaut un article : c'est un des patterns les plus utiles de l'architecture web, et on le croise partout sans toujours savoir qu'il porte un nom.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un middleware, c'est du code qui s'exécute <strong>entre la requête entrante et la réponse finale</strong>. Il intercepte chaque requête avant qu'elle atteigne la logique principale de l'application. Imagine un poste de contrôle à l'entrée d'un bâtiment : avant d'arriver au bureau que tu cherches, tu passes la réception, la sécurité, peut-être un vestiaire. Chacun de ces arrêts peut te laisser passer, te demander quelque chose, ou te refuser l'entrée.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le trajet d'une requête"
+   },
+   {
+    "type": "p",
+    "texte": "Le flux typique ressemble à ceci :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Client → Middleware → Gestionnaire de route → Réponse"
+   },
+   {
+    "type": "html",
+    "html": "<p>En réalité, il y a rarement un seul middleware : la requête traverse une <strong>chaîne</strong> de fonctions, exécutées <strong>en séquence</strong>, dans l'ordre où on les a déclarées. C'est le <em>pattern pipeline</em> : chaque étape reçoit la requête, fait son travail, puis passe le relais à la suivante — ou arrête tout.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'un middleware peut faire"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Lire et modifier la requête</strong> avant qu'elle arrive à la route.</li><li><strong>Y attacher des données</strong>, par exemple les informations de l'utilisateur connecté, pour que les étapes suivantes n'aient pas à les recharger.</li><li><strong>Arrêter la requête tôt</strong> : la rejeter avec une erreur, sans jamais toucher à la logique métier.</li><li><strong>Transformer la réponse</strong> au retour.</li><li><strong>Déclencher des effets de bord</strong> : journalisation, métriques, surveillance.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Deux exemples qui parlent"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>L'authentification.</strong> La requête arrive avec un jeton (<em>token</em>). Le middleware l'extrait, le vérifie, puis attache les données de l'utilisateur à la requête. Si le jeton est invalide, la requête est rejetée avant même d'atteindre la logique de l'API. La route protégée, elle, n'a pas à se soucier de tout ça : si elle reçoit la requête, c'est que l'utilisateur est authentifié.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>La validation.</strong> Avant de traiter des données, un middleware vérifie les champs requis, les types et les formats, et rejette les entrées mal formées. Résultat : les mauvaises données n'atteignent jamais la logique métier, qui peut travailler en confiance.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les types courants"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Authentification / autorisation</strong> : qui es-tu, et as-tu le droit ?</li><li><strong>Journalisation et surveillance</strong> : noter chaque requête, mesurer les temps de réponse.</li><li><strong>Validation des entrées</strong> : comme ci-dessus.</li><li><strong>Gestion d'erreurs</strong> : un endroit central où les erreurs sont attrapées et transformées en réponses propres.</li><li><strong>CORS</strong> : décider quelles origines ont le droit d'appeler ton API depuis un navigateur.</li><li><strong>Limitation de débit</strong> (<em>rate limiting</em>) : pas plus de X requêtes par minute, pour se protéger des abus.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pourquoi ça existe"
+   },
+   {
+    "type": "p",
+    "texte": "Sans middleware, la même logique se répète dans chaque endpoint : vérifier le jeton ici, là, et encore là. C'est plus dur à maintenir et à faire évoluer — le jour où la règle change, il faut la changer partout, et on en oublie toujours un."
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec des middlewares, cette logique est <strong>centralisée et réutilisable</strong> : écrite une fois, branchée où il faut. Le code devient plus propre et plus modulaire, et chaque route se concentre sur son vrai travail.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Où on le rencontre"
+   },
+   {
+    "type": "p",
+    "texte": "Presque tous les frameworks web ont leur version du pattern :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Côté <strong>backend</strong> : Express (Node.js), Django (Python), Spring Boot (Java)…</li><li>Côté <strong>frontend/serveur</strong> : Next.js, avec ses routes API et son middleware « edge », qui s'exécute avant même que la page soit servie.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Les noms et la syntaxe changent, l'idée reste la même : une chaîne d'étapes entre la requête et la réponse. Dans un prochain article, je montre à quoi ça ressemble concrètement avec Express, code à l'appui."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Express — Using middleware : <a href=\"https://expressjs.com/en/guide/using-middleware.html\">https://expressjs.com/en/guide/using-middleware.html</a></li><li>Django — Middleware : <a href=\"https://docs.djangoproject.com/en/stable/topics/http/middleware/\">https://docs.djangoproject.com/en/stable/topics/http/middleware/</a></li><li>Next.js — Middleware : <a href=\"https://nextjs.org/docs/app/building-your-application/routing/middleware\">https://nextjs.org/docs/app/building-your-application/routing/middleware</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "middleware-express",
+  "titre": "Middleware Express : logger, auth, JSON et erreurs, en pratique",
+  "resume": "Parmi mes images sauvegardées comme aide-mémoire, il y avait une grande affiche « Express.js — Middleware Explained ». L'article précédent expliquait le concept ; celui-ci le montre en code. Je précise : les exemples ci-",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "middleware",
+   "express",
+   "nodejs",
+   "javascript",
+   "authentification",
+   "api"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Parmi mes images sauvegardées comme aide-mémoire, il y avait une grande affiche « Express.js — Middleware Explained ». L'article précédent expliquait le concept ; celui-ci le montre en code. Je précise : les exemples ci-dessous ont été réécrits proprement et testés (Express 5.3.0, Node 24), pas copiés de l'image — qui contenait d'ailleurs quelques coquilles, comme un <code>req.heeders</code> qui aurait planté au premier appel.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans <strong>Express</strong>, un middleware est une fonction qui reçoit trois choses : <code>req</code> (la requête), <code>res</code> (la réponse) et <code>next</code>, la fonction qui passe le relais à l'étape suivante. Le point crucial : <strong>si tu n'appelles pas <code>next()</code> et que tu n'envoies pas de réponse, la requête reste bloquée</strong> pour toujours. C'est l'erreur classique du débutant, et elle ne produit aucun message — juste un navigateur qui attend.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple complet"
+   },
+   {
+    "type": "p",
+    "texte": "Voici un petit serveur qui réunit les cas les plus courants : lecture du JSON, journalisation, authentification sur une route, validation, et gestion d'erreurs centralisée."
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const express = require(\"express\");\nconst app = express();\n\napp.use(express.json()); // corps JSON -> req.body\n\napp.use((req, res, next) => {          // logger : toutes les requêtes\n  console.log(`${req.method} ${req.url}`);\n  next();                              // sans next(), la requête reste bloquée\n});\n\nfunction auth(req, res, next) {        // seulement sur les routes protégées\n  const token = req.headers.authorization;\n  if (!token) {\n    return res.status(401).json({ message: \"Non autorisé\" });\n  }\n  // Ici, en vrai : vérifier le jeton (signature, expiration…),\n  // puis attacher l'utilisateur à la requête.\n  req.user = { name: \"Yves\" };\n  next();\n}\n\nfunction validerUtilisateur(req, res, next) {\n  const { name, email } = req.body ?? {};\n  if (!name || !email) {\n    return res.status(400).json({ message: \"name et email sont requis\" });\n  }\n  next();\n}\n\napp.get(\"/\", (req, res) => res.send(\"Bonjour\"));\napp.get(\"/dashboard\", auth, (req, res) =>\n  res.json({ message: `Bienvenue, ${req.user.name}` }));\napp.post(\"/users\", validerUtilisateur, (req, res) =>\n  res.status(201).json({ message: \"Utilisateur créé\", name: req.body.name }));\napp.get(\"/test\", (req, res, next) =>\n  next(new Error(\"Base de données injoignable\")));\n\n// Gestionnaire d'erreurs : 4 paramètres, toujours en dernier.\napp.use((err, req, res, next) => {\n  console.error(err.message);\n  res.status(500).json({ message: \"Quelque chose a mal tourné\" });\n});\n\napp.listen(3000, () => console.log(\"Serveur sur http://localhost:3000\"));"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'il faut y remarquer"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Global ou par route.</strong> <code>app.use(...)</code> branche un middleware pour toutes les requêtes : c'est le cas de <code>express.json()</code> (un middleware intégré qui transforme le corps JSON en <code>req.body</code>) et du logger. À l'inverse, <code>auth</code> n'est passé qu'à la route <code>/dashboard</code> : la page d'accueil reste publique, le tableau de bord est protégé. On peut aussi limiter un middleware à un préfixe de chemin avec <code>app.use(\"/admin\", auth)</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Rejeter tôt.</strong> Quand le jeton est absent, <code>auth</code> répond directement <code>401</code> et n'appelle pas <code>next()</code> : la route n'est jamais atteinte. Même principe pour la validation, qui répond <code>400</code> si un champ requis manque. Attention toutefois à l'exemple d'authentification des affiches qu'on voit circuler : vérifier qu'un jeton <strong>existe</strong> ne suffit pas, il faut vérifier qu'il est <strong>valide</strong> (signature, expiration, émetteur…). Ici, le commentaire marque l'endroit où cette vraie vérification doit se faire.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Attacher des données.</strong> Une fois l'utilisateur authentifié, on le range dans <code>req.user</code> : la route le récupère sans refaire le travail. C'est le « attach data » du concept, en une ligne.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Le gestionnaire d'erreurs a 4 paramètres.</strong> C'est sa signature qui le distingue : <code>(err, req, res, next)</code>. Express reconnaît un middleware d'erreurs au nombre de paramètres déclarés — en oublier un, et il devient un middleware ordinaire qui ne verra jamais les erreurs. On lui passe la main avec <code>next(error)</code>, et il répond de façon centralisée au lieu de répéter des <code>try/catch</code> partout. Il se déclare <strong>toujours en dernier</strong>, après les routes.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>L'ordre compte.</strong> Les middlewares s'exécutent de haut en bas, dans l'ordre de déclaration : ici le JSON est lu avant le logger, avant l'auth, avant les routes. Déclarer <code>express.json()</code> après les routes, par exemple, laisserait <code>req.body</code> vide dans les gestionnaires. Quand quelque chose « ne marche pas » avec un middleware, l'ordre est le premier suspect.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le tester"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec le serveur lancé (<code>node app.js</code>), quelques appels suffisent à voir la chaîne travailler :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl http://localhost:3000/\n# Bonjour\n\ncurl http://localhost:3000/dashboard\n# {\"message\":\"Non autorisé\"}        (401, rejeté par auth)\n\ncurl -H \"Authorization: Bearer exemple\" http://localhost:3000/dashboard\n# {\"message\":\"Bienvenue, Yves\"}\n\ncurl -H \"Content-Type: application/json\" \\\n     -d '{\"name\":\"John\",\"email\":\"john@example.com\"}' \\\n     http://localhost:3000/users\n# {\"message\":\"Utilisateur créé\",\"name\":\"John\"}   (201)\n\ncurl -H \"Content-Type: application/json\" -d '{\"name\":\"John\"}' \\\n     http://localhost:3000/users\n# {\"message\":\"name et email sont requis\"}        (400, rejeté par la validation)\n\ncurl http://localhost:3000/test\n# {\"message\":\"Quelque chose a mal tourné\"}       (500, via le gestionnaire d'erreurs)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et dans la console du serveur, le logger a noté chaque passage : <code>GET /</code>, <code>GET /dashboard</code>, <code>POST /users</code>…</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un middleware Express tient en trois idées : <code>req</code>, <code>res</code>, <code>next()</code>. Garde-les <strong>petits, à but unique et réutilisables</strong> : un logger qui ne fait que journaliser, une auth qui ne fait qu'authentifier. Branchés dans le bon ordre — lecture du corps, journalisation, authentification, routes, erreurs en dernier — ils transforment un fichier de routes encombré en chaîne lisible où chaque étape a un seul travail.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Express — Using middleware : <a href=\"https://expressjs.com/en/guide/using-middleware.html\">https://expressjs.com/en/guide/using-middleware.html</a></li><li>Express — Writing middleware : <a href=\"https://expressjs.com/en/guide/writing-middleware.html\">https://expressjs.com/en/guide/writing-middleware.html</a></li><li>Express — Error handling : <a href=\"https://expressjs.com/en/guide/error-handling.html\">https://expressjs.com/en/guide/error-handling.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-appels-api-fetch-axios",
+  "titre": "React : appeler une API avec fetch ou Axios",
+  "resume": "Quatrième article tiré de mes images Facebook React. Le dossier axios contient un carrousel complet, et un grand poster explique comment appeler une API et lier les données à l'interface. Voici la version propre, avec le",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "api",
+   "fetch",
+   "axios",
+   "javascript",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Quatrième article tiré de mes images Facebook React. Le dossier <code>axios</code> contient un carrousel complet, et un grand poster explique comment appeler une API et lier les données à l'interface. Voici la version propre, avec les états de chargement et d'erreur que les débutants oublient.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le schéma de base"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quatre temps, toujours les mêmes : créer l'état, appeler l'API au montage avec <code>useEffect</code>, stocker la réponse, afficher — React re-rend tout seul quand l'état change. Avec <code>fetch</code>, intégré au navigateur, aucune installation :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import { useEffect, useState } from \"react\";\n\nexport default function ListeUtilisateurs() {\n  const [utilisateurs, setUtilisateurs] = useState([]);\n  const [chargement, setChargement] = useState(true);\n  const [erreur, setErreur] = useState(null);\n\n  useEffect(() => {\n    const controleur = new AbortController();\n\n    async function charger() {\n      try {\n        const reponse = await fetch(\n          \"https://jsonplaceholder.typicode.com/users\",\n          { signal: controleur.signal },\n        );\n        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);\n        setUtilisateurs(await reponse.json());\n      } catch (e) {\n        if (e.name !== \"AbortError\") setErreur(e.message);\n      } finally {\n        setChargement(false);\n      }\n    }\n\n    charger();\n    return () => controleur.abort(); // annule si le composant disparaît\n  }, []);\n\n  if (chargement) return <p>Chargement…</p>;\n  if (erreur) return <p>Erreur : {erreur}</p>;\n\n  return (\n    <ul>\n      {utilisateurs.map((u) => (\n        <li key={u.id}>\n          {u.name} — {u.email}\n        </li>\n      ))}\n    </ul>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux détails que mes images ne montrent pas toujours : <code>fetch</code> ne rejette pas sa promesse sur un 404 ou un 500, d'où le test <code>reponse.ok</code> ; et <code>AbortController</code> évite de mettre à jour l'état d'un composant déjà démonté.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Axios : quand l'API devient le quotidien"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Axios</strong> est une bibliothèque HTTP pour le navigateur et Node.js. Elle simplifie ce que <code>fetch</code> laisse à la main : JSON converti automatiquement, erreurs HTTP rejetées, délai d'attente (<em>timeout</em>), et surtout les <strong>intercepteurs</strong> et une configuration globale.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install axios"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// api.js — une instance configurée une fois pour toute l'application\nimport axios from \"axios\";\n\nexport const api = axios.create({\n  baseURL: \"https://jsonplaceholder.typicode.com\",\n  timeout: 10_000,\n});\n\n// Intercepteur : journaliser ou transformer chaque requête/réponse\napi.interceptors.response.use(\n  (reponse) => reponse,\n  (erreur) => {\n    console.error(\"Erreur API :\", erreur.message);\n    return Promise.reject(erreur);\n  },\n);"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// Utilisation : GET, POST, PUT, DELETE\nconst { data: utilisateurs } = await api.get(\"/users\");\nawait api.post(\"/posts\", { title: \"Bonjour\", body: \"Texte\", userId: 1 });\nawait api.put(\"/posts/1\", { title: \"Titre modifié\", body: \"Nouveau texte\" });\nawait api.delete(\"/posts/1\");"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention à un exemple de mes images : un en-tête <code>Authorization</code> avec un jeton écrit en dur dans le code. Un vrai jeton ne va jamais dans le code front-end — tout ce qui part dans le navigateur est public. Le jeton vient d'une connexion, se conserve avec prudence, et les secrets restent côté serveur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "fetch ou Axios ?"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>fetch</strong> : zéro dépendance, parfait pour quelques appels simples.</li><li><strong>Axios</strong> : intercepteurs, timeout, annulation et erreurs uniformes dès que l'application parle beaucoup à une API, surtout avec authentification.</li><li><strong>Au-delà</strong> : pour des données serveur partagées entre écrans, un cache de requêtes comme <strong>TanStack Query</strong> (cité dans mes « 10 bibliothèques populaires ») gère cache, revalidations et états de chargement mieux qu'un <code>useEffect</code> maison répété partout.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour toute interface qui affiche de vraies données : liste d'utilisateurs, suivi de dépenses branché sur un petit serveur maison, tableau de bord de labo. Commencer avec <code>fetch</code>, passer à Axios quand les intercepteurs manquent, et garder les secrets hors du navigateur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Axios : <a href=\"https://axios-http.com/\">https://axios-http.com/</a></li><li>fetch (MDN) : <a href=\"https://developer.mozilla.org/fr/docs/Web/API/Fetch_API\">https://developer.mozilla.org/fr/docs/Web/API/Fetch_API</a></li><li>TanStack Query : <a href=\"https://tanstack.com/query/latest\">https://tanstack.com/query/latest</a></li><li>API de démonstration JSONPlaceholder : <a href=\"https://jsonplaceholder.typicode.com/\">https://jsonplaceholder.typicode.com/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-debuter-vite-composants-props",
+  "titre": "React : débuter avec Vite, les composants et les props",
+  "resume": "Je conserve depuis des années des images Facebook comme aide-mémoire : des fiches React, des carrousels de hooks, des plans d'apprentissage en 30 jours. Cette série d'articles transforme ces images en notes propres, avec",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "vite",
+   "javascript",
+   "jsx",
+   "composants",
+   "props",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Je conserve depuis des années des images Facebook comme aide-mémoire : des fiches React, des carrousels de hooks, des plans d'apprentissage en 30 jours. Cette série d'articles transforme ces images en notes propres, avec du code réécrit et vérifié. On commence par les fondations."
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>React</strong> est une bibliothèque JavaScript pour construire des interfaces utilisateur à partir de <strong>composants</strong> : des pièces réutilisables — un bouton, une carte, une barre de navigation — qu'on assemble comme des blocs. La version actuelle, en décembre 2026, est <strong>React 19.3</strong>. React n'est pas un cadre complet : il s'occupe de l'affichage, et on lui ajoute au besoin un routeur, une gestion d'état ou un cadre comme Next.js.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Créer le projet avec Vite"
+   },
+   {
+    "type": "html",
+    "html": "<p>Plusieurs de mes images recommandent encore Create React App : c'est daté, l'outil n'est plus maintenu et l'équipe React l'a déprécié en 2025. Pour une application qui vit dans le navigateur, l'outil actuel est <strong>Vite</strong> (version 8 en 2026), rapide au démarrage comme au rechargement :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm create vite@latest mon-app -- --template react\ncd mon-app\nnpm install\nnpm run dev"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le serveur de développement répond sur <code>http://localhost:5173</code> et recharge la page à chaque modification. Pour la production, <code>npm run build</code> produit des fichiers statiques dans <code>dist/</code>, hébergeables n'importe où.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La structure de départ tient en quelques fichiers : <code>index.html</code> à la racine, <code>src/main.jsx</code> le point d'entrée, <code>src/App.jsx</code> le composant racine. Quand l'application grandit, on ajoute <code>components/</code>, <code>pages/</code>, <code>hooks/</code>, <code>services/</code> (les appels API) et <code>utils/</code> — sans en faire une cathédrale dès le premier jour.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un composant, du JSX, des props"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un composant moderne est une fonction qui retourne du <strong>JSX</strong> : une syntaxe qui ressemble à du HTML, mais qui est du JavaScript. Les accolades <code>{ }</code> insèrent des expressions, <code>className</code> remplace <code>class</code>, et le nom du composant commence par une majuscule.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les <strong>props</strong> sont les données qu'un parent passe à un enfant, en lecture seule. Voici une carte réutilisable, dans l'esprit de mes fiches « carte produit » et « carte profil » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "function CarteProduit({ nom, prix, enStock }) {\n  return (\n    <article className=\"carte\">\n      <h3>{nom}</h3>\n      <p>{prix.toFixed(2)} $</p>\n      {enStock ? <p>En stock</p> : <p>Rupture de stock</p>}\n    </article>\n  );\n}\n\nexport default function App() {\n  const produits = [\n    { id: 1, nom: \"Clavier\", prix: 79.99, enStock: true },\n    { id: 2, nom: \"Souris\", prix: 39.5, enStock: false },\n  ];\n\n  return (\n    <main>\n      <h1>Mes produits</h1>\n      {produits.map((produit) => (\n        <CarteProduit key={produit.id} {...produit} />\n      ))}\n    </main>\n  );\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Trois idées à retenir de cet exemple, toutes présentes dans mes images :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Rendu conditionnel</strong> : le ternaire <code>condition ? oui : non</code> (et le <code>&amp;&amp;</code> pour afficher ou rien) choisit ce qui s'affiche.</li><li><strong>Listes et <code>key</code></strong> : <code>map</code> transforme un tableau en éléments ; chaque élément reçoit une <code>key</code> stable et unique — l'identifiant des données, pas l'index du tableau, contrairement à ce que montre une de mes fiches.</li><li><strong>Composition</strong> : <code>App</code> assemble des <code>CarteProduit</code> comme on assemble des blocs ; c'est le « think in components » du plan 30 jours.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'il faut savoir avant"
+   },
+   {
+    "type": "html",
+    "html": "<p>Mes fiches « Frontend Foundation » le disent bien : avant React, il faut du HTML sémantique (balises, formulaires, accessibilité), du CSS (box model, Flexbox, Grid, responsive) et du JavaScript moderne — fonctions fléchées, destructuration, spread, <code>map</code>/<code>filter</code>/<code>reduce</code>, promesses et <code>async</code>/<code>await</code>. React ne remplace pas ces bases, il s'appuie dessus.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque veut une interface interactive sans recharger la page à chaque clic : tableau de bord personnel, suivi de dépenses, petit outil maison. La suite logique : les hooks pour l'état et les effets, puis les appels API. C'est l'objet des prochains articles de la série."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Documentation React : <a href=\"https://react.dev/\">https://react.dev/</a></li><li>Versions de React : <a href=\"https://react.dev/versions\">https://react.dev/versions</a></li><li>Vite : <a href=\"https://vite.dev/\">https://vite.dev/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-gestion-etat-context-redux",
+  "titre": "React : gérer l'état, du local à Context et Redux Toolkit",
+  "resume": "Troisième article tiré de mes images Facebook React. Question récurrente dans mes fiches : où mettre les données partagées ? La réponse de presque toutes est la même, et elle est sage : commencer simple, monter en puissa",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "state",
+   "context",
+   "redux",
+   "redux-toolkit",
+   "zustand",
+   "javascript"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Troisième article tiré de mes images Facebook React. Question récurrente dans mes fiches : où mettre les données partagées ? La réponse de presque toutes est la même, et elle est sage : <strong>commencer simple, monter en puissance seulement si nécessaire</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Niveau 1 : l'état local, puis le parent commun"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si un seul composant a besoin d'une donnée, elle vit chez lui avec <code>useState</code>. Si deux composants frères doivent la partager, on la <strong>remonte</strong> chez leur parent commun (<em>lift state up</em>) : le parent garde l'état, passe la valeur en props à l'un et une fonction de rappel à l'autre. C'est le schéma « parent → enfant : props ; enfant → parent : callback » de mon poster « How to Share Data in React », qui liste dix méthodes de partage — des props aux paramètres d'URL et au <code>localStorage</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Niveau 2 : Context, pour les données vraiment transversales"
+   },
+   {
+    "type": "html",
+    "html": "<p>Thème clair/sombre, langue, utilisateur connecté : quand une donnée doit traverser beaucoup de niveaux, la passer de main en main (<em>prop drilling</em>) devient pénible. Le <strong>Context</strong> la rend disponible à tout un sous-arbre :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import { createContext, useContext, useState } from \"react\";\n\nconst ThemeContext = createContext(\"clair\");\n\nexport function ThemeProvider({ children }) {\n  const [theme, setTheme] = useState(\"clair\");\n  const basculer = () =>\n    setTheme((t) => (t === \"clair\" ? \"sombre\" : \"clair\"));\n\n  return (\n    <ThemeContext.Provider value={{ theme, basculer }}>\n      {children}\n    </ThemeContext.Provider>\n  );\n}\n\nexport function BoutonTheme() {\n  const { theme, basculer } = useContext(ThemeContext);\n  return <button onClick={basculer}>Thème : {theme}</button>;\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Context convient aux données qui changent peu souvent. Pour des mises à jour fréquentes et une logique complexe partagée partout — panier d'achat, état d'une grosse application — on passe au niveau suivant."
+   },
+   {
+    "type": "h2",
+    "texte": "Niveau 3 : Redux Toolkit (ou Zustand)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une de mes fiches installe encore <code>redux react-redux</code> à l'ancienne. En 2026, la façon officielle d'écrire Redux est <strong>Redux Toolkit</strong> : moins de code répétitif, de bons réglages par défaut, et Immer qui permet d'écrire des mises à jour « comme si » on modifiait l'état, tout en produisant un nouvel état immuable.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install @reduxjs/toolkit react-redux"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// features/compteur/compteurSlice.js\nimport { createSlice } from \"@reduxjs/toolkit\";\n\nconst compteurSlice = createSlice({\n  name: \"compteur\",\n  initialState: { valeur: 0 },\n  reducers: {\n    incrementer: (state) => {\n      state.valeur += 1; // Immer rend ceci immuable\n    },\n    ajouter: (state, action) => {\n      state.valeur += action.payload;\n    },\n  },\n});\n\nexport const { incrementer, ajouter } = compteurSlice.actions;\nexport default compteurSlice.reducer;"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// app/store.js\nimport { configureStore } from \"@reduxjs/toolkit\";\nimport compteurReducer from \"../features/compteur/compteurSlice\";\n\nexport const store = configureStore({\n  reducer: { compteur: compteurReducer },\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>On entoure ensuite l'application du <code>Provider</code> de <code>react-redux</code>, on lit avec <code>useSelector</code> et on déclenche avec <code>useDispatch</code>. Le flux reste celui de mes images : action → dispatch → reducer → store → interface mise à jour. Le <strong>middleware</strong> (Thunk intégré, Saga, Logger) s'intercale entre le dispatch et le reducer pour les appels API et la journalisation.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Zustand</strong>, cité dans mes posters comme alternative légère, mérite le coup d'œil pour les applications moyennes : un store en quelques lignes, sans Provider. Et pour les données qui viennent d'un serveur, ni Redux ni Zustand ne sont l'outil principal : un cache de requêtes comme TanStack Query fait mieux, on y reviendra.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le critère de choix"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Un composant : <code>useState</code> (ou <code>useReducer</code> si les transitions se compliquent).</li><li>Quelques frères : remonter l'état au parent commun.</li><li>Thème, langue, session : Context.</li><li>Logique partagée complexe, beaucoup de mises à jour : Redux Toolkit ou Zustand.</li><li>Données serveur : cache de requêtes, pas un store global.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Context : <a href=\"https://react.dev/learn/passing-data-deeply-with-context\">https://react.dev/learn/passing-data-deeply-with-context</a></li><li>Redux Toolkit : <a href=\"https://redux-toolkit.js.org/\">https://redux-toolkit.js.org/</a></li><li>Zustand : <a href=\"https://zustand.docs.pmnd.rs/\">https://zustand.docs.pmnd.rs/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-hooks-usestate-useeffect",
+  "titre": "React : les hooks useState et useEffect sans se tromper",
+  "resume": "Deuxième article tiré de mes images Facebook React conservées comme aide-mémoire. Après les composants et les props, voici les deux hooks qu'on utilise partout : useState pour les données qui changent, useEffect pour syn",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "hooks",
+   "usestate",
+   "useeffect",
+   "javascript",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Deuxième article tiré de mes images Facebook React conservées comme aide-mémoire. Après les composants et les props, voici les deux hooks qu'on utilise partout : <strong>useState</strong> pour les données qui changent, <strong>useEffect</strong> pour synchroniser le composant avec l'extérieur (API, minuteurs, écouteurs d'événements).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "useState : un état, une fonction pour le changer"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import { useState } from \"react\";\n\nexport default function Compteur() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <div>\n      <p>Compteur : {count}</p>\n      <button onClick={() => setCount((prev) => prev + 1)}>+1</button>\n      <button onClick={() => setCount(0)}>Remettre à zéro</button>\n    </div>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>useState(0)</code> retourne la valeur actuelle et une fonction pour la remplacer. Appeler <code>setCount</code> ne modifie pas la variable sur-le-champ : React planifie un nouveau rendu avec la nouvelle valeur. Quand la prochaine valeur dépend de l'actuelle, on passe une fonction <code>(prev) =&gt; prev + 1</code> : c'est la mise à jour fonctionnelle de mes fiches, indispensable quand plusieurs mises à jour se succèdent rapidement.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Plusieurs données indépendantes = plusieurs <code>useState</code>. Et pour un objet ou un tableau, on ne modifie jamais l'existant : on crée une nouvelle version, sinon React peut ne pas détecter le changement.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "const [user, setUser] = useState({ nom: \"Jane\", age: 41 });\n\n// Correct : nouvel objet, l'ancien reste intact\nsetUser((prev) => ({ ...prev, nom: \"John\" }));"
+   },
+   {
+    "type": "h2",
+    "texte": "useEffect : après le rendu, avec des dépendances honnêtes"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>useEffect</code> exécute du code après l'affichage. Le tableau de dépendances dit quand le réexécuter, et c'est là que se jouent les trois erreurs classiques de mes images :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Pas de tableau</strong> : l'effet tourne après chaque rendu — appels API en rafale, voire boucle infinie si l'effet met à jour l'état.</li><li><strong>Dépendance manquante</strong> : l'effet utilise une vieille valeur, bogue silencieux.</li><li><strong>Correct</strong> : toutes les valeurs utilisées sont dans le tableau ; <code>[]</code> seulement pour « une fois au montage », en connaissance de cause.</li></ol>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import { useEffect, useState } from \"react\";\n\nexport default function Horloge() {\n  const [heure, setHeure] = useState(() => new Date());\n\n  useEffect(() => {\n    const id = setInterval(() => setHeure(new Date()), 1000);\n    return () => clearInterval(id); // nettoyage au démontage\n  }, []);\n\n  return <p>{heure.toLocaleTimeString(\"fr-CA\")}</p>;\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>La fonction retournée par l'effet est le <strong>nettoyage</strong> : React l'appelle avant de réexécuter l'effet et au démontage du composant. Minuteurs, abonnements et écouteurs d'événements se ferment là — c'est l'équivalent moderne des anciennes méthodes de cycle de vie des composants de classe (<code>componentDidMount</code>, <code>componentWillUnmount</code>), qu'une de mes fiches met en tableau.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Règle d'or, aussi dans mes images : ne pas ignorer les avertissements du greffon ESLint <code>react-hooks</code>. Quand il réclame une dépendance, il a presque toujours raison.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Et les autres hooks ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Mes posters en cataloguent quinze. Les plus utiles après les deux premiers : <code>useContext</code> (partager des données sans les passer de main en main), <code>useRef</code> (accéder à un élément du DOM, par exemple donner le focus), <code>useReducer</code> (état complexe à transitions), <code>useMemo</code> et <code>useCallback</code> (optimisations, seulement quand un calcul coûte vraiment cher). Et quand une logique se répète, on l'extrait dans un <strong>hook personnalisé</strong> — une fonction <code>useQuelqueChose</code> qui appelle d'autres hooks, comme le <code>useCounter</code> de mes fiches.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque a un composant qui doit se souvenir de quelque chose ou parler au monde extérieur. Maîtriser ces deux hooks et leurs pièges, c'est comprendre 80 % du React quotidien."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>useState : <a href=\"https://react.dev/reference/react/useState\">https://react.dev/reference/react/useState</a></li><li>useEffect : <a href=\"https://react.dev/reference/react/useEffect\">https://react.dev/reference/react/useEffect</a></li><li>Règles des hooks : <a href=\"https://react.dev/reference/rules/rules-of-hooks\">https://react.dev/reference/rules/rules-of-hooks</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "technologie-tui",
+  "titre": "Technologie TUI",
+  "resume": "OpenCode Big Pickle (wsl beelink) J'aimerai que tu m'écrive un article sur les technologies zenity, whiptail, yad, egui(eframe), description, avantages, desavantages, language de p…",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Terminal",
+  "tags": [
+   "wsl",
+   "TUI",
+   "whiptail",
+   "zenity",
+   "egui",
+   "yad"
+  ],
+  "contenu": [
+   {
+    "type": "h2",
+    "texte": "OpenCode -Big Pickle (wsl beelink)"
+   },
+   {
+    "type": "p",
+    "texte": "J'aimerai que tu m'écrive un article sur les technologies zenity, whiptail, yad, egui(eframe), description, avantages, desavantages, language de programmation, recommandation, conclusion"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>comparatif-zenity-whiptail-yad-egui.md</code></p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Zenity, Whiptail, Yad et egui/eframe : quatre approches des interfaces graphiques"
+   },
+   {
+    "type": "p",
+    "texte": "Créer une interface graphique sous Linux ne se limite pas à Qt ou GTK. Selon le contexte — script shell, outil système, application Rust — plusieurs solutions coexistent. Voici une comparaison de quatre technologies aux philosophies très différentes."
+   },
+   {
+    "type": "h2",
+    "texte": "Sommaire"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><a href=\"#1-zenity\">Zenity</a></li><li><a href=\"#2-whiptail\">Whiptail</a></li><li><a href=\"#3-yad-yet-another-dialog\">Yad</a></li><li><a href=\"#4-egui--eframe-rust\">egui / eframe</a></li><li><a href=\"#tableau-comparatif\">Tableau comparatif</a></li><li><a href=\"#recommandations\">Recommandations</a></li><li><a href=\"#conclusion\">Conclusion</a></li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Zenity"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Zenity affiche des boîtes de dialogue GTK à partir de la ligne de commande. Il s'agit d'un programme écrit en C qui expose des widgets simples (message, question, saisie de texte, sélection de fichier, liste, barre de progression) directement exploitables depuis un script shell.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "choix=$(zenity --list --title=\"Choix\" --column=\"Option\" \"Un\" \"Deux\")"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Langage de programmation.</strong> L'outil est implémenté en C (GTK), mais son « langage » d'utilisation est le shell : on le pilote uniquement par arguments CLI et on récupère le résultat sur la sortie standard.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Avantages"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Extrêmement simple à prendre en main, aucune compilation nécessaire.</li><li>Déjà installé par défaut sur la plupart des distributions GTK (GNOME, Ubuntu, Debian).</li><li>Intégration visuelle homogène avec le bureau GTK.</li><li>Idéal pour ajouter une interface à un script en quelques lignes.</li></ul>"
+   },
+   {
+    "type": "h3",
+    "texte": "Inconvénients"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Widgets limités : pas de formulaire complexe ni de mise en page personnalisée.</li><li>Dépend de GTK et d'un serveur d'affichage (X11/Wayland) — inutilisable en pur terminal SSH.</li><li>Retour d'information pauvre (texte sur stdout, codes de sortie).</li><li>Peu maintenu ces dernières années.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Whiptail"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Whiptail est une implémentation de dialog pour terminal, inspirée de <code>dialog</code> (Curses). Il dessine des boîtes directement dans le terminal via ncurses : menus, cases à cocher, zones de texte, barres de progression. C'est le compagnon historique des scripts de configuration Debian (<code>debconf</code>).</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "whiptail --title \"Menu\" --menu \"Choisissez\" 15 40 4 1 \"Premier\" 2 \"Second\""
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Langage de programmation.</strong> Écrit en C sur la bibliothèque ncurses, piloté lui aussi depuis le shell.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Avantages"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Fonctionne partout, y compris en SSH et en console pure, sans serveur graphique.</li><li>Très léger, faible dépendance (seulement ncurses).</li><li>Résultats exploitables simplement (stdout / stderr, codes de retour).</li><li>Standard de fait pour les scripts d'installation système.</li></ul>"
+   },
+   {
+    "type": "h3",
+    "texte": "Inconvénients"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Interface « rétro » limitée à du texte et des caractères ASCII/Unicode.</li><li>Mauvaise ergonomie pour les longs textes ou les formulaires riches.</li><li>Pas de souris intuitive (selon le terminal), navigation au clavier obligatoire.</li><li>Rendu très dépendant de la taille et du type de terminal.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Yad (Yet Another Dialog)"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Yad est un fork amélioré de Zenity, créé pour combler ses limites. Il conserve le principe « une commande = une fenêtre » mais ajoute de nombreux widgets : grilles éditables, onglets, boutons radio, calendrier, icône dans la barre des tâches, notifications, et surtout la possibilité de définir un formulaire complet en un seul appel.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "yad --form --title=\"Inscription\" \\\n    --field=\"Nom\" --field=\"Âge:NUM\" --field=\"Actif:CHK\""
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Langage de programmation.</strong> Implémenté en C avec GTK (GTK 3), piloté entièrement par la ligne de commande. Il peut aussi être étendu via des scripts callbacks.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Avantages"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Beaucoup plus riche que Zenity : formulaires, onglets, tableaux, plots.</li><li>Compatible avec les scripts shell tout en offrant une interface presque « applicative ».</li><li>Activement maintenu et bien documenté.</li><li>Support des signatures de formulaires (<code>--field=...:TYPE</code>) très pratiques.</li></ul>"
+   },
+   {
+    "type": "h3",
+    "texte": "Inconvénients"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Courbe d'apprentissage plus raide : de nombreuses options à maîtriser.</li><li>Dépendance à GTK et donc à un environnement graphique.</li><li>Syntaxe parfois verbeuse ; les interfaces complexes deviennent difficiles à lire dans un script.</li><li>Moins présent que Zenity dans les distributions (installation manuelle fréquente).</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. egui / eframe (Rust)"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> <code>egui</code> est une bibliothèque d'interface immédiate (immediate mode GUI) en Rust, écrite par Emil Ernerfeldt. <code>eframe</code> est le cadre d'application qui fournit la fenêtre, la boucle d'événements et l'intégration avec plusieurs backends (wgpu/glow) ainsi que le support natif et Web (WASM). Contrairement aux trois outils précédents, ce n'est pas un utilitaire CLI mais une véritable bibliothèque de développement.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "rust",
+    "texte": "fn ui(&mut self, ui: &mut egui::Ui) {\n    ui.heading(\"Bonjour\");\n    if ui.button(\"Cliquer\").clicked() { self.count += 1; }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Langage de programmation.</strong> Rust exclusivement. L'interface se décrit en code Rust, avec une architecture de type « Immediate Mode » : l'UI est redessinée à chaque frame à partir de l'état de l'application.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Avantages"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Sécurité et performance de Rust, sans garbage collector.</li><li>Code portable : natif (Windows, Linux, macOS) et navigateur via WebAssembly.</li><li>API simple et concise, très peu de cérémonial comparé à GTK/Qt.</li><li>Excellent pour les outils de visualisation, éditeurs, debuggeurs (ex. : <code>rerun</code>).</li><li>Personnalisation fine (thèmes, rendu, widgets personnalisés).</li></ul>"
+   },
+   {
+    "type": "h3",
+    "texte": "Inconvénients"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Nécessite de compiler du Rust et de gérer un projet Cargo.</li><li>Immediate mode : pas de modèle déclaratif → certaines interfaces complexes demandent de gérer soi-même l'état.</li><li>Écosystème de widgets plus limité que GTK/Qt (pas de tableau avancé natif, par exemple).</li><li>Accessibilité et internationalisation moins matures que les grands frameworks classiques.</li><li>Courbe d'apprentissage Rust pour les habitués du shell.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Tableau comparatif"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Critère</th><th>Zenity</th><th>Whiptail</th><th>Yad</th><th>egui / eframe</th></tr></thead><tbody><tr><td>Type</td><td>Utilitaire CLI GTK</td><td>Utilitaire CLI ncurses</td><td>Utilitaire CLI GTK</td><td>Bibliothèque Rust</td></tr><tr><td>Langage</td><td>C (pilotage shell)</td><td>C (pilotage shell)</td><td>C (pilotage shell)</td><td>Rust</td></tr><tr><td>Interface</td><td>Graphique</td><td>Terminal</td><td>Graphique</td><td>Graphique / Web</td></tr><tr><td>Complexité</td><td>Très faible</td><td>Faible</td><td>Moyenne</td><td>Élevée</td></tr><tr><td>Formulaires riches</td><td>Non</td><td>Non</td><td>Oui</td><td>Oui</td></tr><tr><td>Portable en SSH</td><td>Non</td><td>Oui</td><td>Non</td><td>Non (sauf TUI tiers)</td></tr><tr><td>Maintenance</td><td>Faible</td><td>Stable</td><td>Active</td><td>Active</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "Recommandations"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Script simple nécessitant une popup</strong> → <strong>Zenity</strong> : trois lignes suffisent, et c'est souvent déjà installé.</li><li><strong>Script système, serveur, SSH, installation</strong> → <strong>Whiptail</strong> : le seul à fonctionner sans graphique.</li><li><strong>Script plus ambitieux (formulaires, tableaux, plusieurs champs)</strong> → <strong>Yad</strong> : le meilleur compromis entre puissance et simplicité shell.</li><li><strong>Application réelle, multiplateforme, performance ou Web</strong> → <strong>egui/eframe</strong> : investissement initial plus élevé, mais résultat bien plus maintenable et évolutif.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En résumé : choisissez l'outil selon le <strong>support d'affichage</strong> (terminal ou graphique) et selon la <strong>richesse de l'interface</strong> requise. Zenity et Yad occupent le créneau « script + fenêtre », Whiptail celui du terminal, et egui celui de l'application Rust moderne.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Conclusion"
+   },
+   {
+    "type": "p",
+    "texte": "Ces quatre technologies ne sont pas concurrentes mais complémentaires. Zenity et Yad répondent au besoin ponctuel d'une boîte de dialogue dans un script, Whiptail règne sur les environnements sans écran, tandis qu'egui/eframe s'adressent à ceux qui veulent construire une véritable application interactive avec les garanties de Rust. Bien choisir son outil en amont évite de transformer un script de dix lignes en projet de plusieurs milliers — ou, à l'inverse, de brider une application sous prétexte qu'elle pourrait « tenir dans un shell »."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "trois-philosophies-de-developpement",
+  "titre": "trois philosophies de développement",
+  "resume": "OpenCode Big Pickle (wsl beelink) J'aimerai que tu m'écrive un article sur la programmation go lang, Rust, Python, description, avantages, desavantages, app web, containerisation,…",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "rust",
+   "go",
+   "python"
+  ],
+  "contenu": [
+   {
+    "type": "h2",
+    "texte": "OpenCode -Big Pickle (wsl beelink)"
+   },
+   {
+    "type": "p",
+    "texte": "J'aimerai que tu m'écrive un article sur la programmation go-lang, Rust, Python, description, avantages, desavantages, app web, containerisation, recommandation, conclusion"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>comparatif-go-rust-python.md</code></p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Go, Rust et Python : trois philosophies de développement"
+   },
+   {
+    "type": "p",
+    "texte": "Choisir un langage, ce n'est pas seulement choisir une syntaxe : c'est choisir un modèle d'exécution, une manière de gérer la mémoire, un écosystème et une stratégie de déploiement. Go, Rust et Python incarnent trois réponses très différentes à cette question. Cet article les compare sous l'angle de la description, des forces et faiblesses, du développement web et de la containerisation."
+   },
+   {
+    "type": "h2",
+    "texte": "Sommaire"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><a href=\"#1-go-golang\">1. Go (Golang)</a></li><li><a href=\"#2-rust\">2. Rust</a></li><li><a href=\"#3-python\">3. Python</a></li><li><a href=\"#tableau-comparatif\">Tableau comparatif</a></li><li><a href=\"#développement-web-comparaison-détaillée\">Développement web : comparaison détaillée</a></li><li><a href=\"#containerisation-comparaison-détaillée\">Containerisation : comparaison détaillée</a></li><li><a href=\"#recommandations\">Recommandations</a></li><li><a href=\"#conclusion\">Conclusion</a></li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Go (Golang)"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Go est un langage compilé, statiquement typé, créé chez Google en 2009 par Robert Griesemer, Rob Pike et Ken Thompson. Il a été conçu pour simplifier la programmation système et les services distribués : syntaxe minimale, compilation rapide, ramasse-miettes intégré et concurrence native via les <strong>goroutines</strong> et les <strong>canaux</strong>. C'est le langage de Docker, Kubernetes, Terraform, Prometheus ou encore de l'écosystème CNCF.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "go",
+    "texte": "package main\n\nimport (\n    \"fmt\"\n    \"net/http\"\n)\n\nfunc main() {\n    http.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n        fmt.Fprintln(w, \"Bonjour depuis Go !\")\n    })\n    http.ListenAndServe(\":8080\", nil)\n}"
+   },
+   {
+    "type": "h3",
+    "texte": "Avantages"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Courbe d'apprentissage douce : peu de concepts, syntaxe lisible, formatage automatique (<code>gofmt</code>).</li><li>Concurrence très efficace et simple à écrire (goroutines, <code>context</code>, canaux).</li><li>Compilation rapide et <strong>binaire statique unique</strong> : déploiement trivial.</li><li>Bibliothèque standard très riche (<code>net/http</code>, <code>encoding/json</code>, <code>crypto/...</code>).</li><li>Excellent pour les microservices, API, CLI et outils d'infrastructure.</li></ul>"
+   },
+   {
+    "type": "h3",
+    "texte": "Inconvénients"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Pas de génériques « complets » avant Go 1.18, et ils restent limités (pas de surcharge, pas de types de rang supérieur).</li><li>Gestion d'erreurs verbeuse et répétitive (<code>if err != nil</code>).</li><li>Ramasse-miettes → latences imprévisibles pour les systèmes temps réel strict.</li><li>Moins adapté aux calculs scientifiques ou à l'IA (écosystème plus réduit que Python).</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Rust"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Rust est un langage compilé, statiquement typé, porté par Mozilla puis par la Rust Foundation. Sa particularité est son système de <strong>propriété / emprunts</strong> (<em>ownership &amp; borrowing</em>) vérifié à la compilation : il garantit la sûreté mémoire et la sûreté des threads <strong>sans ramasse-miettes</strong>. Inspiré de C++ et de ML, il vise les performances natives avec des abstractions « à coût nul ». Il équipe Firefox, Discord, Cloudflare, AWS (Firecracker) et de nombreux composants système.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "rust",
+    "texte": "use axum::{routing::get, Router};\n\nasync fn bonjour() -> &'static str {\n    \"Bonjour depuis Rust !\"\n}\n\n#[tokio::main]\nasync fn main() {\n    let app = Router::new().route(\"/\", get(bonjour));\n    let listener = tokio::net::TcpListener::bind(\"0.0.0.0:8080\").await.unwrap();\n    axum::serve(listener, app).await.unwrap();\n}"
+   },
+   {
+    "type": "h3",
+    "texte": "Avantages"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Sûreté mémoire et concurrence garanties à la compilation, sans GC.</li><li>Performances comparables à C/C++, avec une sécurité bien supérieure.</li><li>Écosystème moderne : Cargo, crates.io, clippy, rustfmt, documentation intégrée.</li><li>Interopérabilité C (FFI) et cibles variées : natif, WebAssembly, embedded.</li><li>Idéal pour les moteurs, bases de données, systèmes embarqués, composants critiques.</li></ul>"
+   },
+   {
+    "type": "h3",
+    "texte": "Inconvénients"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Courbe d'apprentissage raide : borrow checker, lifetimes, traits.</li><li>Temps de compilation parfois longs sur de gros projets.</li><li>Écosystème web plus jeune et plus fragmenté que ceux de Go ou Python.</li><li>Verborosité相对 élevée pour les scripts rapides ou le prototypage.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Python"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Python est un langage interprété, dynamiquement typé, créé par Guido van Rossum au début des années 1990. Il privilégie la lisibilité et la productivité : syntaxe proche du pseudo-code, typage optionnel (<code>type hints</code>), immense bibliothèque standard et écosystème dominant en data science, automatisation et IA. C'est le langage de référence pour les scripts, Django, FastAPI, pandas, PyTorch ou TensorFlow.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/\")\ndef bonjour():\n    return {\"message\": \"Bonjour depuis Python !\"}"
+   },
+   {
+    "type": "h3",
+    "texte": "Avantages"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Productivité maximale : très peu de code pour beaucoup de résultat.</li><li>Écosystème immense (PyPI) : web, data, ML, automatisation, test.</li><li>Communauté enorme, documentation abondante, nombreux frameworks matures.</li><li>Interpreted → cycle de développement très rapide, idéal pour prototyper.</li><li>Typage progressif possible avec <code>mypy</code> / <code>pyright</code> pour les grands projets.</li></ul>"
+   },
+   {
+    "type": "h3",
+    "texte": "Inconvénients"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Performances inférieures à Go et Rust (interprétation, GIL historique sur le CPU).</li><li>Dépendances et environnements parfois complexes (<code>venv</code>, <code>pip</code>, <code>poetry</code>, <code>uv</code>).</li><li>Types dynamiques → erreurs détectées tardivement, à l'exécution.</li><li>Empreinte mémoire et taille d'image conteneur plus importantes.</li><li>Le <em>Global Interpreter Lock</em> limite le parallélisme CPU (assoupli par le mode libre du PEP 703, encore en adoption).</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Tableau comparatif"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Critère</th><th>Go</th><th>Rust</th><th>Python</th></tr></thead><tbody><tr><td>Paradigme</td><td>Compilé, GC, concurrence par goroutines</td><td>Compilé, ownership, sans GC</td><td>Interprété, dynamique</td></tr><tr><td>Typage</td><td>Statique</td><td>Statique</td><td>Dynamique (optionnel)</td></tr><tr><td>Performance</td><td>Élevée</td><td>Maximale</td><td>Modérée</td></tr><tr><td>Sécurité mémoire</td><td>Via GC</td><td>Garantie à la compilation</td><td>Via runtime</td></tr><tr><td>Courbe d'apprentissage</td><td>Faible</td><td>Élevée</td><td>Très faible</td></tr><tr><td>Écosystème web</td><td>Solide (Gin, Echo, Fiber)</td><td>Croissant (Axum, Actix, Rocket)</td><td>Très riche (Django, Flask, FastAPI)</td></tr><tr><td>Binaire déployable</td><td>Un seul fichier statique</td><td>Un seul fichier statique</td><td>Script + interpréteur + dépendances</td></tr><tr><td>Cas d'usage roi</td><td>Microservices, infra, CLI</td><td>Système, performance, sécurité</td><td>Data, IA, scripts, MVP</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "Développement web : comparaison détaillée"
+   },
+   {
+    "type": "h3",
+    "texte": "Go"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le standard <code>net/http</code> suffit souvent, ce qui évite la dépendance à un framework. Pour des routes plus structurées : <strong>Gin</strong>, <strong>Echo</strong>, <strong>Chi</strong> ou <strong>Fiber</strong>. Go excelle sur les API à fort débit, les services temps réel (WebSockets) et les plateformes cloud natives. Le modèle de concurrence rend les serveurs très économes en ressources. Inconvénient : moins de « batteries incluses » (ORM, admin, templates) que Django — on compose davantage.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Rust"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté backend, <strong>Axum</strong>, <strong>Actix-web</strong> et <strong>Rocket</strong> offrent des performances excellentes et une sécurité forte, avec un coût par requête très bas. Le runtime <strong>Tokio</strong> gère l'asynchrone. Côté frontend, <strong>Yew</strong>, <strong>Leptos</strong> et <strong>Dioxus</strong> compilent vers WebAssembly : on peut écrire toute la pile en Rust. Le compromise : productivité plus faible au départ, écosystème plus restreint (ORM comme <code>sqlx</code>/<code>Diesel</code> moins « magiques » que SQLAlchemy).</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "Python"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Django</strong> (batteries incluses, admin, ORM), <strong>Flask</strong> (minimaliste) et <strong>FastAPI</strong> (async, validation Pydantic, documentation OpenAPI auto) couvrent tous les besoins. C'est souvent le choix le plus rapide pour un MVP, une API data ou un service ML. La limite arrive à l'échelle : CPU-bound → multiprocessing, files de tâches (Celery), ou passage à Go/Rust sur les chemins critiques.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Verdict web</strong> : API à fort trafic → Go ; service critique ou très bas niveau → Rust ; produit rapide, data/IA → Python.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Containerisation : comparaison détaillée"
+   },
+   {
+    "type": "h3",
+    "texte": "Go"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le cas idéal. <code>CGO_ENABLED=0 go build -ldflags=\"-s -w\"</code> produit un binaire statique que l'on copie dans une image <code>scratch</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "dockerfile",
+    "texte": "FROM golang:1.23 AS build\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /app .\n\nFROM scratch\nCOPY --from=build /app /app\nEXPOSE 8080\nENTRYPOINT [\"/app\"]"
+   },
+   {
+    "type": "p",
+    "texte": "Résultat : image de quelques Mo, surface d'attaque quasi nulle, démarrage instantané. Go est d'ailleurs le langage de Docker et Kubernetes."
+   },
+   {
+    "type": "h3",
+    "texte": "Rust"
+   },
+   {
+    "type": "html",
+    "html": "<p>Très bon également : binaire dynamique ou statique (<code>musl</code>), image <code>scratch</code> ou <code>distroless</code>. Le principal friction est le temps de build, mitigé par Docker BuildKit, le cache de couches et des outils comme <code>cargo-chef</code>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "dockerfile",
+    "texte": "FROM rust:1.83 AS build\nWORKDIR /src\nCOPY . .\nRUN cargo build --release\n\nFROM gcr.io/distroless/cc-debian12\nCOPY --from=build /src/target/release/mon-app /app\nEXPOSE 8080\nCMD [\"/app\"]"
+   },
+   {
+    "type": "h3",
+    "texte": "Python"
+   },
+   {
+    "type": "html",
+    "html": "<p>Plus délicat : il faut un interpréteur, les dépendances et souvent une compilation native ( wheels ). On privilégie <code>python:3.13-slim</code>, un multi-stage avec <code>uv</code>/<code>pip</code>, un utilisateur non-root et <code>--no-cache-dir</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "dockerfile",
+    "texte": "FROM python:3.13-slim AS build\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nFROM python:3.13-slim\nWORKDIR /app\nCOPY --from=build /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages\nCOPY . .\nUSER 10001\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\"]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Images plus lourdes (100–300 Mo selon les dépendances), mais墙面 correcte avec un bon <code>.dockerignore</code> et des couches bien ordonnées.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Verdict conteneur</strong> : Go et Rust gagnent sur la taille et la sécurité ; Python reste parfaitement acceptable si l'on soigne le multi-stage.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Recommandations"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Besoin</th><th>Choix recommandé</th><th>Pourquoi</th></tr></thead><tbody><tr><td>API REST à fort débit, microservices</td><td><strong>Go</strong></td><td>Concurrence simple, faible empreinte, déploiement trivial</td></tr><tr><td>Moteur, base de données, composant système</td><td><strong>Rust</strong></td><td>Performance + sûreté sans GC</td></tr><tr><td>Service temps réel critique / basse latence</td><td><strong>Rust</strong></td><td>Pas de GC → latence prévisible</td></tr><tr><td>MVP, SaaS, admin, data, IA</td><td><strong>Python</strong></td><td>Productivité et écosystème imbattables</td></tr><tr><td>CLI distribué en binaire unique</td><td><strong>Go</strong> (ou Rust)</td><td>Un seul fichier, aucun runtime à installer</td></tr><tr><td>Frontend WebAssembly</td><td><strong>Rust</strong></td><td>Yew / Leptos / Dioxus</td></tr><tr><td>Petit script d'automatisation</td><td><strong>Python</strong></td><td>Quelques lignes suffisent</td></tr><tr><td>Équipe débutante ou multi-langages</td><td><strong>Go</strong> ou <strong>Python</strong></td><td>Courbe d'apprentissage douce</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Règle pratique : <strong>commencez par Python pour valider l'idée, migration vers Go pour scaler, vers Rust pour les points chauds</strong>. Beaucoup d'architectures modernes combinent d'ailleurs les trois : Python pour l'orchestration et le ML, Go pour les services réseau, Rust pour les bibliothèques critiques.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Conclusion"
+   },
+   {
+    "type": "html",
+    "html": "<p>Go, Rust et Python ne se remplacent pas : ils optimisent des dimensions différentes. <strong>Go</strong> mise sur la simplicité et une concurrence efficace, <strong>Rust</strong> sur la performance et la sûreté absolue, <strong>Python</strong> sur la productivité et la richesse de son écosystème. En web, Go et Rust dominent les services à forte charge tandis que Python règne sur la rapidité de développement. En conteneur, Go et Rust produisent des images minimales et sécurisées presque sans effort, là où Python demande un peu plus de discipline. Le meilleur choix dépend donc moins d'un classement abstrait que de votre contexte : équipe, charge, contraintes de latence et cycle de livraison.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "web-assembly-rust-wasm",
+  "titre": "Web assembly (rust wasm)",
+  "resume": "OpenCode Big Pickle (wsl beelink) J'aimerai que tu m'écrive un article sur la programmation Frontend WebAssembly en Rust(Yew / Leptos / Dioxus), description, avantages, desavantage…",
+  "date": "2026-12-18",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "wasm",
+   "rust",
+   "yew",
+   "leptos",
+   "dioxus"
+  ],
+  "contenu": [
+   {
+    "type": "h2",
+    "texte": "OpenCode -Big Pickle (wsl beelink)"
+   },
+   {
+    "type": "p",
+    "texte": "J'aimerai que tu m'écrive un article sur la programmation Frontend WebAssembly en Rust(Yew / Leptos / Dioxus), description, avantages, desavantages, recommandation, conclusion"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>/home/yves/mesTUI/frontend-webassembly-rust.md</code></p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Frontend WebAssembly en Rust : Yew, Leptos et Dioxus"
+   },
+   {
+    "type": "html",
+    "html": "<p>Exécuter du Rust dans le navigateur n'est plus une curiosité : avec WebAssembly, plusieurs frameworks permettent d'écrire une interface web entièrement en Rust. Trois projets se distinguent aujourd'hui — <strong>Yew</strong>, <strong>Leptos</strong> et <strong>Dioxus</strong> — avec des approches très différentes de la réactivité et du rendu. Voici de quoi choisir en connaissance de cause.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Sommaire"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><a href=\"#le-socle-rust--webassembly\">Le socle : Rust + WebAssembly</a></li><li><a href=\"#1-yew\">1. Yew</a></li><li><a href=\"#2-leptos\">2. Leptos</a></li><li><a href=\"#3-dioxus\">3. Dioxus</a></li><li><a href=\"#tableau-comparatif\">Tableau comparatif</a></li><li><a href=\"#avantages-du-frontend-rustwasm\">Avantages du frontend Rust/WASM</a></li><li><a href=\"#inconvénients-et-limites\">Inconvénients et limites</a></li><li><a href=\"#recommandations\">Recommandations</a></li><li><a href=\"#conclusion\">Conclusion</a></li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le socle : Rust + WebAssembly"
+   },
+   {
+    "type": "html",
+    "html": "<p>WebAssembly (WASM) est un format binaire exécutable directement par le navigateur, à côté de JavaScript. Le compilateur Rust cible <code>wasm32-unknown-unknown</code> et produit un module <code>.wasm</code> chargé depuis une page HTML. Quelques briques sont communes à tous les frameworks :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>wasm-bindgen</code></strong> : pont entre Rust et JavaScript (types, imports, exports).</li><li><strong><code>web-sys</code> / <code>js-sys</code></strong> : liaisons avec le DOM et les API navigateur.</li><li><strong><code>trunk</code></strong> ou <strong><code>wasm-pack</code></strong> : outillage de build, serveur de développement et gestion des assets.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "rustup target add wasm32-unknown-unknown\ncargo install trunk\ntrunk serve"
+   },
+   {
+    "type": "p",
+    "texte": "Le modèle de chargement reste celui d'un SPA : un petit JavaScript initial télécharge le binaire, puis l'application Rust prend le contrôle du DOM."
+   },
+   {
+    "type": "h2",
+    "texte": "1. Yew"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Yew est le doyen des frameworks Rust pour le web, inspiré de React. Il repose sur un <strong>DOM virtuel</strong> et des composants sous forme de structs ou de fonctions avec hooks. Sa syntaxe <code>html!</code> est très proche de JSX. Il est porté par une communauté active, avec un routeur (<code>yew-router</code>) et des bibliothèques d'état (<code>yewdux</code>) bien établies.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "rust",
+    "texte": "use yew::prelude::*;\n\n#[function_component(Compteur)]\nfn compteur() -> Html {\n    let count = use_state(|| 0);\n    let onclick = {\n        let count = count.clone();\n        Callback::from(move |_| count.set(*count + 1))\n    };\n\n    html! {\n        <button {onclick}>{ format!(\"Clics : {}\", *count) }</button>\n    }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Particularités.</strong> MODèle à base de composants, rendudifférentiel via DOM virtuel, hooks (<code>use_state</code>, <code>use_effect</code>, <code>use_node_ref</code>), support des services web (<code>fetch</code>, WebSocket via <code>web-sys</code>).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Leptos"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Leptos abandonne le DOM virtuel au profit d'une <strong>réactivité fine à base de signaux</strong> : les mises à jour touchent directement les nœuds concernés, sans recalculer l'arbre complet. Il propose aussi un <strong>rendu côté serveur (SSR)</strong> avec hydratation, intégré à des serveurs Rust (Axum, Actix-web), ce qui permet du « full-stack Rust » avec des composants partagés client/serveur. Sa macro s'appelle <code>view!</code>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "rust",
+    "texte": "use leptos::prelude::*;\n\n#[component]\nfn Compteur() -> impl IntoView {\n    let (count, set_count) = signal(0);\n\n    view! {\n        <button on:click=move |_| set_count.update(|n| *n += 1)>\n            \"Clics : \" {count}\n        </button>\n    }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Particularités.</strong> Signaux (<code>create_signal</code> / <code>signal</code>), dérivations avec <code>Memo</code>, effets, SSR + hydratation, intégration serveur via <code>leptos_axum</code>. C'est le plus « moderne » des trois sur le plan architectural, mais aussi le plus exigeant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Dioxus"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Description.</strong> Dioxus est un framework de type React, avec sa macro <code>rsx!</code>, des signaux et un outil CLI (<code>dx</code>) réputé pour son <strong>hot reload</strong>. Sa grande originalité est le <strong>multi-plateforme</strong> : un même composant peut cibler le web (WASM), le desktop (WebView), le mobile et même un terminal (TUI) via des renderers distincts.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "rust",
+    "texte": "use dioxus::prelude::*;\n\nfn Compteur() -> Element {\n    let mut count = use_signal(|| 0);\n\n    rsx! {\n        button { onclick: move |_| count += 1, \"Clics : {count}\" }\n    }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Particularités.</strong> <code>rsx!</code>, hot reload, CLI intégrée, serveur desktop natif via WebView, écosystème de hooks (<code>use_signal</code>, <code>use_future</code>), renderer personnalisable.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Tableau comparatif"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Critère</th><th>Yew</th><th>Leptos</th><th>Dioxus</th></tr></thead><tbody><tr><td>Modèle de rendu</td><td>DOM virtuel</td><td>Réactivité fine (signaux)</td><td>DOM virtuel / signaux</td></tr><tr><td>Syntaxe</td><td><code>html!</code></td><td><code>view!</code></td><td><code>rsx!</code></td></tr><tr><td>Inspiration</td><td>React</td><td>SolidJS</td><td>React</td></tr><tr><td>SSR / hydratation</td><td>Limité / expérimental</td><td>Natif et mature</td><td>En cours de maturation</td></tr><tr><td>Hot reload</td><td>Via trunk</td><td>Via cargo-leptos</td><td>Natif (<code>dx serve</code>)</td></tr><tr><td>Multi-plateforme</td><td>Web uniquement</td><td>Web + serveur</td><td>Web, desktop, mobile, TUI</td></tr><tr><td>Maturité / communauté</td><td>La plus ancienne, large</td><td>En forte croissance</td><td>Jeune, très active</td></tr><tr><td>Courbe d'apprentissage</td><td>Modérée</td><td>Élevée</td><td>Modérée</td></tr><tr><td>Taille du bundle</td><td>Moyenne</td><td>Réduite (pas de diff)</td><td>Moyenne</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages du frontend Rust/WASM"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Performance</strong> : exécution native-like dans le navigateur, utile pour le calcul lourd (CAD, jeux, éditeurs, visualisation de données, simulation).</li><li><strong>Sécurité et fiabilité</strong> : typage statique et sûreté mémoire ; une large classe de bugs disparaît avant la compilation.</li><li><strong>Une seule langue sur toute la pile</strong> : partage de types et de logique entre le backend Rust (Axum, Actix…) et le frontend.</li><li><strong>Pas de dépendance à l'écosystème JS</strong> : pas de <code>npm install</code> géant, pas de rupture d'API entre versions de frameworks JS.</li><li><strong>Interopérabilité possible</strong> : <code>wasm-bindgen</code> permet d'appeler du JS et d'exposer des fonctions Rust au navigateur.</li><li><strong>Cibles multiples</strong> : compilation vers WebAssembly, natif ou WASM hors navigateur (WASI), selon le framework.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Inconvénients et limites"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Taille du binaire</strong> : un « Hello World » WASM pèse souvent plusieurs centaines de Ko à quelques Mo ; la compression et <code>wasm-opt</code> aident, mais le chargement initial reste plus lourd qu'un petit bundle JS.</li><li><strong>Démarrage</strong> : compilation + téléchargement + instanciation du module → time-to-interactive parfois supérieure à React/Svelte sur de petites applications.</li><li><strong>Écosystème UI réduit</strong> : beaucoup moins de bibliothèques de composants, thèmes, icônes ou tableaux que dans le monde JS ; il faut souvent réécrire ses widgets.</li><li><strong>Apprentissage Rust</strong> : borrow checker, lifetimes et macros déroutent les développeurs venant du frontend JS/TS.</li><li><strong>Accès au DOM verbeux</strong> : <code>web-sys</code> expose des API bas niveau ; une simple manipulation peut demander plus de code qu'en JavaScript.</li><li><strong>Debugging moins confortable</strong> : piles d'appels WASM, sources maps et outils de profilage moins matures que ceux du navigateur pour JS.</li><li><strong>SEO / premier rendu</strong> : sans SSR, le HTML initial est quasi vide ; Leptos répond le mieux à ce problème, Yew et Dioxus moins.</li><li><strong>Accessibilité et i18n</strong> : moins d'outils clés en main que dans les écosystèmes JS établis.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Recommandations"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Contexte</th><th>Choix conseillé</th><th>Raison</th></tr></thead><tbody><tr><td>Application CRUD classique, MVP, dashboard</td><td><strong>React / Svelte / Vue d'abord</strong></td><td>Écosystème et productivité imbattables</td></tr><tr><td>Application de calcul intensif dans le navigateur</td><td><strong>Yew</strong> ou <strong>Leptos</strong></td><td>Performance WASM + maturité</td></tr><tr><td>Application full-stack 100 % Rust avec SEO</td><td><strong>Leptos</strong></td><td>SSR + hydratation natifs</td></tr><tr><td>Une seule codebase pour web + desktop + mobile</td><td><strong>Dioxus</strong></td><td>Renderers multi-plateformes</td></tr><tr><td>Équipe déjà Rust, faible exposition JS</td><td><strong>Yew</strong></td><td>Documentation abondante, modèle React familier</td></tr><tr><td>Prototype rapide, petits effets interactifs</td><td><strong>Éviter WASM</strong></td><td>Le coût de chargement ne vaut pas le gain</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Règle pragmatique : n'adoptez pas WebAssembly « pour faire du Rust ». Adoptez-le quand vous avez <strong>un besoin de performance</strong>, <strong>une base de code Rust à réutiliser</strong>, ou <strong>une équipe à l'aise avec Rust</strong>. Dans ce cas, privilégiez Leptos pour le full-stack, Dioxus pour le multi-support, et Yew pour la stabilité.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Conclusion"
+   },
+   {
+    "type": "p",
+    "texte": "Yew, Leptos et Dioxus prouvent que Rust est désormais un choix crédible pour le frontend. Yew offre la maturité d'un framework React-like éprouvé, Leptos la performance d'une réactivité fine avec SSR intégré, et Dioxus la flexibilité d'un code unique déployé sur le web, le desktop et le terminal. Le compromis reste réel : bundles plus lourds, écosystème plus jeune et courbe d'apprentissage raide. Le bon réflexe est donc de garder JavaScript/TypeScript pour les interfaces ordinaires, et de réserver Rust/WASM aux projets où la performance, la sûreté ou le partage de code avec un backend Rust justifient l'investissement."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "2fauth",
   "titre": "2FAuth : tes codes de double authentification dans ton navigateur, hébergés chez toi",
   "resume": "2FAuth : tes codes de double authentification dans ton navigateur, hébergés chez toi La double authentification (2FA) protège tes comptes avec des codes temporaires à 6 chiffres. D…",
@@ -10315,6 +11769,187 @@
   "source": "mon-blog"
  },
  {
+  "slug": "mongodb",
+  "titre": "MongoDB : la base de données en documents, sans schéma rigide",
+  "resume": "MongoDB : la base de données en documents, sans schéma rigide MongoDB est la base de données NoSQL la plus connue : au lieu de tables et de lignes, elle stocke des documents au for…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "mongodb",
+   "nosql",
+   "base-de-donnees",
+   "json",
+   "serveur"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>MongoDB</strong> est la base de données <strong>NoSQL</strong> la plus connue : au lieu de tables et de lignes, elle stocke des <strong>documents</strong> au format <strong>BSON</strong> — du JSON binaire, en gros. Un document ressemble donc beaucoup à l'objet qu'on manipule dans le code, avec des champs imbriqués et des tableaux, sans jointures à écrire pour les données qui vivent ensemble. Lancée en 2009, MongoDB est devenue le « M » des piles MEAN et MERN.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La version majeure actuelle, fin 2026, est la <strong>9.0</strong> (sortie fin septembre 2026), avec la branche 8.0 toujours maintenue. On l'utilise en <strong>Community Server</strong> auto-hébergé, en édition Enterprise commerciale, ou en service géré <strong>Atlas</strong> dans le nuage.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le modèle : collections et documents"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une <strong>collection</strong> regroupe des documents du même genre — l'équivalent souple d'une table. Chaque document a son identifiant <code>_id</code> et ses propres champs ; deux documents d'une même collection peuvent différer légèrement, ce qui rend les évolutions de modèle moins douloureuses qu'en SQL :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "javascript",
+    "texte": "db.articles.insertOne({\n  titre: \"MongoDB\",\n  categorie: \"Programmation\",\n  tags: [\"nosql\", \"json\"],\n  publie: false,\n  auteur: { nom: \"Yves\" }\n})\n\ndb.articles.find({ categorie: \"Programmation\", publie: true })\ndb.articles.updateOne({ titre: \"MongoDB\" }, { $set: { publie: true } })"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les requêtes se décrivent elles aussi en JSON, avec des opérateurs (<code>$gt</code>, <code>$in</code>, <code>$set</code>…). Pour les analyses, le <strong>pipeline d'agrégation</strong> enchaîne les étapes — filtrer, grouper, trier — directement dans la base. Les <strong>index</strong> restent essentiels, comme en SQL, et la réplication en <em>replica set</em> plus le <em>sharding</em> couvrent la haute disponibilité et la montée en charge horizontale.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'essayer chez soi"
+   },
+   {
+    "type": "p",
+    "texte": "Le plus simple, c'est Docker :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "docker run -d --name mongo -p 27017:27017 mongo:9"
+   },
+   {
+    "type": "html",
+    "html": "<p>Puis on se connecte avec <code>mongosh</code>, le shell officiel, ou avec <strong>MongoDB Compass</strong>, l'interface graphique officielle pour explorer collections et documents. Attention au classique piège maison : un MongoDB exposé sur Internet sans authentification se fait vider en quelques heures. Par défaut, on le garde sur le réseau local, et on active l'authentification dès qu'il sort du labo.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La question de la licence"
+   },
+   {
+    "type": "html",
+    "html": "<p>Depuis octobre 2018, MongoDB Community est sous licence <strong>SSPL</strong> : gratuite pour héberger ses propres applications, même commerciales, mais si on offre MongoDB lui-même comme service à des tiers, il faut publier tout le code du service. L'OSI ne reconnaît pas la SSPL comme licence libre, ce qui a poussé les distributions et les hébergeurs à chercher des alternatives :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>FerretDB</strong> (Apache 2.0) parle le protocole MongoDB mais stocke dans PostgreSQL — remplacement partiel, compatibilité à vérifier.</li><li><strong>PostgreSQL</strong> avec des colonnes <code>jsonb</code> indexées couvre beaucoup de besoins « documents » sans quitter le SQL.</li><li><strong>Apache CouchDB</strong> joue la carte de la réplication et du hors-ligne.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un usage personnel ou interne, la SSPL ne change rien en pratique ; c'est surtout une question de principe et de conformité."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour les applications dont les données sont naturellement des documents — catalogues, profils, contenus, journaux d'événements — et qui évoluent vite. Si les données sont très relationnelles et que les jointures dominent, une base SQL classique reste souvent le meilleur choix. MongoDB n'est pas « mieux » que SQL : c'est un autre modèle, excellent quand la forme des données s'y prête."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://www.mongodb.com/\">https://www.mongodb.com/</a></li><li>Documentation : <a href=\"https://www.mongodb.com/docs/\">https://www.mongodb.com/docs/</a></li><li>Téléchargements : <a href=\"https://www.mongodb.com/try/download/community\">https://www.mongodb.com/try/download/community</a></li><li>FerretDB : <a href=\"https://www.ferretdb.com/\">https://www.ferretdb.com/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "mongoose",
+  "titre": "Mongoose : des schémas et des modèles pour MongoDB en Node.js",
+  "resume": "Mongoose : des schémas et des modèles pour MongoDB en Node.js MongoDB accepte des documents de forme libre — c'est sa force, et parfois son piège : rien n'empêche un document mal f…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "mongoose",
+   "mongodb",
+   "nodejs",
+   "javascript",
+   "odm"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>MongoDB accepte des documents de forme libre — c'est sa force, et parfois son piège : rien n'empêche un document mal formé d'entrer dans la collection. <strong>Mongoose</strong> est la bibliothèque <strong>Node.js</strong> qui remet de l'ordre : un <strong>ODM</strong> (<em>Object Document Mapper</em>) qui décrit chaque type de document par un <strong>schéma</strong>, le compile en <strong>modèle</strong>, et valide les données avant chaque sauvegarde. C'est l'outil par défaut des tutoriels Express + MongoDB depuis plus de dix ans.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La version actuelle, fin 2026, est la série <strong>9.x</strong>, qui demande Node.js 20.19 ou plus récent et repose sur le <strong>pilote officiel MongoDB</strong> pour Node.js — Mongoose ne remplace pas le pilote, il travaille par-dessus.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Schéma et modèle"
+   },
+   {
+    "type": "p",
+    "texte": "On décrit les champs, leurs types et leurs règles une seule fois, dans le code :"
+   },
+   {
+    "type": "code",
+    "lang": "javascript",
+    "texte": "import mongoose from \"mongoose\";\n\nconst articleSchema = new mongoose.Schema({\n  titre:     { type: String, required: true, trim: true },\n  categorie: { type: String, required: true },\n  tags:      [String],\n  publie:    { type: Boolean, default: false },\n  date:      { type: Date, default: Date.now }\n}, { timestamps: true });\n\nexport const Article = mongoose.model(\"Article\", articleSchema);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le modèle <code>Article</code> correspond à la collection <code>articles</code> (minuscules, pluriel — Mongoose s'en occupe). Les validateurs intégrés couvrent l'essentiel : <code>required</code>, <code>min</code>/<code>max</code>, <code>minlength</code>/<code>maxlength</code>, <code>enum</code> (liste de valeurs permises), <code>match</code> (expression régulière). Mongoose convertit aussi les types à la volée : une chaîne <code>\"42\"</code> reçue d'un formulaire devient le nombre 42 si le schéma dit <code>Number</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "S'en servir"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install mongoose"
+   },
+   {
+    "type": "code",
+    "lang": "javascript",
+    "texte": "await mongoose.connect(\"mongodb://localhost:27017/monblog\");\n\nawait Article.create({ titre: \"Mongoose\", categorie: \"Programmation\" });\n\nconst brouillons = await Article.find({ publie: false }).sort({ date: -1 });\nconst article = await Article.findOne({ titre: \"Mongoose\" });\nawait Article.updateOne({ titre: \"Mongoose\" }, { publie: true });"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les méthodes ressemblent à celles du pilote officiel (<code>find</code>, <code>findOne</code>, <code>findById</code>, <code>aggregate</code>…), avec des requêtes chaînables et lisibles. Deux ajouts font la différence au quotidien :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Les <strong>références et <code>populate()</code></strong> : un champ peut pointer vers un autre modèle, et Mongoose va chercher le document lié à la lecture — l'équivalent pratique d'une jointure.</li><li>Les <strong>crochets</strong> (<em>middleware</em> <code>pre</code>/<code>post</code>) : du code exécuté avant ou après une sauvegarde, par exemple pour générer un slug ou hacher un mot de passe. Dans Mongoose 9, ils s'écrivent en fonctions <code>async</code>, sans le vieux rappel <code>next()</code>.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Mongoose ou le pilote officiel seul ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le pilote officiel suffit quand on veut un accès direct, sans règles imposées, ou quand la forme des documents varie vraiment. Mongoose vaut son poids quand l'application a des modèles stables : validation centralisée, valeurs par défaut, relations, logique métier attachée aux documents. Le prix : une couche de plus à comprendre, et des comportements implicites (conversions de types, requêtes supplémentaires de <code>populate</code>) qu'il faut connaître pour ne pas être surpris.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour toute application Node.js + MongoDB un peu structurée — API, blog, outil interne. Si tu suis un tutoriel MEAN ou MERN, c'est presque sûrement Mongoose que tu rencontreras ; autant savoir ce qu'il fait pour toi, et ce qu'il fait sans te le dire."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://mongoosejs.com/\">https://mongoosejs.com/</a></li><li>Documentation : <a href=\"https://mongoosejs.com/docs/\">https://mongoosejs.com/docs/</a></li><li>GitHub : <a href=\"https://github.com/Automattic/mongoose\">https://github.com/Automattic/mongoose</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "musicbee",
   "titre": "MusicBee : le gestionnaire de musique gratuit qui prend ta collection au sérieux",
   "resume": "MusicBee : le gestionnaire de musique gratuit qui prend ta collection au sérieux À l'heure du streaming, il reste des gens dont la musique vit dans des dossiers, sur leur propre di…",
@@ -10828,6 +12463,104 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://joinpeertube.org/\">https://joinpeertube.org/</a></li><li>Annuaire des instances : <a href=\"https://instances.joinpeertube.org/\">https://instances.joinpeertube.org/</a></li><li>Documentation : <a href=\"https://docs.joinpeertube.org/\">https://docs.joinpeertube.org/</a></li><li>GitHub : <a href=\"https://github.com/Chocobozzz/PeerTube\">https://github.com/Chocobozzz/PeerTube</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "php-mysqli",
+  "titre": "PHP et MySQLi : parler à MySQL et MariaDB en toute sécurité",
+  "resume": "PHP et MySQLi : parler à MySQL et MariaDB en toute sécurité Pour qu'un site PHP lise et écrive dans une base MySQL ou MariaDB , l'extension de référence s'appelle MySQLi — le « i »…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "php",
+   "mysqli",
+   "mysql",
+   "mariadb",
+   "sql",
+   "securite"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Pour qu'un site PHP lise et écrive dans une base <strong>MySQL</strong> ou <strong>MariaDB</strong>, l'extension de référence s'appelle <strong>MySQLi</strong> — le « i » pour <em>improved</em>. Arrivée avec PHP 5 en 2004, elle a remplacé les vieilles fonctions <code>mysql_*</code> (supprimées depuis longtemps) en apportant les requêtes préparées, les transactions et une vraie gestion des erreurs. Depuis PHP 8.1, les erreurs MySQLi lèvent des <strong>exceptions</strong> par défaut : fini les échecs silencieux qu'on oublie de vérifier.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>MySQLi offre deux styles équivalents : <strong>orienté objet</strong> et <strong>procédural</strong>. Le style objet est le plus lisible aujourd'hui ; c'est celui des exemples ici.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Se connecter"
+   },
+   {
+    "type": "code",
+    "lang": "php",
+    "texte": "<?php\n$mysqli = new mysqli(\"localhost\", \"utilisateur\", \"motdepasse\", \"mabase\");\n$mysqli->set_charset(\"utf8mb4\");   // toujours, pour les accents et les émojis"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>utf8mb4</code> n'est pas un détail : c'est l'encodage complet d'Unicode côté MySQL, celui qui évite les caractères cassés. En production, les identifiants vivent dans des variables d'environnement ou un fichier de configuration hors du dossier web — jamais en dur dans un fichier publié.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La règle d'or : les requêtes préparées"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ne jamais coller une valeur venue de l'utilisateur dans le texte SQL : c'est la porte d'entrée des <strong>injections SQL</strong>. Une <strong>requête préparée</strong> envoie le modèle SQL et les données séparément ; la base traite les valeurs comme des données, jamais comme du code.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "php",
+    "texte": "$stmt = $mysqli->prepare(\n    \"INSERT INTO articles (titre, categorie) VALUES (?, ?)\"\n);\n$stmt->bind_param(\"ss\", $titre, $categorie);  // s = chaîne, i = entier, d = décimal, b = blob\n$titre = \"PHP et MySQLi\";\n$categorie = \"Programmation\";\n$stmt->execute();\necho \"Article créé, id = \" . $mysqli->insert_id;"
+   },
+   {
+    "type": "p",
+    "texte": "La lecture suit le même patron :"
+   },
+   {
+    "type": "code",
+    "lang": "php",
+    "texte": "$stmt = $mysqli->prepare(\n    \"SELECT id, titre FROM articles WHERE categorie = ? ORDER BY id DESC LIMIT ?\"\n);\n$stmt->bind_param(\"si\", $categorie, $limite);\n$stmt->execute();\n$resultat = $stmt->get_result();\nforeach ($resultat as $ligne) {\n    echo $ligne[\"id\"] . \" — \" . $ligne[\"titre\"] . PHP_EOL;\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux précisions utiles : les <code>?</code> remplacent des <strong>valeurs</strong>, pas des noms de tables ou de colonnes (pour un tri choisi par l'utilisateur, on valide contre une liste permise dans le code) ; et <code>get_result()</code> demande le pilote natif <code>mysqlnd</code>, présent par défaut dans les PHP modernes. Depuis PHP 8.2, <code>mysqli::execute_query()</code> raccourcit encore l'écriture pour les requêtes simples avec paramètres.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "MySQLi ou PDO ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>PHP offre une deuxième voie, <strong>PDO</strong> (<em>PHP Data Objects</em>) :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>MySQLi</strong> ne parle qu'à MySQL/MariaDB, mais expose toutes leurs particularités (requêtes asynchrones, requêtes multiples). Ses marqueurs sont positionnels (<code>?</code>) et <code>bind_param</code> demande une lettre de type par valeur.</li><li><strong>PDO</strong> parle à une douzaine de bases avec la même API, accepte les marqueurs nommés (<code>:titre</code>, plus lisibles) et reçoit les paramètres en tableau.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si le projet restera sur MySQL/MariaDB — le cas classique de l'hébergement PHP, et celui d'une pile LEMP — MySQLi est parfaitement à sa place. Si la portabilité entre bases compte, PDO a l'avantage. Dans les deux cas, la règle ne change pas : <strong>requêtes préparées, toujours</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour quiconque entretient ou apprend du PHP avec MySQL/MariaDB : vieux sites à sécuriser, petits outils maison, formulaires qui enregistrent quelque chose. L'extension est incluse dans PHP (paquet <code>php-mysql</code> sur Debian/Ubuntu) ; il n'y a rien d'autre à installer pour commencer proprement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Documentation officielle MySQLi : <a href=\"https://www.php.net/manual/fr/book.mysqli.php\">https://www.php.net/manual/fr/book.mysqli.php</a></li><li>Requêtes préparées : <a href=\"https://www.php.net/manual/fr/mysqli.quickstart.prepared-statements.php\">https://www.php.net/manual/fr/mysqli.quickstart.prepared-statements.php</a></li><li>PDO : <a href=\"https://www.php.net/manual/fr/book.pdo.php\">https://www.php.net/manual/fr/book.pdo.php</a></li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -13377,6 +15110,93 @@
   "source": "mon-blog"
  },
  {
+  "slug": "webix-ui",
+  "titre": "Webix UI : des interfaces web riches décrites en JSON",
+  "resume": "Webix UI : des interfaces web riches décrites en JSON Webix est une bibliothèque JavaScript d'interface utilisateur pensée pour les applications web chargées en données : panneaux…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "webix",
+   "javascript",
+   "ui",
+   "widgets",
+   "datatable"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p><strong>Webix</strong> est une <strong>bibliothèque JavaScript d'interface utilisateur</strong> pensée pour les applications web chargées en données : panneaux d'administration, tableaux de bord, CRM, outils internes. Développée depuis 2013 par <strong>XB Software</strong>, elle propose plus d'une centaine de widgets — tableaux, arbres, formulaires, graphiques, calendriers — qui partagent la même architecture. Sa particularité : on décrit l'interface comme un <strong>objet JSON</strong> plutôt qu'en écrivant du HTML.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La version actuelle, fin 2026, est dans la série <strong>11.x</strong> (la 11.4 est sortie au printemps 2026, avec le regroupement de lignes et de colonnes dans le tableur). Webix fonctionne sans framework, ou à côté de React, Vue et Angular ; <strong>Webix Jet</strong> ajoute un petit cadre applicatif pour les grosses applications monopages.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le principe : l'interface en JSON"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un écran Webix se construit en passant une configuration à <code>webix.ui</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "javascript",
+    "texte": "webix.ui({\n  rows: [\n    { view: \"toolbar\", elements: [{ view: \"label\", label: \"Mes articles\" }] },\n    {\n      view: \"datatable\",\n      columns: [\n        { id: \"titre\", header: \"Titre\", fillspace: true },\n        { id: \"categorie\", header: \"Catégorie\", width: 140 },\n        { id: \"publie\", header: \"Publié\", width: 90 }\n      ],\n      data: [\n        { titre: \"tmux\", categorie: \"Outils\", publie: \"oui\" },\n        { titre: \"Webix UI\", categorie: \"Programmation\", publie: \"non\" }\n      ]\n    }\n  ]\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les mises en page s'emboîtent avec <code>rows</code> et <code>cols</code>, chaque widget se configure par propriétés, et les données arrivent en JSON depuis le serveur : Webix sait charger, trier, filtrer et paginer de gros volumes, avec chargement dynamique au défilement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le widget vedette : le DataTable"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le cœur de Webix, c'est son <strong>DataTable</strong>, un tableau de données très complet : tri et filtres par colonne, édition en place, sélection multiple, colonnes figées, export. C'est lui qui justifie la bibliothèque dans beaucoup de projets — au point que XB Software le vend aussi seul, sous le nom <strong>Webix Grid</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autour gravitent des widgets <strong>complexes</strong> vendus en supplément : <strong>Pivot</strong> (tableaux croisés), <strong>Spreadsheet</strong> (un vrai tableur dans le navigateur, compatible Excel), <strong>Gantt</strong>, <strong>Kanban</strong>, <strong>Scheduler</strong> (agenda), <strong>File Manager</strong>. Le genre de composants qu'on ne réécrit pas soi-même un dimanche après-midi.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Standard ou PRO : attention à la licence"
+   },
+   {
+    "type": "p",
+    "texte": "C'est le point à comprendre avant de commencer :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Webix Standard</strong> est <strong>gratuite sous licence GPLv3</strong> : utilisable dans un projet libre, mais la GPL impose de publier le code source de l'application qui l'embarque. Elle contient l'essentiel des widgets, avec un DataTable allégé (pas de menus d'en-tête, filtres riches limités) et sans les widgets complexes.</li><li><strong>Webix PRO</strong> est <strong>commerciale</strong> : licence perpétuelle payée une fois (à partir d'environ 850 $ US pour le plus petit pack, prix fin 2026), avec un an de mises à jour et de support. Les packs supérieurs incluent les widgets complexes.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un projet personnel libre ou pour apprendre, la Standard suffit largement. Pour un produit fermé ou un SaaS, il faut budgéter la PRO — c'est le modèle classique du double licence, honnête mais à connaître d'avance."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour construire vite une interface d'administration dense en données, sans assembler dix bibliothèques différentes. L'approche « tout en JSON » demande un temps d'adaptation, et le style visuel reste celui de Webix — efficace, un peu daté face aux interfaces grand public. Mais pour un outil interne ou un panneau de gestion, c'est redoutablement productif : un tableau éditable, filtrable et exportable en quelques dizaines de lignes."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Site officiel : <a href=\"https://webix.com/\">https://webix.com/</a></li><li>Documentation : <a href=\"https://docs.webix.com/\">https://docs.webix.com/</a></li><li>GitHub (édition Standard) : <a href=\"https://github.com/webix-hub/webix\">https://github.com/webix-hub/webix</a></li><li>Licences : <a href=\"https://webix.com/licenses/\">https://webix.com/licenses/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "yunohost",
   "titre": "YunoHost : ton serveur maison sans te battre avec Linux",
   "resume": "YunoHost : ton serveur maison sans te battre avec Linux YunoHost (de « Why You No Host? ») est un système d'exploitation libre, basé sur Debian , qui transforme un ordinateur ordin…",
@@ -13448,6 +15268,114 @@
    {
     "type": "html",
     "html": "<ul><li>Site officiel : <a href=\"https://yunohost.org/\">https://yunohost.org/</a></li><li>Documentation : <a href=\"https://yunohost.org/fr/docs\">https://yunohost.org/fr/docs</a></li><li>Installation : <a href=\"https://yunohost.org/fr/install\">https://yunohost.org/fr/install</a></li><li>GitHub : <a href=\"https://github.com/YunoHost\">https://github.com/YunoHost</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "zenity",
+  "titre": "Zenity : des boîtes de dialogue graphiques pour tes scripts shell",
+  "resume": "Zenity : des boîtes de dialogue graphiques pour tes scripts shell Un script shell, c'est puissant, mais demander un fichier ou une confirmation en texte brut, ce n'est pas toujours…",
+  "date": "2026-12-17",
+  "auteur": "Yves",
+  "categorie": "Outils",
+  "tags": [
+   "zenity",
+   "linux",
+   "gnome",
+   "shell",
+   "script",
+   "gtk"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Un script shell, c'est puissant, mais demander un fichier ou une confirmation en texte brut, ce n'est pas toujours agréable. <strong>Zenity</strong> règle ça en une ligne : c'est le petit programme du projet <strong>GNOME</strong> qui affiche des <strong>boîtes de dialogue GTK</strong> depuis la ligne de commande, et renvoie la réponse de l'utilisateur sur la sortie standard ou par le code de retour. C'est le successeur graphique des vieux <code>dialog</code> et <code>whiptail</code> du terminal — et l'héritier de <code>gdialog</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La série actuelle est la <strong>4.x</strong> (4.2.2 en 2026), modernisée avec GTK4 et Libadwaita, donc les dialogues ont l'air natifs sur un bureau GNOME récent. Zenity est souvent déjà installé sur les distributions GNOME, Cinnamon ou MATE ; sinon :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Debian / Ubuntu\nsudo apt install zenity\n\n# Arch Linux\nsudo pacman -S zenity"
+   },
+   {
+    "type": "h2",
+    "texte": "Les dialogues essentiels"
+   },
+   {
+    "type": "p",
+    "texte": "Un message d'information, le plus simple :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "zenity --info --title=\"Sauvegarde\" --text=\"Sauvegarde terminée.\""
+   },
+   {
+    "type": "html",
+    "html": "<p>Une question oui/non — la réponse est dans le code de retour (<code>$?</code> vaut 0 pour Oui) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "if zenity --question --text=\"Lancer la sauvegarde maintenant ?\"; then\n  echo \"C'est parti\"\nfi"
+   },
+   {
+    "type": "p",
+    "texte": "Un sélecteur de fichier, dont le chemin choisi ressort sur la sortie standard :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "fichier=$(zenity --file-selection --title=\"Choisis un fichier à archiver\")\necho \"Fichier choisi : $fichier\""
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec <code>--directory</code>, on choisit un dossier ; avec <code>--save</code>, on demande où enregistrer. Si l'utilisateur annule, le code de retour vaut 1 et la variable reste vide : à tester dans le script.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Une barre de progression"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le dialogue <code>--progress</code> lit des pourcentages sur son entrée standard ; les lignes commençant par <code>#</code> changent le texte affiché :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "(\n  echo \"10\"; echo \"# Copie des documents...\"; sleep 1\n  echo \"60\"; echo \"# Copie des photos...\";    sleep 1\n  echo \"100\"; echo \"# Terminé\"\n) | zenity --progress --title=\"Sauvegarde\" --auto-close"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand on ne connaît pas l'avancement, <code>--pulsate</code> fait aller et venir la barre, le temps que la commande se termine.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le reste de la boîte à outils"
+   },
+   {
+    "type": "html",
+    "html": "<p>Zenity sait aussi demander du texte (<code>--entry</code>), un mot de passe (<code>--password</code>), une date (<code>--calendar</code>), une couleur (<code>--color-selection</code>), un réglage par curseur (<code>--scale</code>), afficher une liste à choix (<code>--list</code>), un formulaire complet (<code>--forms</code>), un fichier texte défilant (<code>--text-info</code>) et même une notification. Chaque dialogue se documente tout seul : <code>zenity --help-file-selection</code>, <code>zenity --help-progress</code>, etc.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour tous les scripts qu'on lance depuis le bureau — sauvegarde, conversion de fichiers, petit utilitaire maison — et qu'on veut rendre utilisables par quelqu'un d'autre, ou par soi-même six mois plus tard sans relire le code. Pas besoin d'apprendre un framework graphique : une commande, un dialogue, une réponse. La limite est claire aussi : Zenity ne construit pas une vraie application, juste des questions et des messages, un à la fois. Pour ça, c'est parfait."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Projet GNOME : <a href=\"https://gitlab.gnome.org/GNOME/zenity\">https://gitlab.gnome.org/GNOME/zenity</a></li><li>Page de manuel : <a href=\"https://man.archlinux.org/man/zenity.1.en\">https://man.archlinux.org/man/zenity.1.en</a></li><li>Aide GNOME : <a href=\"https://help.gnome.org/users/zenity/\">https://help.gnome.org/users/zenity/</a></li></ul>"
    }
   ],
   "source": "mon-blog"
