@@ -8670,6 +8670,1067 @@
   "source": "mon-blog"
  },
  {
+  "slug": "react-typescript-portails-hoc",
+  "titre": "React + TypeScript : typer ses composants, portails, HOC et fragments",
+  "resume": "React + TypeScript : typer ses composants, portails, HOC et fragments Suite de mes articles React tirés de mes images Facebook conservées comme aide mémoire. Après les composants,…",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "typescript",
+   "portails",
+   "hoc",
+   "fragments",
+   "strictmode",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Suite de mes articles React tirés de mes images Facebook conservées comme aide-mémoire. Après les composants, les hooks, l'état et les appels API, voici l'étape suivante : <strong>TypeScript</strong> pour attraper les erreurs avant l'exécution, et quelques patterns qu'on rencontre dès qu'une application grandit — portails pour les modales, HOC, fragments, StrictMode et refs.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pourquoi TypeScript avec React ?"
+   },
+   {
+    "type": "p",
+    "texte": "Trois gains concrets : les erreurs de type apparaissent dans l'éditeur plutôt que chez l'utilisateur, l'autocomplétion connaît vos props, et le code se documente lui-même. Avec Vite, on démarre directement en TypeScript :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm create vite@latest mon-app -- --template react-ts"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les fichiers deviennent <code>.tsx</code> quand ils contiennent du JSX.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Typer les props"
+   },
+   {
+    "type": "html",
+    "html": "<p>On décrit les props avec un <code>type</code> (ou une <code>interface</code>, les deux conviennent pour des props) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "type Utilisateur = {\n  id: number;\n  nom: string;\n  role: \"admin\" | \"membre\"; // union : seulement ces deux valeurs\n};\n\ntype CarteProps = {\n  utilisateur: Utilisateur;\n  onSelection?: (id: number) => void; // prop optionnelle\n  children?: React.ReactNode; // contenu entre les balises\n};\n\nexport function Carte({ utilisateur, onSelection, children }: CarteProps) {\n  return (\n    <article>\n      <h2>{utilisateur.nom}</h2>\n      <p>Rôle : {utilisateur.role}</p>\n      {children}\n      <button type=\"button\" onClick={() => onSelection?.(utilisateur.id)}>\n        Choisir\n      </button>\n    </article>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le type union <code>\"admin\" | \"membre\"</code> est un des grands plaisirs de TypeScript : impossible de passer <code>role=\"superadmin\"</code> par erreur, et l'éditeur propose les valeurs permises. Les valeurs par défaut se mettent directement dans la déstructuration (<code>function Bouton({ label = \"OK\" })</code>) — l'ancien <code>defaultProps</code> sur les composants fonction a été supprimé en React 19.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Typer l'état et les événements"
+   },
+   {
+    "type": "html",
+    "html": "<p>Souvent, TypeScript devine tout seul : <code>useState(0)</code> donne un <code>number</code>, <code>useState(\"\")</code> une chaîne. On précise le type quand la valeur de départ ne dit pas tout, par exemple un tableau vide ou un <code>null</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "const [membres, setMembres] = useState<Utilisateur[]>([]);\nconst [selectionne, setSelectionne] = useState<Utilisateur | null>(null);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans le <code>&lt;Utilisateur[]&gt;</code>, TypeScript croirait à un tableau qui doit rester vide pour toujours. Même idée pour les événements : chaque gestionnaire reçoit un type précis selon l'élément visé.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import { useState, useRef, type ChangeEvent, type FormEvent } from \"react\";\n\nexport function Formulaire() {\n  const [nom, setNom] = useState(\"\");\n  const champRef = useRef<HTMLInputElement>(null);\n\n  function gererChangement(e: ChangeEvent<HTMLInputElement>) {\n    setNom(e.target.value); // e.target est bien un input\n  }\n\n  function gererEnvoi(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault();\n    if (!nom.trim()) {\n      champRef.current?.focus(); // ref : accès direct au DOM\n      return;\n    }\n    // ... ajouter le membre, puis vider le champ\n    setNom(\"\");\n  }\n\n  return (\n    <form onSubmit={gererEnvoi}>\n      <label htmlFor=\"nom\">Nom</label>\n      <input id=\"nom\" ref={champRef} value={nom} onChange={gererChangement} />\n      <button type=\"submit\">Ajouter</button>\n    </form>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>useRef&lt;HTMLInputElement&gt;(null)</code> dit à TypeScript ce que la ref contiendra — et qu'elle peut être <code>null</code> avant le premier rendu, d'où le <code>?.</code> avant <code>focus()</code>. Les refs servent aux cas où React ne suffit pas : donner le focus, faire défiler, mesurer un élément. Pour les données qui doivent déclencher un nouveau rendu, c'est l'état, pas une ref.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Petit changement React 19 : si un de vos composants doit recevoir une ref pour la passer à son élément interne, plus besoin de <code>forwardRef</code>, la ref est une prop ordinaire :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "type ChampProps = {\n  etiquette: string;\n  ref?: React.Ref<HTMLInputElement>;\n};\n\nexport function Champ({ etiquette, ref }: ChampProps) {\n  return (\n    <label>\n      {etiquette}\n      <input ref={ref} />\n    </label>\n  );\n}"
+   },
+   {
+    "type": "h2",
+    "texte": "Les portails : sortir du DOM parent"
+   },
+   {
+    "type": "html",
+    "html": "<p>Normalement, tout se rend dans l'arbre du composant parent. Problème : une modale ou un menu déroulant coincé dans un parent en <code>overflow: hidden</code> ou avec un <code>z-index</code> défavorable se fait rogner ou passer sous le reste. Un <strong>portail</strong> rend le contenu ailleurs dans le DOM (par exemple directement dans <code>document.body</code>) tout en restant, côté React, un enfant normal : props, état et événements continuent de fonctionner comme d'habitude.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import { createPortal } from \"react-dom\";\nimport type { ReactNode } from \"react\";\n\nexport function Modale({\n  children,\n  onFermer,\n}: {\n  children: ReactNode;\n  onFermer: () => void;\n}) {\n  return createPortal(\n    <div role=\"dialog\" aria-modal=\"true\">\n      {children}\n      <button type=\"button\" onClick={onFermer}>\n        Fermer\n      </button>\n    </div>,\n    document.body,\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Cas typiques : modales, tooltips, menus déroulants, notifications toast. Deux précautions : le portail ne gère ni le focus ni la touche Échap à votre place (pensez accessibilité), et en rendu côté serveur il faut attendre d'être dans le navigateur avant de toucher à <code>document</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "HOC : le pattern d'avant les hooks"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <strong>Higher-Order Component</strong> est une fonction qui prend un composant et en retourne un nouveau, enrichi. Exemple classique, journaliser les props à chaque rendu :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import type { ComponentType } from \"react\";\n\nexport function avecJournal<P extends object>(Composant: ComponentType<P>) {\n  function AvecJournal(props: P) {\n    console.log(\"Rendu avec les props :\", props);\n    return <Composant {...props} />;\n  }\n  AvecJournal.displayName = `avecJournal(${Composant.name ?? \"Composant\"})`;\n  return AvecJournal;\n}\n\nconst CarteJournalisee = avecJournal(Carte);"
+   },
+   {
+    "type": "html",
+    "html": "<p>On s'en servait pour le contrôle d'accès (admin ou non), les écrans de chargement, l'injection de données. Le revers : empilés, les HOC rendent le débogage pénible (« d'où vient cette prop ? ») et créent des couches invisibles dans l'arbre. Aujourd'hui, un <strong>hook personnalisé</strong> fait le même travail de réutilisation de logique en restant explicite dans le composant. Gardez les HOC pour lire du code existant et pour les rares cas où on veut vraiment envelopper le rendu ; pour du nouveau code, préférez les hooks.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Fragments et StrictMode"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un composant retourne un seul élément racine. Quand on ne veut pas d'une <code>&lt;div&gt;</code> supplémentaire dans le DOM (mise en page CSS, tableau HTML…), le <strong>fragment</strong> regroupe sans rien ajouter :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "return (\n  <>\n    <h1>Titre</h1>\n    <p>Paragraphe</p>\n  </>\n);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans une liste, la forme longue accepte une <code>key</code>, ce que <code>&lt;&gt;</code> ne permet pas :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "<dl>\n  {items.map((item) => (\n    <Fragment key={item.id}>\n      <dt>{item.titre}</dt>\n      <dd>{item.detail}</dd>\n    </Fragment>\n  ))}\n</dl>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>StrictMode</strong>, lui, est un filet de sécurité pour le développement : enveloppez votre application dedans au point d'entrée, et React signale les pratiques risquées et double certains rendus et effets en développement pour révéler les effets de bord mal nettoyés. Rien ne s'affiche pour l'utilisateur et ça ne coûte rien en production :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import { StrictMode } from \"react\";\nimport { createRoot } from \"react-dom/client\";\n\ncreateRoot(document.getElementById(\"root\")!).render(\n  <StrictMode>\n    <App />\n  </StrictMode>,\n);"
+   },
+   {
+    "type": "p",
+    "texte": "Si un effet se déclenche « deux fois » en développement, ce n'est pas un bug de React : c'est StrictMode qui vous montre que le nettoyage (cleanup) de l'effet est incomplet."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque a passé les bases et veut un code React qui tient dans le temps : TypeScript pour la confiance au quotidien, portails pour les interfaces qui débordent, fragments et StrictMode pour la propreté, et les HOC à connaître sans forcément en écrire de nouveaux."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>TypeScript avec React : <a href=\"https://react.dev/learn/typescript\">https://react.dev/learn/typescript</a></li><li>createPortal : <a href=\"https://react.dev/reference/react-dom/createPortal\">https://react.dev/reference/react-dom/createPortal</a></li><li>StrictMode : <a href=\"https://react.dev/reference/react/StrictMode\">https://react.dev/reference/react/StrictMode</a></li><li>Refs : <a href=\"https://react.dev/learn/referencing-values-with-refs\">https://react.dev/learn/referencing-values-with-refs</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-app-budget-complete",
+  "titre": "React : construire une application de budget complète, de l'état immuable aux graphiques",
+  "resume": "Le carrousel « Build a Budget Tracker in React » de mes images Facebook, reconstruit proprement : modèle de transaction en cents, état immuable, formulaire validé, filtres et recherche, totaux, formatage fr-CA, sauvegarde locale avec hook personnalisé, graphiques Recharts et tests Vitest.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "vite",
+   "budget",
+   "localstorage",
+   "recharts",
+   "vitest",
+   "javascript",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dans mes images Facebook React, un carrousel de 37 pages construit un « budget tracker » de bout en bout : tableau de bord, cartes de résumé, formulaire de transaction, filtres, graphiques, sauvegarde dans le navigateur et tests. C'est le projet d'apprentissage parfait, parce qu'il touche à tout ce que les articles précédents ont présenté séparément — composants et props, hooks, gestion d'état. Voici la même application, réécrite au propre, avec deux corrections importantes par rapport aux images : l'argent est stocké en <strong>cents entiers</strong> (pas en décimaux, source d'erreurs de virgule flottante), et les données relues du navigateur sont <strong>validées</strong> avant d'entrer dans l'état.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "On part d'un projet Vite, comme dans l'article pour débuter :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm create vite@latest budget-tracker -- --template react\ncd budget-tracker\nnpm install\nnpm install recharts\nnpm install -D vitest @testing-library/react @testing-library/jest-dom jsdom\nnpm run dev"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'architecture tient en une phrase, celle du carrousel : l'état des transactions vit dans l'ancêtre commun (<code>App</code>), les données descendent par props, les demandes de changement remontent par callbacks. Pas besoin de Context ni de Redux pour une application de cette taille ; on verra à la fin quand ça deviendrait utile.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Le modèle de transaction"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une transaction, c'est un identifiant stable, un type qui donne le sens (<code>income</code> ou <code>expense</code>), un montant <strong>toujours positif</strong>, une catégorie, une note libre et une date ISO <code>AAAA-MM-JJ</code> — ce format se trie et se filtre par simple comparaison de chaînes, sans objet <code>Date</code>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// src/utils/budget.js\nexport const CATEGORIES = [\n  \"Logement\", \"Épicerie\", \"Transport\", \"Santé\", \"Loisirs\", \"Revenu\", \"Autre\",\n];\n\n// { id, type: \"income\" | \"expense\", amountCents: 12550,\n//   category: \"Épicerie\", note: \"Marché\", date: \"2026-12-03\" }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>id</code> vient de <code>crypto.randomUUID()</code> au moment de l'ajout (contexte sécurisé requis : https ou localhost, ce qui couvre le développement Vite). La liste des catégories est la source unique de vérité : le formulaire, les filtres et la validation lisent tous le même tableau.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. La logique pure, testable sans React"
+   },
+   {
+    "type": "p",
+    "texte": "Tout ce qui calcule vit dans des fonctions pures — mêmes entrées, mêmes sorties, aucun effet de bord. C'est ce qui rendra les tests triviaux plus loin."
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "export function isValidDateISO(value) {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value ?? \"\")) return false;\n  const [y, m, d] = value.split(\"-\").map(Number);\n  const date = new Date(Date.UTC(y, m - 1, d));\n  return date.getUTCFullYear() === y\n    && date.getUTCMonth() === m - 1\n    && date.getUTCDate() === d; // rejette le 30 février\n}\n\nexport function validateTransaction(input) {\n  const errors = {};\n  const amount = Number(String(input.amount ?? \"\").replace(\",\", \".\"));\n  if (![\"income\", \"expense\"].includes(input.type))\n    errors.type = \"Choisissez revenu ou dépense.\";\n  if (!Number.isFinite(amount) || amount <= 0)\n    errors.amount = \"Entrez un montant plus grand que zéro.\";\n  if (!CATEGORIES.includes(input.category))\n    errors.category = \"Choisissez une catégorie valide.\";\n  if (!isValidDateISO(input.date))\n    errors.date = \"Entrez une date réelle au format AAAA-MM-JJ.\";\n  if (Object.keys(errors).length) return { ok: false, errors };\n  return {\n    ok: true,\n    errors,\n    value: {\n      type: input.type,\n      amountCents: Math.round(amount * 100), // 12,34 $ devient 1234\n      category: input.category,\n      note: String(input.note ?? \"\").trim(),\n      date: input.date,\n    },\n  };\n}"
+   },
+   {
+    "type": "p",
+    "texte": "La validation retourne des erreurs par champ plutôt que de lancer une exception : un montant invalide est un cas normal d'interface, pas un plantage. Le formulaire affichera chaque message sous son champ."
+   },
+   {
+    "type": "html",
+    "html": "<p>Les calculs suivent le même principe — <code>filter</code> pour isoler, <code>reduce</code> pour additionner :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "export function calculateTotals(transactions) {\n  const incomeCents = transactions\n    .filter((t) => t.type === \"income\")\n    .reduce((s, t) => s + t.amountCents, 0);\n  const expenseCents = transactions\n    .filter((t) => t.type === \"expense\")\n    .reduce((s, t) => s + t.amountCents, 0);\n  return { incomeCents, expenseCents, balanceCents: incomeCents - expenseCents };\n}\n\nexport function monthlySpentCents(transactions, month) {\n  // month au format \"2026-12\" ; la date ISO commence par le mois\n  return transactions\n    .filter((t) => t.type === \"expense\" && t.date.startsWith(month))\n    .reduce((s, t) => s + t.amountCents, 0);\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Filtres, recherche et tri ne touchent jamais au tableau d'origine : <code>filter</code> produit un nouveau tableau, et on trie une copie. La recherche ignore les accents, pour que « epicerie » trouve « Épicerie » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const normalize = (s) =>\n  s.normalize(\"NFD\").replace(/\\p{Diacritic}/gu, \"\").toLowerCase();\n\nexport function filterTransactions(transactions, { type = \"all\", category = \"all\", query = \"\" } = {}) {\n  const q = normalize(query.trim());\n  return transactions.filter((t) =>\n    (type === \"all\" || t.type === type) &&\n    (category === \"all\" || t.category === category) &&\n    (!q || normalize(`${t.note} ${t.category}`).includes(q)));\n}\n\nexport function sortTransactions(transactions, order = \"date-desc\") {\n  const copy = [...transactions];\n  const byDate = (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id);\n  if (order === \"date-asc\") return copy.sort(byDate);\n  if (order === \"amount-desc\") return copy.sort((a, b) => b.amountCents - a.amountCents);\n  if (order === \"amount-asc\") return copy.sort((a, b) => a.amountCents - b.amountCents);\n  return copy.sort((a, b) => byDate(b, a));\n}"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Afficher l'argent et les dates avec Intl"
+   },
+   {
+    "type": "html",
+    "html": "<p>Jamais de <code>$</code> collé à la main : <code>Intl.NumberFormat</code> connaît la locale, les espaces et la position du symbole. Ici, français canadien et dollar canadien — les images mélangeaient naira, livres et dollars, on harmonise.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const money = new Intl.NumberFormat(\"fr-CA\", { style: \"currency\", currency: \"CAD\" });\nexport const formatMoney = (cents) => money.format(cents / 100);\nexport const formatDate = (iso) =>\n  new Intl.DateTimeFormat(\"fr-CA\", { dateStyle: \"medium\" })\n    .format(new Date(`${iso}T12:00:00`)); // midi : aucun décalage de fuseau\n\nformatMoney(123456);        // \"1 234,56 $\"\nformatDate(\"2026-12-19\");   // \"19 déc. 2026\""
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>T12:00:00</code> évite le classique « la date recule d'un jour » quand <code>new Date(\"2026-12-19\")</code> est interprété en UTC puis affiché dans un fuseau à l'ouest.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Persister avec un hook personnalisé"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>localStorage</code> garde les données dans ce navigateur seulement — pas de nuage, pas de synchronisation, et c'est très bien pour un outil personnel. Le hook lit une fois au départ, écrit à chaque changement, et surtout : il <strong>valide la forme</strong> de ce qu'il relit et <strong>signale</strong> un échec d'écriture au lieu de l'avaler en silence comme dans les images.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "// src/hooks/useLocalStorage.js\nimport { useEffect, useState } from \"react\";\n\nexport function useLocalStorage(key, initialValue, isValidItem) {\n  const [error, setError] = useState(\"\");\n  const [value, setValue] = useState(() => {\n    try {\n      const raw = localStorage.getItem(key);\n      if (raw === null) return initialValue;\n      const parsed = JSON.parse(raw);\n      return Array.isArray(parsed) && parsed.every(isValidItem)\n        ? parsed\n        : initialValue; // JSON valide mais forme fausse : on repart propre\n    } catch {\n      return initialValue;\n    }\n  });\n\n  useEffect(() => {\n    try {\n      localStorage.setItem(key, JSON.stringify(value));\n      setError(\"\");\n    } catch {\n      setError(\"Impossible d'enregistrer dans ce navigateur (espace plein ou accès refusé).\");\n    }\n  }, [key, value]);\n\n  return [value, setValue, error];\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le garde-fou <code>isValidItem</code> vérifie chaque transaction restaurée (id texte, type connu, cents entiers positifs, catégorie connue, date réelle). La checklist de production du carrousel le demandait ; autant l'écrire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Le formulaire"
+   },
+   {
+    "type": "p",
+    "texte": "Composant contrôlé, erreurs en ligne, le même formulaire sert à l'ajout et à l'édition (prérempli, avec bouton Annuler) :"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "// src/components/TransactionForm.jsx — imports : useState, CATEGORIES, validateTransaction\nexport function TransactionForm({ initial, onSave, onCancel }) {\n  const [form, setForm] = useState(initial ?? {\n    type: \"expense\", amount: \"\", category: \"Épicerie\", note: \"\",\n    date: new Date().toISOString().slice(0, 10),\n  });\n  const [errors, setErrors] = useState({});\n  const set = (name) => (event) =>\n    setForm((prev) => ({ ...prev, [name]: event.target.value }));\n\n  function handleSubmit(event) {\n    event.preventDefault();\n    const result = validateTransaction(form);\n    setErrors(result.errors);\n    if (result.ok) onSave(result.value);\n  }\n\n  return (\n    <form onSubmit={handleSubmit} noValidate>\n      <label>Type\n        <select value={form.type} onChange={set(\"type\")}>\n          <option value=\"expense\">Dépense</option>\n          <option value=\"income\">Revenu</option>\n        </select>\n      </label>\n      <label>Montant ($)\n        <input inputMode=\"decimal\" value={form.amount} onChange={set(\"amount\")}\n               aria-invalid={Boolean(errors.amount)} />\n      </label>\n      {errors.amount && <p role=\"alert\">{errors.amount}</p>}\n      <label>Catégorie\n        <select value={form.category} onChange={set(\"category\")}>\n          {CATEGORIES.map((category) => <option key={category}>{category}</option>)}\n        </select>\n      </label>\n      <label>Note <input value={form.note} onChange={set(\"note\")} /></label>\n      <label>Date <input type=\"date\" value={form.date} onChange={set(\"date\")} /></label>\n      {errors.date && <p role=\"alert\">{errors.date}</p>}\n      <button type=\"submit\">{initial ? \"Enregistrer\" : \"Ajouter\"}</button>\n      {onCancel && <button type=\"button\" onClick={onCancel}>Annuler</button>}\n    </form>\n  );\n}"
+   },
+   {
+    "type": "h2",
+    "texte": "6. Assembler : état immuable, résumé, liste, états vide et erreur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ajouter préfixe un nouveau tableau, modifier passe par <code>map</code> en préservant l'<code>id</code>, supprimer passe par <code>filter</code> après confirmation. Jamais de <code>push</code> ni de mutation : React compare les références, un tableau modifié sur place peut passer inaperçu.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "// src/App.jsx — imports : useMemo, useState, useLocalStorage, TransactionForm,\n// Charts et les fonctions pures de src/utils/budget.js\nexport default function App() {\n  const [transactions, setTransactions, storageError] =\n    useLocalStorage(\"budget-transactions-v1\", [], isStoredTransaction);\n  const [editing, setEditing] = useState(null);\n  const [filters, setFilters] = useState({ type: \"all\", category: \"all\", query: \"\" });\n  const [order, setOrder] = useState(\"date-desc\");\n  const [monthlyLimitCents] = useState(80000); // 800 $\n\n  const totals = useMemo(() => calculateTotals(transactions), [transactions]);\n  const visible = useMemo(\n    () => sortTransactions(filterTransactions(transactions, filters), order),\n    [transactions, filters, order]);\n\n  const month = new Date().toISOString().slice(0, 7);\n  const spent = monthlySpentCents(transactions, month);\n  const percent = monthlyLimitCents > 0 ? (spent / monthlyLimitCents) * 100 : 0;\n\n  function save(value) {\n    if (editing) {\n      setTransactions((prev) =>\n        prev.map((tx) => (tx.id === editing.id ? { ...value, id: tx.id } : tx)));\n      setEditing(null);\n    } else {\n      setTransactions((prev) => [{ ...value, id: crypto.randomUUID() }, ...prev]);\n    }\n  }\n\n  function remove(tx) {\n    if (window.confirm(`Supprimer « ${tx.note || tx.category} » ?`)) {\n      setTransactions((prev) => prev.filter((item) => item.id !== tx.id));\n    }\n  }\n  // … rendu ci-dessous\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le rendu enchaîne cartes de résumé, barre de progression du mois, formulaire, recherche et tri, puis la liste. Deux états à ne pas oublier, que le carrousel illustre bien : <strong>aucune transaction</strong> (inviter à commencer) et <strong>aucun résultat de filtre</strong> (proposer d'effacer les filtres) — ce ne sont pas les mêmes messages. La barre de progression plafonne sa largeur à 100 % pour ne pas déborder, mais <code>aria-valuenow</code> garde le vrai pourcentage (120 % reste 120 % pour un lecteur d'écran).</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "<main>\n  <h1>Mon budget</h1>\n  {storageError && <p role=\"alert\">{storageError}</p>}\n  <section aria-label=\"Résumé\">\n    <article><h2>Revenus</h2><strong>{formatMoney(totals.incomeCents)}</strong></article>\n    <article><h2>Dépenses</h2><strong>{formatMoney(totals.expenseCents)}</strong></article>\n    <article><h2>Solde</h2><strong>{formatMoney(totals.balanceCents)}</strong></article>\n  </section>\n  <p>Budget du mois : {formatMoney(spent)} sur {formatMoney(monthlyLimitCents)}\n     ({percent.toFixed(0)} %)</p>\n  <div role=\"progressbar\" aria-valuenow={Math.round(percent)}\n       aria-valuemin=\"0\" aria-valuemax=\"100\">\n    <div style={{ width: `${Math.min(100, Math.max(0, percent))}%` }} />\n  </div>\n  {/* formulaire, recherche, filtres, tri… */}\n  {transactions.length === 0\n    ? <p>Aucune transaction pour l'instant. Ajoutez votre premier revenu\n         ou votre première dépense.</p>\n    : visible.length === 0\n    ? <p>Aucun résultat pour ces filtres.\n         <button onClick={() => setFilters({ type: \"all\", category: \"all\", query: \"\" })}>\n           Effacer les filtres</button></p>\n    : <ul>{visible.map((tx) => (\n        <li key={tx.id}>\n          <span>{formatDate(tx.date)} — {tx.category}{tx.note && ` (${tx.note})`}</span>\n          <strong>{tx.type === \"income\" ? \"+\" : \"−\"}{formatMoney(tx.amountCents)}</strong>\n          <button onClick={() => setEditing(tx)}>Modifier</button>\n          <button onClick={() => remove(tx)}>Supprimer</button>\n        </li>))}</ul>}\n</main>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>useMemo</code> n'est là que parce que les totaux et la liste filtrée se recalculent à chaque frappe dans la recherche ; pour quelques dizaines de transactions, on pourrait s'en passer. Règle du carrousel, toujours vraie : mémoïser seulement si le calcul coûte, jamais pour la correction.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "7. Les graphiques avec Recharts"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux vues suffisent : les dépenses par catégorie (camembert) et revenus contre dépenses par mois (barres). Les regroupements sont encore des fonctions pures ; le composant ne fait qu'afficher. Attention au piège des images : un seul <code>fill</code> sur <code>Pie</code> colore toutes les parts pareil, il faut un <code>Cell</code> par part. Et <code>ResponsiveContainer</code> plutôt qu'une largeur fixe, sinon le graphique déborde sur mobile.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "export function groupExpensesByCategory(transactions) {\n  const totals = new Map();\n  for (const t of transactions) {\n    if (t.type === \"expense\")\n      totals.set(t.category, (totals.get(t.category) ?? 0) + t.amountCents);\n  }\n  return [...totals]\n    .map(([category, totalCents]) => ({ category, totalCents }))\n    .sort((a, b) => b.totalCents - a.totalCents);\n}\n\nexport function monthlySeries(transactions) {\n  const months = new Map();\n  for (const t of transactions) {\n    const month = t.date.slice(0, 7);\n    const row = months.get(month) ?? { month, incomeCents: 0, expenseCents: 0 };\n    row[t.type === \"income\" ? \"incomeCents\" : \"expenseCents\"] += t.amountCents;\n    months.set(month, row);\n  }\n  return [...months.values()].sort((a, b) => a.month.localeCompare(b.month));\n}"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "const COLORS = [\"#2563eb\", \"#f59e0b\", \"#16a34a\", \"#dc2626\", \"#7c3aed\", \"#0891b2\", \"#64748b\"];\n\nexport function Charts({ transactions }) {\n  const byCategory = groupExpensesByCategory(transactions);\n  const byMonth = monthlySeries(transactions);\n  if (!transactions.length)\n    return <p>Ajoutez une transaction pour voir les graphiques.</p>;\n  return (\n    <section aria-label=\"Graphiques\">\n      <ResponsiveContainer width=\"100%\" height={260}>\n        <PieChart>\n          <Pie data={byCategory} dataKey=\"totalCents\" nameKey=\"category\"\n               outerRadius={90} label>\n            {byCategory.map((row, index) => (\n              <Cell key={row.category} fill={COLORS[index % COLORS.length]} />\n            ))}\n          </Pie>\n          <Tooltip formatter={(value) => formatMoney(value)} />\n        </PieChart>\n      </ResponsiveContainer>\n      <ResponsiveContainer width=\"100%\" height={260}>\n        <BarChart data={byMonth}>\n          <CartesianGrid strokeDasharray=\"3 3\" />\n          <XAxis dataKey=\"month\" />\n          <YAxis tickFormatter={(value) => formatMoney(value)} />\n          <Tooltip formatter={(value) => formatMoney(value)} />\n          <Bar dataKey=\"incomeCents\" name=\"Revenus\" fill=\"#16a34a\" />\n          <Bar dataKey=\"expenseCents\" name=\"Dépenses\" fill=\"#dc2626\" />\n        </BarChart>\n      </ResponsiveContainer>\n    </section>\n  );\n}"
+   },
+   {
+    "type": "h2",
+    "texte": "8. Tester la logique avec Vitest"
+   },
+   {
+    "type": "p",
+    "texte": "Parce que les calculs sont des fonctions pures, les tests tiennent en quelques lignes — c'est exactement l'exemple du carrousel, étendu aux cas qui comptent : date impossible, recherche sans accents, tri qui ne mute pas l'original."
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import { describe, expect, it } from \"vitest\";\nimport { calculateTotals, filterTransactions, sortTransactions, validateTransaction }\n  from \"../src/utils/budget.js\";\n\nconst txs = [\n  { id: \"1\", type: \"income\",  amountCents: 250000, category: \"Revenu\",   note: \"Paie\",   date: \"2026-12-01\" },\n  { id: \"2\", type: \"expense\", amountCents: 12550,  category: \"Épicerie\", note: \"Marché\", date: \"2026-12-03\" },\n  { id: \"3\", type: \"expense\", amountCents: 4500,   category: \"Transport\", note: \"Bus\",   date: \"2026-11-28\" },\n];\n\ndescribe(\"budget\", () => {\n  it(\"calcule les totaux en cents\", () => {\n    expect(calculateTotals(txs)).toEqual({\n      incomeCents: 250000, expenseCents: 17050, balanceCents: 232950,\n    });\n  });\n\n  it(\"valide montant, catégorie et date réelle\", () => {\n    const ok = validateTransaction({\n      type: \"expense\", amount: \"12,34\", category: \"Épicerie\",\n      note: \"Marché\", date: \"2026-12-03\",\n    });\n    expect(ok.value.amountCents).toBe(1234);\n    expect(validateTransaction({\n      type: \"expense\", amount: \"0\", category: \"X\", date: \"2026-02-30\",\n    }).ok).toBe(false);\n  });\n\n  it(\"filtre sans accents et trie une copie\", () => {\n    expect(filterTransactions(txs, { query: \"epicerie\" }).map((t) => t.id)).toEqual([\"2\"]);\n    expect(sortTransactions(txs, \"amount-asc\").map((t) => t.id)).toEqual([\"3\", \"2\", \"1\"]);\n    expect(txs.map((t) => t.id)).toEqual([\"1\", \"2\", \"3\"]); // original intact\n  });\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ensuite, un ou deux tests d'interface avec Testing Library (ajouter une transaction, voir le solde bouger) couvrent le câblage. Pas besoin de tester Recharts ni <code>localStorage</code> en détail : on teste notre logique, pas celle des bibliothèques.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "9. Avant de considérer ça « fini »"
+   },
+   {
+    "type": "html",
+    "html": "<p>La checklist de production du carrousel, qui reste bonne : valider les données restaurées (fait, section 4), tester l'accessibilité au clavier et au lecteur d'écran, gérer les erreurs de stockage avec un message visible (fait), ne jamais mettre d'identifiant financier ou de clé dans le code ou le <code>localStorage</code>, offrir un export de sauvegarde (un bouton qui télécharge le JSON, ou un CSV), et vérifier les graphiques sur un vrai téléphone. J'ajouterais : une limite mensuelle modifiable et persistée comme les transactions, et le choix du mois affiché plutôt que toujours le mois courant.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Et si l'application grandit — plusieurs écrans, état partagé partout — c'est là que Context (voir l'article sur la gestion d'état) ou Zustand deviennent intéressants. Pour un tableau de bord personnel, l'état hissé suffit, et c'est aussi la leçon du carrousel : commencer simple, avec des données propres."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque veut un premier projet React complet plutôt qu'un énième compteur : un vrai modèle de données, des formulaires, de la persistance locale, des graphiques et des tests, sans serveur à administrer. Les données restent dans le navigateur, ce qui en fait aussi un bon outil personnel de suivi de dépenses."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>useState : <a href=\"https://react.dev/reference/react/useState\">https://react.dev/reference/react/useState</a></li><li>Recharts : <a href=\"https://recharts.github.io\">https://recharts.github.io</a></li><li>Vitest : <a href=\"https://vitest.dev\">https://vitest.dev</a></li><li>Intl.NumberFormat : <a href=\"https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat\">https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-notifications-toast-push",
+  "titre": "React : notifications toast dans la page et push Firebase, sans confondre les deux",
+  "resume": "React : notifications toast dans la page et push Firebase, sans confondre les deux Deux de mes images Facebook React parlent de notifications, et ce ne sont pas les mêmes. Le toast…",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "notifications",
+   "toast",
+   "react-hot-toast",
+   "firebase",
+   "fcm",
+   "service-worker",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Deux de mes images Facebook React parlent de notifications, et ce ne sont pas les mêmes. Le <strong>toast</strong>, c'est le petit message qui glisse dans un coin de la page — « Enregistré ! » — pendant que l'utilisateur est là. Le <strong>push</strong>, c'est la notification du navigateur ou du téléphone qui arrive même quand l'onglet est fermé. Le premier prend cinq minutes ; le deuxième demande un service worker, une permission et un serveur. Voici les deux, dans l'ordre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Les toasts avec react-hot-toast"
+   },
+   {
+    "type": "html",
+    "html": "<p>Mon affiche utilise <strong>react-hot-toast</strong> (un cousin de react-toastify, que j'avais vu dans un autre poster : même principe, API un peu plus simple). Installation :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install react-hot-toast"
+   },
+   {
+    "type": "html",
+    "html": "<p>On monte le composant <code>&lt;Toaster /&gt;</code> <strong>une seule fois</strong>, à la racine de l'application — c'est lui le conteneur qui affichera les messages :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import { Toaster } from \"react-hot-toast\";\n\nexport default function App() {\n  return (\n    <>\n      <Toaster position=\"top-right\" />\n      {/* le reste de l'application */}\n    </>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ensuite, depuis n'importe quel composant, on appelle <code>toast</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import toast from \"react-hot-toast\";\n\ntoast.success(\"Profil enregistré\");\ntoast.error(\"Échec de l'enregistrement\");\ntoast(\"Nouvelle version disponible\"); // message neutre, type info"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le cas le plus utile, que mon affiche ne montrait pas : réutiliser le même toast pour passer de « en cours » à « réussi », grâce à son <code>id</code>. Parfait pour un formulaire ou un téléversement :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "async function enregistrer() {\n  const id = toast.loading(\"Enregistrement…\");\n  try {\n    const reponse = await fetch(\"/api/profil\", { method: \"POST\" });\n    if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);\n    toast.success(\"Profil enregistré\", { id }); // remplace le loading\n  } catch {\n    toast.error(\"Échec de l'enregistrement, réessaie\", { id });\n  }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quatre types suffisent : <strong>succès</strong> (action réussie), <strong>erreur</strong> (opération échouée), <strong>avertissement</strong> (attention, sans bloquer) et <strong>info</strong> (nouveauté, statut). Les bons usages : envoi de formulaire, connexion/déconnexion, réponse d'API, téléversement terminé, confirmation après suppression, tâche de fond finie.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux limites honnêtes. Un toast disparaît tout seul : il ne remplace <strong>pas</strong> un message d'erreur affiché près du champ fautif dans un formulaire, que l'utilisateur doit pouvoir relire. Et il ne faut pas en abuser — un toast pour chaque clic, et l'utilisateur cesse de les lire, exactement comme les fenêtres pop-up d'autrefois.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Encadré : le toast n'est pas un état de page"
+   },
+   {
+    "type": "html",
+    "html": "<p>Mon image « UI Development in React » rappelle les trois états d'une liste qui charge des données : <strong>chargement</strong> (« Chargement… » ou squelette), <strong>vide</strong> (« Aucun utilisateur ») et <strong>données affichées</strong> — j'ajoute le quatrième, <strong>erreur</strong>, qu'elle oublie. Ces états vivent dans la page, en permanence, jusqu'à ce que la situation change. Le toast, lui, annonce un événement ponctuel puis s'efface. Les deux se complètent : la page montre où on en est, le toast dit ce qui vient de se passer.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Les notifications push avec Firebase Cloud Messaging"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le push, c'est autre chose : atteindre l'utilisateur <strong>quand il n'est pas sur le site</strong> — nouveau message, commande expédiée, alerte. Mon affiche utilise <strong>Firebase Cloud Messaging (FCM)</strong>, le service de Google. Le schéma tient en six temps : l'utilisateur visite le site, on demande la permission, on obtient un <strong>jeton d'appareil</strong> FCM, on stocke ce jeton sur <strong>son propre serveur</strong>, le serveur envoie la notification via FCM, l'appareil la reçoit.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "L'affiche montre la demande de permission et le jeton, mais elle oublie trois pièces obligatoires. Voici la version complète."
+   },
+   {
+    "type": "html",
+    "html": "<p>D'abord, initialiser Firebase avec la configuration de son projet (console Firebase → paramètres du projet). Cette configuration — clé d'API web, identifiant de projet — est <strong>publique</strong> par nature : elle identifie le projet, elle ne donne pas les droits d'envoyer. Ce qui doit rester secret, c'est la clé côté serveur (Admin SDK), jamais dans le navigateur :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install firebase"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// firebase.js\nimport { initializeApp } from \"firebase/app\";\n\nexport const app = initializeApp({\n  apiKey: \"VOTRE_CLE_API_PUBLIQUE\",\n  projectId: \"votre-projet\",\n  messagingSenderId: \"000000000000\",\n  appId: \"votre-app-id\",\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ensuite, le <strong>service worker</strong> : un petit script servi à la racine du site, sous le nom exact <code>firebase-messaging-sw.js</code>, qui reçoit les notifications quand la page est fermée ou en arrière-plan. Sans lui, rien n'arrive hors de l'onglet ouvert — c'est l'oubli principal de mon affiche. Il utilise les scripts « compat » de Firebase (adapter le numéro de version à celui de la documentation du moment) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// public/firebase-messaging-sw.js\nimportScripts(\"https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js\");\nimportScripts(\"https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js\");\n\nfirebase.initializeApp({\n  apiKey: \"VOTRE_CLE_API_PUBLIQUE\",\n  projectId: \"votre-projet\",\n  messagingSenderId: \"000000000000\",\n  appId: \"votre-app-id\",\n});\n\nconst messaging = firebase.messaging();\n\nmessaging.onBackgroundMessage((payload) => {\n  const titre = payload.notification?.title ?? \"Nouveau message\";\n  self.registration.showNotification(titre, {\n    body: payload.notification?.body ?? \"\",\n  });\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Enfin, côté page : demander la permission <strong>au bon moment</strong> (après un clic explicite « Activer les notifications », pas dès l'arrivée sur le site — sinon l'utilisateur refuse, et le navigateur ne redemandera plus), puis obtenir le jeton avec la <strong>clé publique VAPID</strong> du projet (console Firebase → Cloud Messaging → certificats Web Push ; publique, donc affichable dans le code, contrairement à sa clé privée jumelle qui reste chez Firebase) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import { getMessaging, getToken, onMessage } from \"firebase/messaging\";\nimport toast from \"react-hot-toast\";\nimport { app } from \"./firebase.js\";\n\nexport async function activerPush() {\n  if (!(\"Notification\" in window) || !(\"serviceWorker\" in navigator)) {\n    return null; // navigateur non compatible\n  }\n\n  const permission = await Notification.requestPermission();\n  if (permission !== \"granted\") return null; // refus : on respecte\n\n  const registration = await navigator.serviceWorker.register(\n    \"/firebase-messaging-sw.js\",\n  );\n  const messaging = getMessaging(app);\n\n  // Page ouverte : FCM ne montre rien tout seul, on affiche un toast\n  onMessage(messaging, (payload) => {\n    toast(payload.notification?.title ?? \"Nouveau message\");\n  });\n\n  const jeton = await getToken(messaging, {\n    vapidKey: \"VOTRE_CLE_PUBLIQUE_VAPID\",\n    serviceWorkerRegistration: registration,\n  });\n\n  // Envoyer ce jeton à SON serveur : c'est lui qui enverra les push\n  await fetch(\"/api/jetons-push\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ jeton }),\n  });\n  return jeton;\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Le détail élégant : quand la page est ouverte, la notification push ne s'affiche pas toute seule — on la transforme en toast, et la boucle avec la première partie est bouclée."
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites, en toute honnêteté"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>HTTPS obligatoire</strong> pour les service workers et les push (sauf <code>localhost</code> en développement). Un site en HTTP simple n'y a pas droit.</li><li><strong>La permission se demande une fois.</strong> Refusée, le navigateur bloque les demandes suivantes ; il faut guider l'utilisateur vers les réglages du site s'il change d'avis. D'où l'importance de demander au moment où l'utilité est évidente.</li><li><strong>Il faut un serveur.</strong> Le navigateur reçoit, mais quelqu'un doit envoyer : son propre backend avec le SDK Admin de Firebase, qui garde la clé d'envoi secrète et stocke les jetons des appareils. Un site 100 % statique ne peut pas envoyer de push tout seul.</li><li><strong>Livraison non garantie instantanée.</strong> FCM fait de son mieux, mais un appareil éteint, hors ligne ou en économie de batterie recevra plus tard, ou pas. Le push convient aux alertes et rappels, pas comme canal unique pour du critique.</li><li><strong>Sur iPhone</strong>, le push web exige que le site soit installé sur l'écran d'accueil (PWA) ; dans Safari en simple onglet, ça ne fonctionne pas.</li><li>Et la règle de politesse : chaque notification doit valoir le dérangement, sinon l'utilisateur révoque la permission — et c'est définitif.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Encadré : des projets pour pratiquer"
+   },
+   {
+    "type": "html",
+    "html": "<p>Mon image « 12 idées de projets débutant » donne de quoi exercer tout ça : liste de tâches et notes en localStorage (toast « Tâche ajoutée »), météo et recherche de films par API (états chargement / erreur), suivi de dépenses (le cousin de mon propre suivi !), quiz, galerie d'images, bascule de thème clair/sombre avec <code>useState</code> et <code>useEffect</code>, petite interface e-commerce. Commencer petit, finir le projet, puis ajouter les notifications quand l'application marche déjà sans.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Le toast : pour presque toute application React qui enregistre, envoie ou supprime quelque chose — cinq minutes, aucun serveur. Le push : pour les applications où l'utilisateur doit être prévenu en dehors du site (messages, commandes, alertes) et où on accepte le travail serveur qui vient avec. Commencer par le toast, ajouter le push seulement quand le besoin est réel."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>react-hot-toast : <a href=\"https://react-hot-toast.com/\">https://react-hot-toast.com/</a></li><li>Firebase Cloud Messaging (web) : <a href=\"https://firebase.google.com/docs/cloud-messaging/js/client\">https://firebase.google.com/docs/cloud-messaging/js/client</a></li><li>API Notification (MDN) : <a href=\"https://developer.mozilla.org/fr/docs/Web/API/Notification\">https://developer.mozilla.org/fr/docs/Web/API/Notification</a></li><li>Service workers (MDN) : <a href=\"https://developer.mozilla.org/fr/docs/Web/API/Service_Worker_API\">https://developer.mozilla.org/fr/docs/Web/API/Service_Worker_API</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-styled-components-vs-tailwind",
+  "titre": "React : styled-components ou Tailwind, deux façons de styler ses composants",
+  "resume": "Le carrousel styled-components et l'affiche Tailwind v4 de mes images Facebook, mis face à face côté React + Vite : props dynamiques, thèmes, styles globaux, animations, media queries, performance, la même carte KPI écrite des deux façons, et quand choisir quoi.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "vite",
+   "styled-components",
+   "tailwind",
+   "css",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Deux de mes images Facebook React se répondent sans le savoir : un carrousel Codeflare de 17 pages sur <strong>styled-components</strong> (« écrire du CSS qui vit avec vos composants ») et une affiche Silentlesson qui installe <strong>Tailwind CSS v4</strong> dans un projet Vite, plus une planche de cartes KPI Tailwind. J'ai déjà couvert le styling côté Next.js dans l'article « Next.js : styler son application, de CSS Modules à Tailwind » (<code>nextjs-styling-css-modules-tailwind</code>) ; ici, on reste côté <strong>React + Vite</strong>, et on compare les deux approches qui s'opposent le plus : le CSS dans le JavaScript, généré au runtime, contre les classes utilitaires générées au build.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le même bouton, des deux façons :"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "// styled-components\nconst Bouton = styled.button`\n  background: #2563eb;\n  color: white;\n  padding: 0.625rem 1rem;\n  border-radius: 12px;\n`;\n\n// Tailwind\n<button className=\"rounded-xl bg-blue-600 px-4 py-2.5 text-white\">\n  Enregistrer\n</button>"
+   },
+   {
+    "type": "p",
+    "texte": "Ni l'un ni l'autre n'est « le bon ». Ce sont deux endroits différents où mettre les décisions de style : dans un composant JavaScript nommé, ou dans le JSX lui-même."
+   },
+   {
+    "type": "h2",
+    "texte": "1. Installer les deux sous Vite"
+   },
+   {
+    "type": "p",
+    "texte": "styled-components est une dépendance ordinaire :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install styled-components"
+   },
+   {
+    "type": "p",
+    "texte": "Le carrousel conseille aussi le greffon Babel pour le débogage ; sous Vite, Babel n'est pas dans la chaîne par défaut, ce greffon est optionnel (il sert surtout au rendu côté serveur). On s'en passe ici."
+   },
+   {
+    "type": "html",
+    "html": "<p>Tailwind v4, lui, s'installe comme greffon Vite — c'est la procédure de mon affiche, et elle est à jour : fini le <code>tailwind.config.js</code> obligatoire et les trois directives <code>@tailwind</code> de la v3.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm create vite@latest mon-app -- --template react\ncd mon-app\nnpm install\nnpm install -D tailwindcss @tailwindcss/vite"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// vite.config.js\nimport { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\nimport tailwindcss from \"@tailwindcss/vite\";\n\nexport default defineConfig({\n  plugins: [react(), tailwindcss()],\n});"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "/* src/index.css */\n@import \"tailwindcss\";"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est tout : Tailwind scanne les fichiers sources, trouve les classes utilisées et génère le CSS correspondant au build. La configuration se fait désormais dans le CSS lui-même, avec <code>@theme</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "@import \"tailwindcss\";\n\n@theme {\n  --color-primaire: #2563eb;\n  --animate-apparition: apparition 300ms ease-out;\n\n  @keyframes apparition {\n    from { opacity: 0; transform: translateY(6px); }\n    to { opacity: 1; transform: none; }\n  }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>bg-primaire</code>, <code>text-primaire</code> et <code>animate-apparition</code> deviennent alors des classes comme les autres.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Props dynamiques : le terrain de styled-components"
+   },
+   {
+    "type": "html",
+    "html": "<p>Là où styled-components brille, selon le carrousel, c'est le style qui dépend des props ou de l'état : un bouton primaire ou discret, un champ en erreur. Une correction par rapport aux images : en styled-components v6, les props de style destinées au DOM doivent être <strong>transitoires</strong>, préfixées par <code>$</code>, sinon React reçoit des attributs invalides (<code>primary=\"true\"</code> sur un <code>&lt;button&gt;</code>).</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import styled from \"styled-components\";\n\nconst Bouton = styled.button`\n  background: ${({ $primary, theme }) =>\n    $primary ? theme.colors.primary : \"transparent\"};\n  color: ${({ $primary, theme }) =>\n    $primary ? \"#fff\" : theme.colors.primary};\n  border: 1px solid ${({ theme }) => theme.colors.primary};\n  border-radius: 12px;\n  padding: 0.625rem 1rem;\n  cursor: pointer;\n\n  &:hover { filter: brightness(1.08); }\n  &:focus-visible {\n    outline: 3px solid ${({ theme }) => theme.colors.primary};\n    outline-offset: 2px;\n  }\n  @media (max-width: 640px) { width: 100%; }\n`;\n\nconst Champ = styled.input`\n  border: 2px solid ${({ $error, theme }) =>\n    $error ? theme.colors.danger : \"#cbd5e1\"};\n  border-radius: 8px;\n  padding: 0.625rem;\n`;\n\n<Bouton $primary>Enregistrer</Bouton>\n<Bouton>Annuler</Bouton>\n<Champ $error aria-invalid=\"true\" />"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pseudo-classes, pseudo-éléments et media queries s'écrivent en vrai CSS, imbriqués dans le composant. On peut aussi étendre un composant existant (<code>styled(Bouton)</code> pour une variante danger) et styler un composant maison, à condition qu'il transmette <code>className</code> à son élément racine — le piège classique signalé par le carrousel.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "En Tailwind, l'équivalent est un choix de classes dans le JSX :"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "<button className={primaire\n  ? \"w-full rounded-xl bg-blue-600 px-4 py-2.5 text-white hover:brightness-110 sm:w-auto\"\n  : \"w-full rounded-xl border border-blue-600 px-4 py-2.5 text-blue-600 hover:brightness-110 sm:w-auto\"}>\n  Enregistrer\n</button>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ça fonctionne, mais attention au piège inverse, visible dans ma planche de cartes KPI : <strong>ne jamais construire un nom de classe par morceaux</strong>. `<code> </code>text-${couleur}-500<code> </code>` produit une chaîne que le scanner de Tailwind ne voit jamais dans les sources, donc la classe n'est pas générée et le style disparaît en production. Les noms de classes doivent apparaître en toutes lettres quelque part ; pour les variantes, une table de correspondance :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "const accents = {\n  violet: \"bg-violet-600\",\n  vert: \"bg-green-600\",\n  orange: \"bg-orange-500\",\n  rose: \"bg-pink-600\",\n};\n<span className={`inline-block h-3 w-3 rounded-full ${accents[accent]}`} />"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Thèmes et styles globaux"
+   },
+   {
+    "type": "html",
+    "html": "<p>styled-components a le thème intégré : un objet, un <code>ThemeProvider</code> à la racine, et chaque composant lit <code>theme.colors.primary</code>. Mode sombre, couleurs de marque, design system : on change l'objet, tout suit.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import { ThemeProvider, createGlobalStyle } from \"styled-components\";\n\nconst theme = {\n  colors: { primary: \"#2563eb\", surface: \"#ffffff\", text: \"#111827\", danger: \"#dc2626\" },\n};\n\nconst GlobalStyle = createGlobalStyle`\n  *, *::before, *::after { box-sizing: border-box; }\n  body {\n    margin: 0;\n    font-family: system-ui, sans-serif;\n    color: ${({ theme }) => theme.colors.text};\n  }\n`;\n\n<ThemeProvider theme={theme}>\n  <GlobalStyle />\n  <App />\n</ThemeProvider>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>createGlobalStyle</code> se rend une fois, à la racine : réinitialisations, typographie, fond de page. Le reste reste scopé par composant, avec des noms de classes générés qui ne peuvent pas entrer en collision.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tailwind fait l'équivalent avec des variables CSS et le variant <code>dark:</code>. Par défaut, <code>dark:</code> suit la préférence du système (<code>prefers-color-scheme</code>) ; les jetons de design vivent dans <code>@theme</code> et deviennent des classes. Le global, lui, reste un fichier CSS ordinaire avec <code>@layer base</code> si on veut des règles de base.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Animations"
+   },
+   {
+    "type": "html",
+    "html": "<p>Des deux côtés, ce sont des <code>@keyframes</code> CSS. styled-components les déclare avec le composant :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import styled, { keyframes } from \"styled-components\";\n\nconst fadeIn = keyframes`\n  from { opacity: 0; transform: translateY(6px); }\n  to { opacity: 1; transform: none; }\n`;\n\nconst Carte = styled.article`\n  animation: ${fadeIn} 300ms ease-out;\n`;"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tailwind les déclare une fois dans <code>@theme</code> (voir <code>--animate-apparition</code> plus haut), puis <code>className=\"animate-apparition\"</code> partout où il faut. Même résultat ; la différence est l'endroit où vit la définition.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. La même carte KPI, des deux façons"
+   },
+   {
+    "type": "p",
+    "texte": "Ma planche « Analytics Cards » montre quatre cartes (utilisateurs, revenus, commandes, conversion) avec variation vs mois dernier. Voici une carte, écrite des deux façons. Notez que la planche annonçait un mode sombre absent de son code ; la version Tailwind ci-dessous l'inclut pour de vrai, et les couleurs passent par la table de correspondance de la section 2."
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "export function CarteKpiTailwind({ titre, valeur, variation, accent = \"violet\" }) {\n  return (\n    <article className=\"rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md dark:bg-slate-900 dark:ring-slate-800\">\n      <span className={`inline-block h-3 w-3 rounded-full ${accents[accent]}`} aria-hidden=\"true\" />\n      <h3 className=\"mt-3 text-sm font-medium text-slate-500 dark:text-slate-400\">{titre}</h3>\n      <p className=\"text-3xl font-bold text-slate-900 dark:text-white\">{valeur}</p>\n      <p className=\"text-sm font-semibold text-green-600\">\n        {variation} <span className=\"font-normal text-slate-500\">vs mois dernier</span>\n      </p>\n    </article>\n  );\n}"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "const Carte = styled.article`\n  background: ${({ theme }) => theme.colors.surface};\n  border-radius: 16px;\n  padding: 1.5rem;\n  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12);\n  border-top: 4px solid ${({ $accent }) => $accent};\n\n  @media (max-width: 640px) { padding: 1rem; }\n`;\n\nexport function CarteKpiStyled({ titre, valeur, variation, accent = \"#7c3aed\" }) {\n  return (\n    <Carte $accent={accent}>\n      <h3>{titre}</h3>\n      <p><strong>{valeur}</strong></p>\n      <p>{variation} vs mois dernier</p>\n    </Carte>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>La version Tailwind se lit d'un coup d'œil dans le JSX, au prix de classes longues ; la version styled-components garde le JSX propre et nomme les pièces (<code>Carte</code>, <code>Bouton</code>, <code>Champ</code>), au prix d'un fichier de définitions. C'est affaire de goût d'équipe autant que de technique.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "6. Performance : runtime contre build"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le carrousel le dit honnêtement, malgré ses formules marketing (« no collisions, ever ») : styled-components <strong>génère les classes et injecte le CSS au runtime</strong>, dans une balise <code>&lt;style&gt;</code>. Coût : le poids de la bibliothèque dans le bundle, un peu de travail à chaque nouveau style dynamique, et une configuration supplémentaire si on fait du rendu côté serveur (registre de styles, comme vu dans l'article Next). À éviter : créer un composant stylé <strong>dans</strong> le rendu d'un autre composant — nouvelle classe à chaque affichage, et perte d'état du DOM. Les définitions vivent au niveau du module.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Tailwind génère un fichier CSS statique au build, qui ne contient que les classes réellement utilisées ; à l'exécution, il ne reste rien à calculer. C'est l'option zéro-runtime, et la plus légère pour un site ou un tableau de bord. Son coût est ailleurs : la discipline des noms de classes complets, et des JSX parfois verbeux."
+   },
+   {
+    "type": "h2",
+    "texte": "7. Quand choisir quoi ?"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Situation</th><th>Choix</th></tr></thead><tbody><tr><td>Design system avec thèmes dynamiques (marque, sombre/clair piloté par l'app)</td><td>styled-components</td></tr><tr><td>Styles très dépendants de l'état ou des props, calculés en JavaScript</td><td>styled-components</td></tr><tr><td>Tableau de bord, SaaS, prototype rapide, équipe qui connaît Tailwind</td><td>Tailwind</td></tr><tr><td>Site sensible au poids du bundle, zéro runtime souhaité</td><td>Tailwind</td></tr><tr><td>Composants réutilisés dans plusieurs projets avec leur style embarqué</td><td>styled-components</td></tr><tr><td>Rendu côté serveur / React Server Components</td><td>Tailwind (ou CSS Modules), voir l'article Next</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et la règle qui vaut pour les deux, déjà dans l'article Next : <strong>un seul système principal par projet</strong>. Mélanger les deux est possible techniquement, mais on hérite des deux coûts et de deux endroits où chercher pourquoi un bouton est bleu.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque démarre un projet React + Vite et hésite entre écrire du vrai CSS attaché à ses composants ou composer des utilitaires dans le JSX. Les deux sont mûrs et documentés ; le mauvais choix, c'est surtout de ne pas en faire et d'empiler les systèmes."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>styled-components : <a href=\"https://styled-components.com\">https://styled-components.com</a></li><li>Tailwind CSS v4 : <a href=\"https://tailwindcss.com/docs\">https://tailwindcss.com/docs</a></li><li>Installation Tailwind avec Vite : <a href=\"https://tailwindcss.com/docs/installation/using-vite\">https://tailwindcss.com/docs/installation/using-vite</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-variables-environnement-vite-secrets",
+  "titre": "React avec Vite : variables d'environnement, et pourquoi aucun secret ne survit dans le navigateur",
+  "resume": "React avec Vite : variables d'environnement, et pourquoi aucun secret ne survit dans le navigateur J'ai déjà écrit sur les variables d'environnement côté Next.js, où un serveur gar…",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "vite",
+   "variables-environnement",
+   "securite",
+   "frontend",
+   "dotenv"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>J'ai déjà écrit sur les variables d'environnement côté Next.js, où un serveur garde les secrets à l'abri. Ici, c'est l'autre monde : une application React construite avec <strong>Vite</strong>, servie en fichiers statiques, qui tourne entièrement dans le navigateur. Mon image Facebook « Environment File Setup in React.js » explique le mécanisme — et sa règle de sécurité n° 5 est la plus importante de l'affiche. La voici en version complète.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le principe : configurer sans coder en dur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une variable d'environnement, c'est une valeur de configuration qui change selon l'endroit où l'application tourne : l'adresse de l'API en développement (<code>http://localhost:3000/api</code>) n'est pas celle de production (<code>https://api.example.com</code>). Plutôt que de modifier le code à chaque déploiement, on met ces valeurs dans un fichier <code>.env</code> à la racine du projet :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# .env — à la racine, à côté de package.json et vite.config.js\nVITE_API_URL=http://localhost:3000/api\nVITE_APP_NAME=Mon application"
+   },
+   {
+    "type": "h2",
+    "texte": "La règle du préfixe VITE_"
+   },
+   {
+    "type": "html",
+    "html": "<p>Vite n'expose au code du navigateur que les variables dont le nom commence par <strong><code>VITE_</code></strong>. C'est un garde-fou : une variable sans préfixe, présente dans l'environnement de la machine qui construit le site, ne se retrouvera pas par accident dans le code livré.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>On les lit avec <code>import.meta.env</code> (pas <code>process.env</code>, qui est la syntaxe Node/Next.js) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const apiUrl = import.meta.env.VITE_API_URL;\n\nexport async function chargerUtilisateurs() {\n  const reponse = await fetch(`${apiUrl}/users`);\n  if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);\n  return reponse.json();\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Vite fournit aussi quelques variables intégrées, sans préfixe à ajouter : <code>import.meta.env.MODE</code> (<code>development</code> ou <code>production</code>), <code>DEV</code> et <code>PROD</code> (booléens), <code>BASE_URL</code>. Pratique pour afficher un bandeau « version de test » seulement en développement.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Deux pièges pratiques que mon affiche ne mentionnait pas :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Redémarrer le serveur de développement</strong> après avoir modifié un <code>.env</code> : Vite lit ces fichiers au démarrage, pas à chaud.</li><li><strong>Échouer tôt</strong> si une variable obligatoire manque, plutôt que de découvrir des <code>undefined</code> partout en production :</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const apiUrl = import.meta.env.VITE_API_URL;\nif (!apiUrl) {\n  throw new Error(\"VITE_API_URL manquante : copier .env.example vers .env.local\");\n}"
+   },
+   {
+    "type": "h2",
+    "texte": "Un fichier par environnement"
+   },
+   {
+    "type": "html",
+    "html": "<p>Vite charge plusieurs fichiers, du plus général au plus précis : <code>.env</code> (partout), <code>.env.development</code> et <code>.env.production</code> (selon le mode), et leurs variantes <code>.local</code> (<code>.env.local</code>, <code>.env.production.local</code>) qui écrasent les autres et ne doivent jamais être commitées. En pratique, pour un projet personnel :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# .env.development\nVITE_API_URL=http://localhost:3000/api\n\n# .env.production\nVITE_API_URL=https://api.example.com"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention : ces valeurs sont <strong>figées au moment du build</strong>. Changer l'URL de l'API en production veut dire reconstruire et redéployer le site — ce n'est pas un réglage qu'on ajuste sur le serveur après coup, contrairement à une application Next.js ou Node qui lit son environnement au démarrage.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La règle d'or : rien de secret dans le bundle"
+   },
+   {
+    "type": "html",
+    "html": "<p>Voici le cœur de l'article, et de mon affiche. Tout ce qui porte le préfixe <code>VITE_</code> est <strong>copié tel quel dans le JavaScript livré au navigateur</strong>. N'importe quel visiteur peut ouvrir les outils de développement, lire le bundle, et y trouver la valeur en clair. Le fichier <code>.env</code> n'est pas un coffre-fort : c'est un aide-mémoire de configuration publique.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Donc, dans un <code>.env</code> front, on met seulement ce qui peut être public :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>✅ URL publique d'API, nom de l'application, identifiant de projet Firebase (il identifie, il n'autorise pas), clé publique VAPID, clé « publishable » d'un service de paiement prévue pour le front.</li><li>❌ Mot de passe de base de données, clé secrète d'API, secret de session, clé privée — même avec un nom discret, même « juste pour tester ». Mon affiche montre justement ces deux erreurs en rouge, avec des valeurs factices : préfixer un secret par <code>VITE_</code>, c'est le publier.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si l'application a besoin d'un vrai secret — appeler une API payante avec une clé privée, par exemple — il faut un <strong>intermédiaire côté serveur</strong> : un petit backend, une fonction serverless, ou un framework full-stack comme Next.js, qui garde la clé chez lui et répond au navigateur. Le navigateur ne doit jamais porter la clé.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et si un secret a quand même été commité dans Git ou livré dans un bundle : le retirer ne suffit pas, il faut le <strong>régénérer</strong>. L'ancien est considéré comme public pour toujours.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": ".env.example et .gitignore : le duo qui évite les accidents"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le fichier <code>.env</code> réel ne va pas dans Git. À la place, on commite un modèle sans valeurs sensibles, qui documente ce qu'il faut remplir :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# .env.example — commité, valeurs d'exemple seulement\nVITE_API_URL=http://localhost:3000/api\nVITE_APP_NAME=Mon application"
+   },
+   {
+    "type": "code",
+    "lang": "gitignore",
+    "texte": "# .gitignore\n.env\n.env.local\n.env.*.local"
+   },
+   {
+    "type": "p",
+    "texte": "Chaque machine (et chaque plateforme de déploiement) remplit ses propres valeurs. Sur un hébergeur, on saisit les variables dans son interface plutôt que de téléverser un fichier — mais souvenons-nous : pour du front Vite, elles finiront quand même dans le bundle public. Ce qui change d'un environnement à l'autre, ce sont les adresses et les noms, pas des secrets."
+   },
+   {
+    "type": "h2",
+    "texte": "Encadré : les icônes Lucide, du même lot d'images"
+   },
+   {
+    "type": "html",
+    "html": "<p>Rien à voir avec les <code>.env</code>, mais l'image voisine de mon dossier présentait <strong>Lucide</strong>, la bibliothèque d'icônes que j'utilise partout : des icônes SVG cohérentes, en composants React, importées une par une (le reste n'alourdit pas le bundle — on appelle ça le tree-shaking) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install lucide-react"
+   },
+   {
+    "type": "code",
+    "lang": "jsx",
+    "texte": "import { Bell, Heart } from \"lucide-react\";\n\nexport function Boutons() {\n  return (\n    <>\n      <button>\n        <Heart size={18} aria-hidden /> Favori\n      </button>\n      <Bell size={24} strokeWidth={2} aria-hidden />\n    </>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>size</code>, <code>color</code> et <code>strokeWidth</code> règlent l'apparence ; par défaut, l'icône prend la couleur du texte (<code>currentColor</code>), ce qui suit le thème clair/sombre tout seul. Deux précisions que l'affiche oubliait : l'annonce « 500+ icônes » est un plancher ancien, la collection est bien plus grande aujourd'hui ; et une icône seule dans un bouton a besoin d'un libellé accessible (<code>aria-label</code> sur le bouton, <code>aria-hidden</code> sur l'icône décorative), sinon les lecteurs d'écran annoncent un bouton sans nom.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Encadré : traduire n'est pas configurer"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autre voisine du dossier : une application multilingue par simple objet de traductions — <code>translations = { fr: { title: \"…\" }, en: {…} }</code>, un <code>useState</code> pour la langue, un <code>&lt;select&gt;</code> pour changer. Pour deux ou trois langues et quelques écrans, ça suffit et ça n'installe rien. L'affiche elle-même donne la limite : pour une vraie production (pluriels, dates et nombres formatés, dizaines de langues), passer à <strong>i18next / react-i18next</strong>, et penser à mémoriser la langue choisie et à régler l'attribut <code>lang</code> du document. La langue par défaut, elle, peut très bien venir d'une variable <code>VITE_LANGUE_DEFAUT</code> — configuration publique, aucun secret là-dedans.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour toute application React + Vite qui parle à une API ou change d'adresse selon l'environnement — c'est-à-dire presque toutes. Le mécanisme prend dix minutes ; la discipline, elle, est permanente : <code>VITE_</code> veut dire « public », et un secret n'a rien à faire dans un navigateur. Pour le pendant côté serveur avec Next.js, voir mon article « Next.js : variables d'environnement et déploiement ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Variables d'environnement Vite : <a href=\"https://vite.dev/guide/env-and-mode\">https://vite.dev/guide/env-and-mode</a></li><li>Lucide : <a href=\"https://lucide.dev/\">https://lucide.dev/</a></li><li>react-i18next : <a href=\"https://react.i18next.com/\">https://react.i18next.com/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-native-apercu",
+  "titre": "React Native : un aperçu, d'Expo à l'App Store",
+  "resume": "React Native : un aperçu, d'Expo à l'App Store Dernier article tiré de mes images Facebook React : deux posters sur React Native , le cousin mobile de React. Même modèle de composa…",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react-native",
+   "expo",
+   "mobile",
+   "ios",
+   "android",
+   "javascript"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dernier article tiré de mes images Facebook React : deux posters sur <strong>React Native</strong>, le cousin mobile de React. Même modèle de composants, mêmes hooks, mais le rendu n'est pas du HTML : ce sont de vrais éléments d'interface iOS et Android. Voici l'aperçu honnête — ce que c'est, comment on démarre, et ce que coûte la publication sur l'App Store.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Démarrer : Expo d'abord"
+   },
+   {
+    "type": "html",
+    "html": "<p>La voie recommandée aujourd'hui, c'est <strong>Expo</strong>, l'ensemble d'outils autour de React Native qui évite de configurer Xcode et Android Studio pour commencer :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npx create-expo-app MonApp\ncd MonApp\nnpm start"
+   },
+   {
+    "type": "html",
+    "html": "<p>On scanne ensuite le code QR avec l'application Expo Go sur son téléphone et l'app tourne sur l'appareil réel. L'autre voie, le CLI communautaire (<code>npx @react-native-community/cli init MonApp</code>), donne accès direct aux projets natifs, au prix d'une installation plus lourde — à réserver aux besoins natifs particuliers.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les composants de base"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pas de <code>&lt;div&gt;</code> ni de <code>&lt;p&gt;</code> : React Native fournit ses propres briques.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Composant</th><th>Rôle</th></tr></thead><tbody><tr><td><code>View</code></td><td>Conteneur, l'équivalent d'une div</td></tr><tr><td><code>Text</code></td><td>Tout texte affiché (obligatoire, pas de texte libre dans une View)</td></tr><tr><td><code>Image</code></td><td>Images locales ou distantes, dimensions à préciser</td></tr><tr><td><code>TextInput</code></td><td>Champ de saisie (<code>onChangeText</code> donne directement la chaîne)</td></tr><tr><td><code>Pressable</code></td><td>Bouton personnalisable (<code>onPress</code>, pas <code>onClick</code>)</td></tr><tr><td><code>ScrollView</code></td><td>Zone défilante pour du contenu court</td></tr><tr><td><code>FlatList</code></td><td>Liste longue virtualisée : ne rend que les éléments visibles</td></tr><tr><td><code>SectionList</code></td><td>Liste groupée en sections</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les styles se déclarent en JavaScript avec <code>StyleSheet.create</code>, en Flexbox par défaut (colonne, contrairement au web) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import { useState } from \"react\";\nimport { View, Text, FlatList, TextInput, Pressable, StyleSheet } from \"react-native\";\n\ntype Membre = { id: string; nom: string };\n\nconst membres: Membre[] = [{ id: \"1\", nom: \"Exemple\" }];\n\nexport default function App() {\n  const [nom, setNom] = useState(\"\");\n\n  return (\n    <View style={styles.conteneur}>\n      <Text style={styles.titre}>Membres</Text>\n      <TextInput\n        value={nom}\n        onChangeText={setNom}\n        placeholder=\"Nom\"\n        style={styles.champ}\n      />\n      <FlatList\n        data={membres}\n        keyExtractor={(item) => item.id}\n        renderItem={({ item }) => <Text>{item.nom}</Text>}\n      />\n      <Pressable onPress={() => setNom(\"\")}>\n        <Text>Effacer</Text>\n      </Pressable>\n    </View>\n  );\n}\n\nconst styles = StyleSheet.create({\n  conteneur: { flex: 1, padding: 16, gap: 12 },\n  titre: { fontSize: 24, fontWeight: \"bold\" },\n  champ: { borderWidth: 1, borderColor: \"#999\", padding: 8, borderRadius: 6 },\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>On retrouve <code>useState</code>, <code>useEffect</code>, <code>fetch</code> pour les API : la logique React apprise sur le web se transpose. Ce qui change : la navigation entre écrans (React Navigation, ou Expo Router), le stockage local (AsyncStorage, un paquet séparé, pour de petites données non sensibles), et les différences de plateforme, accessibles via <code>Platform.OS</code> (<code>\"ios\"</code> ou <code>\"android\"</code>). Pour les dimensions d'écran qui réagissent à la rotation, préférez le hook <code>useWindowDimensions</code> à un <code>Dimensions.get</code> figé au démarrage. Et notez que le <code>SafeAreaView</code> du cœur de React Native est déprécié : on prend celui de <code>react-native-safe-area-context</code>, qui gère correctement l'encoche et les barres système des deux plateformes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Publier sur l'App Store : le parcours iOS"
+   },
+   {
+    "type": "p",
+    "texte": "Mon deuxième poster détaille les 16 étapes côté Apple. En résumé :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Apple Developer Program</strong> : inscription payante, 99 $ US par an, obligatoire pour publier.</li><li><strong>Préparer le projet</strong> : identifiant de bundle unique (ex. <code>com.exemple.monapp</code>), signature automatique dans Xcode, test sur un iPhone réel.</li><li><strong>Archiver</strong> : dans Xcode, Product → Archive crée la version de publication, puis envoi vers App Store Connect.</li><li><strong>Remplir la fiche</strong> : nom, icône 1024×1024, captures d'écran, description, mots-clés, URL de politique de confidentialité et d'assistance, classification d'âge.</li><li><strong>Soumettre à la révision</strong> : Apple examine l'app (délai variable, refus possibles pour des raisons parfois tatillonnes), puis on libère la version approuvée.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux réalités à connaître avant de se lancer : compiler pour iOS demande un Mac avec Xcode — ou le service <strong>EAS Build</strong> d'Expo, qui compile dans le nuage et épargne l'achat d'un Mac pour un premier projet — et le compte développeur annuel fait partie du budget, même pour une app gratuite. Côté Android, le parcours Google Play est différent (compte unique, fichier AAB) ; ce sera peut-être un autre article.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un développeur React curieux du mobile : on réutilise ses réflexes (composants, hooks, état) et on obtient de vraies applications iOS et Android depuis une seule base de code. Ce n'est pas du « écris une fois, oublie les plateformes » : navigation, permissions, publication et directives des magasins demandent du travail spécifique. Mais pour un premier prototype sur son propre téléphone, Expo rend l'essai presque gratuit — la facture arrive à la publication."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>React Native : <a href=\"https://reactnative.dev/\">https://reactnative.dev/</a></li><li>Expo : <a href=\"https://docs.expo.dev/\">https://docs.expo.dev/</a></li><li>EAS Build : <a href=\"https://docs.expo.dev/build/introduction/\">https://docs.expo.dev/build/introduction/</a></li><li>Apple Developer Program : <a href=\"https://developer.apple.com/programs/\">https://developer.apple.com/programs/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "nextjs-react-ou-nextjs-choisir",
   "titre": "React ou Next.js : comment choisir sans se tromper",
   "resume": "React est une bibliothèque d'interface, Next.js est le framework complet construit dessus : routing, rendu serveur, API et déploiement. Voici comment décider lequel prendre pour un projet, et pourquoi on apprend React d'abord.",
@@ -9262,6 +10323,178 @@
    {
     "type": "html",
     "html": "<ul><li>Le Scrum Guide officiel (version 2020, en anglais) : <a href=\"https://scrumguides.org/scrum-guide.html\">https://scrumguides.org/scrum-guide.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "react-tests-vitest-testing-library",
+  "titre": "Tests et qualité React : Vitest, Testing Library et erreurs à éviter",
+  "resume": "Tests et qualité React : Vitest, Testing Library et erreurs à éviter Suite de mes articles React tirés de mes images Facebook conservées comme aide mémoire. Mes cheat sheets parlen…",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "react",
+   "tests",
+   "vitest",
+   "testing-library",
+   "qualite",
+   "performance",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Suite de mes articles React tirés de mes images Facebook conservées comme aide-mémoire. Mes cheat sheets parlent de tests avec Jest et de « bonnes pratiques » : voici la version à jour pour un projet Vite — <strong>Vitest + Testing Library</strong> — plus les erreurs fréquentes qu'elles listent, et le code splitting pour ne pas charger toute l'application d'un coup.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pourquoi Vitest plutôt que Jest ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Jest reste très répandu, mais dans un projet Vite, Vitest réutilise la même configuration, les mêmes transformations et démarre vite. L'API est presque identique (<code>describe</code>, <code>test</code>, <code>expect</code>), donc ce qu'on apprend d'un côté sert de l'autre. Installation :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm install -D vitest jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom"
+   },
+   {
+    "type": "html",
+    "html": "<p>Configuration minimale, dans <code>vitest.config.ts</code> à la racine :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "import { defineConfig } from \"vitest/config\";\n\nexport default defineConfig({\n  test: {\n    environment: \"jsdom\", // un faux DOM dans Node\n    setupFiles: [\"./src/setup.ts\"],\n  },\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et <code>src/setup.ts</code>, qui ajoute des assertions lisibles comme <code>toBeInTheDocument()</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "import \"@testing-library/jest-dom/vitest\";"
+   },
+   {
+    "type": "h2",
+    "texte": "Tester comme un utilisateur"
+   },
+   {
+    "type": "html",
+    "html": "<p>La philosophie de Testing Library : tester ce que l'utilisateur voit et fait, pas les détails internes du composant. On cherche les éléments par leur rôle ou leur libellé, on clique avec <code>userEvent</code> (qui simule de vrais événements, mieux que l'ancien <code>fireEvent</code>) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "// compteur.tsx\nimport { useState } from \"react\";\n\nexport function Compteur() {\n  const [count, setCount] = useState(0);\n  return (\n    <div>\n      <p>Compteur : {count}</p>\n      <button type=\"button\" onClick={() => setCount((prev) => prev + 1)}>\n        +1\n      </button>\n    </div>\n  );\n}"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "// compteur.test.tsx\nimport { render, screen } from \"@testing-library/react\";\nimport userEvent from \"@testing-library/user-event\";\nimport { describe, expect, test } from \"vitest\";\nimport { Compteur } from \"./compteur\";\n\ndescribe(\"Compteur\", () => {\n  test(\"incrémente au clic\", async () => {\n    const user = userEvent.setup();\n    render(<Compteur />);\n\n    expect(screen.getByText(\"Compteur : 0\")).toBeInTheDocument();\n    await user.click(screen.getByRole(\"button\", { name: \"+1\" }));\n    expect(screen.getByText(\"Compteur : 1\")).toBeInTheDocument();\n  });\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>getByRole(\"button\", { name: \"+1\" })</code> a un bénéfice caché : si le test ne trouve pas le bouton par son nom accessible, un lecteur d'écran non plus. Tester et améliorer l'accessibilité en même temps, c'est rentable.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour le code qui appelle une API, on simule <code>fetch</code> plutôt que de taper sur un vrai serveur — le test doit être rapide et déterministe :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import { vi } from \"vitest\";\n\nvi.stubGlobal(\n  \"fetch\",\n  vi.fn(async () => ({\n    ok: true,\n    json: async () => ({ nom: \"Exemple\" }),\n  })),\n);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et pour ce qui apparaît après un délai (réponse réseau, chargement), les requêtes <code>findBy…</code> attendent toutes seules, au lieu d'un <code>sleep</code> fragile.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quoi tester, quoi laisser"
+   },
+   {
+    "type": "p",
+    "texte": "À tester en priorité :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>les règles métier et les calculs (fonctions pures : tests unitaires simples, rapides) ;</li><li>les parcours critiques : soumettre un formulaire, se connecter, ajouter au panier ;</li><li>les états d'erreur et de chargement, pas seulement le cas heureux ;</li><li>les bugs corrigés : un test qui échoue avant le correctif et passe après, pour qu'ils ne reviennent pas.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>À ne pas tester : les détails d'implémentation (nom d'une variable d'état, structure exacte du HTML), le code des bibliothèques, et chaque pixel. Un test qui casse à chaque refactor sans changement de comportement coûte plus cher qu'il ne rapporte. Pour les hooks personnalisés, <code>renderHook</code> est maintenant intégré à Testing Library ; l'ancien paquet <code>@testing-library/react-hooks</code> n'est plus nécessaire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les erreurs fréquentes de mes cheat sheets"
+   },
+   {
+    "type": "p",
+    "texte": "Le tableau final de ma cheat sheet complète liste les classiques, tous encore d'actualité :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Erreur</th><th>Pourquoi ça casse</th><th>Bonne approche</th></tr></thead><tbody><tr><td>Muter l'état directement (<code>items.push(...)</code>)</td><td>React ne voit pas le changement, pas de nouveau rendu</td><td>Créer une nouvelle valeur : <code>setItems([...items, nouveau])</code></td></tr><tr><td><code>key</code> manquante ou <code>key={index}</code> dans une liste qui change</td><td>React confond les éléments après un tri ou une suppression</td><td>Un identifiant stable venu des données</td></tr><tr><td>Dépendances <code>useEffect</code> oubliées</td><td>Valeurs périmées ou boucle infinie</td><td>Écouter le greffon ESLint <code>react-hooks</code>, il a presque toujours raison</td></tr><tr><td>Hooks dans une condition ou une boucle</td><td>L'ordre des hooks change d'un rendu à l'autre</td><td>Hooks toujours au niveau supérieur du composant</td></tr><tr><td>Tout passer en props de parent en parent</td><td>« Prop drilling » illisible</td><td>Composition, Context, ou bibliothèque d'état selon la taille</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>J'ajoute trois pièges vus dans les mêmes images : <code>{nombre &amp;&amp; &lt;p&gt;…&lt;/p&gt;}</code> affiche un beau <code>0</code> quand <code>nombre</code> vaut 0 (écrire <code>nombre &gt; 0 &amp;&amp; …</code>) ; <code>setCount(count + 1)</code> enchaîné plusieurs fois perd des incréments (préférer <code>setCount(prev =&gt; prev + 1)</code>) ; et les vieilles recettes Create React App (<code>REACT_APP_…</code>, <code>process.env</code>) ne fonctionnent pas sous Vite, où c'est <code>VITE_…</code> et <code>import.meta.env</code> — sans jamais mettre de secret dans un <code>.env</code> côté navigateur, il finit dans le code livré.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand ça casse quand même : les Error Boundaries"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un test ne rattrape pas tout. En production, une erreur de rendu ne doit pas blanchir toute la page : une <strong>Error Boundary</strong> affiche un message de repli pour la partie touchée. C'est le dernier endroit où un composant de classe reste nécessaire en React :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import { Component, type ReactNode } from \"react\";\n\ntype Props = { children: ReactNode };\ntype Etat = { aEchoue: boolean };\n\nexport class FrontiereErreur extends Component<Props, Etat> {\n  state: Etat = { aEchoue: false };\n\n  static getDerivedStateFromError(): Etat {\n    return { aEchoue: true };\n  }\n\n  componentDidCatch(erreur: Error) {\n    console.error(erreur); // ou envoi vers votre outil de suivi\n  }\n\n  render() {\n    if (this.state.aEchoue) {\n      return <p>Quelque chose a cassé. Recharge la page.</p>;\n    }\n    return this.props.children;\n  }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ses limites, à connaître : elle attrape les erreurs de rendu des enfants, pas celles des gestionnaires d'événements ni du code asynchrone — là, c'est <code>try/catch</code> (et un état d'erreur affiché à l'utilisateur) qui prend le relais.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Code splitting et performance de base"
+   },
+   {
+    "type": "html",
+    "html": "<p>Charger toute l'application au premier écran pénalise les connexions lentes. <code>React.lazy</code> découpe le code : le composant lourd (graphiques, éditeur, page d'administration) n'est téléchargé que lorsqu'il s'affiche, avec <code>Suspense</code> pour l'attente :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import { lazy, Suspense } from \"react\";\n\nconst Graphique = lazy(() => import(\"./Graphique\"));\n\nexport function Page() {\n  return (\n    <Suspense fallback={<p>Chargement…</p>}>\n      <Graphique />\n    </Suspense>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le composant chargé paresseusement doit être exporté par défaut (<code>export default</code>), ou adapté comme dans les exemples de la documentation. Côté rendus inutiles, <code>React.memo</code>, <code>useMemo</code> et <code>useCallback</code> existent, mais ce sont des optimisations à appliquer <strong>après mesure</strong> (onglet Performance, React DevTools Profiler), pas par réflexe : mal placés, ils ajoutent de la complexité sans gain. La première optimisation reste souvent de déplacer l'état au plus près de là où il sert, pour ne pas re-rendre tout l'arbre à chaque frappe au clavier.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque veut modifier son application React sans croiser les doigts : quelques tests bien ciblés sur les parcours qui comptent, les erreurs classiques en tête, une frontière d'erreur en production et un chargement découpé. Pas besoin de viser 100 % de couverture ; visez les endroits où un bug coûte cher."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Vitest : <a href=\"https://vitest.dev/\">https://vitest.dev/</a></li><li>Testing Library : <a href=\"https://testing-library.com/docs/react-testing-library/intro/\">https://testing-library.com/docs/react-testing-library/intro/</a></li><li>Error Boundaries : <a href=\"https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary\">https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary</a></li><li>lazy et Suspense : <a href=\"https://react.dev/reference/react/lazy\">https://react.dev/reference/react/lazy</a></li></ul>"
    }
   ],
   "source": "mon-blog"
