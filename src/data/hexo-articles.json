@@ -7575,6 +7575,983 @@
   ]
  },
  {
+  "slug": "landing-page-saas-anatomie",
+  "titre": "Anatomie d'une landing page SaaS : les 9 sections qui comptent",
+  "resume": "Deux affiches de mes images sauvegardées découpent la page d'accueil d'un SaaS en 9 sections, de l'en-tête au pied de page. Voici le rôle de chacune, un squelette HTML propre, et le piège à éviter : les logos et témoignages fictifs des maquettes.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Web Design",
+  "tags": [
+   "saas",
+   "landing-page",
+   "web-design",
+   "marketing",
+   "conversion",
+   "html",
+   "tarifs"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dans mon dossier d'images SaaS, deux grandes affiches se ressemblent comme des sœurs : elles montrent la page d'accueil d'un produit fictif — « FlowSaaS » sur l'une, « SaaSPro » sur l'autre — et annotent chaque morceau de la page. C'est un bon aide-mémoire, parce qu'une <em>landing page</em> (page d'atterrissage) de SaaS suit presque toujours la même structure. La voici, section par section, avec ce que chacune doit accomplir.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le principe général : un visiteur décide en quelques secondes s'il reste. La page doit donc répondre, dans l'ordre, à quatre questions : *c'est quoi ? pour qui ? qu'est-ce que ça m'apporte ? combien ?* — et offrir un seul geste évident : essayer."
+   },
+   {
+    "type": "h2",
+    "texte": "1. L'en-tête et la navigation"
+   },
+   {
+    "type": "p",
+    "texte": "Logo à gauche, quelques liens (produit, fonctionnalités, tarifs, ressources), « Se connecter » pour les clients existants, et un bouton d'action bien visible pour les nouveaux. Rien de plus : chaque lien supplémentaire est une porte de sortie."
+   },
+   {
+    "type": "h2",
+    "texte": "2. Le hero : la promesse en une phrase"
+   },
+   {
+    "type": "p",
+    "texte": "C'est la section qui décide de tout. Un titre qui dit le bénéfice (« La plateforme tout-en-un pour les équipes modernes », dans la maquette), une phrase d'appui qui précise pour qui et pour quel résultat, un bouton principal (« Commencer gratuitement »), parfois un bouton secondaire (« Voir la démo »), et une image du produit réel plutôt qu'une illustration générique."
+   },
+   {
+    "type": "p",
+    "texte": "Les petites mentions sous le bouton comptent autant que le bouton : « sans carte de crédit », « essai de 14 jours », « annulez en tout temps ». Elles répondent aux peurs avant qu'elles ne bloquent le clic — à condition d'être vraies."
+   },
+   {
+    "type": "h2",
+    "texte": "3. Les logos de confiance"
+   },
+   {
+    "type": "html",
+    "html": "<p>« Utilisé par 10 000 équipes », suivi d'une rangée de logos. Sur les affiches, ce sont de grandes marques connues posées là pour l'exemple — et c'est exactement ce qu'il ne faut <strong>pas</strong> faire sur une vraie page. Afficher le logo d'une entreprise qui n'est pas cliente, c'est de la fausse publicité. Quand on débute et qu'on n'a pas encore de clients à montrer, on remplace cette section par autre chose de vrai : le nombre d'utilisateurs réels, un résultat mesuré, ou simplement rien. Une page honnête sans logos vaut mieux qu'une page impressionnante et fausse.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Les fonctionnalités, en bénéfices"
+   },
+   {
+    "type": "p",
+    "texte": "Trois ou quatre cartes, une icône, un titre court, une phrase. Le piège : lister des fonctions (« tableaux, étiquettes, API ») au lieu de bénéfices (« retrouvez vos documents en dix secondes »). Le visiteur n'achète pas des fonctions, il achète le problème qui disparaît."
+   },
+   {
+    "type": "h2",
+    "texte": "5. La vitrine produit — ou « comment ça marche »"
+   },
+   {
+    "type": "p",
+    "texte": "Les deux affiches divergent ici, et les deux options sont bonnes :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Montrer le produit</strong> : captures d'écran réelles, annotées, avec les bénéfices à côté. Ça rassure sur ce qu'on obtiendra vraiment.</li><li><strong>Montrer le parcours</strong> : inscription → configuration → résultats, en trois étapes. Ça rassure sur l'effort demandé.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Dans les deux cas : du concret, pas des promesses. Si la capture montre des chiffres, que ce soient des données de démonstration assumées, pas de faux résultats."
+   },
+   {
+    "type": "h2",
+    "texte": "6. Les tarifs, sans surprise"
+   },
+   {
+    "type": "p",
+    "texte": "Le classique en trois colonnes : gratuit ou d'entrée, un plan « populaire » mis en évidence au centre, un plan supérieur ou « contactez-nous ». Chaque colonne dit le prix, la période, ce qui est inclus, et un bouton. Les affiches montrent 0 / 19 / 49 $ d'un côté, 0 / 499 / 999 ₹ de l'autre — peu importe la devise, la structure est la même."
+   },
+   {
+    "type": "p",
+    "texte": "Ce qui fait la différence : dire clairement ce qui est limité dans chaque plan (nombre de projets, de membres, d'usage), si les taxes sont incluses, et ce qui se passe à la fin de l'essai. Un tarif qu'on doit deviner est un tarif qu'on ne paie pas."
+   },
+   {
+    "type": "h2",
+    "texte": "7. Les témoignages"
+   },
+   {
+    "type": "p",
+    "texte": "Une ou trois citations de clients, avec nom, rôle et entreprise. Même avertissement que pour les logos : les témoignages des affiches sont inventés pour la maquette. Sur une vraie page, uniquement de vraies personnes, avec leur permission. Un seul témoignage authentique d'un petit client réel pèse plus lourd que trois citations parfaites et fausses — et la confiance perdue ne se rachète pas."
+   },
+   {
+    "type": "h2",
+    "texte": "8. L'appel à l'action final"
+   },
+   {
+    "type": "p",
+    "texte": "Après les tarifs et les témoignages, on répète l'invitation : « Prêt à commencer ? » et le même bouton qu'en haut. Le visiteur qui a lu jusqu'ici est convaincu ou presque ; ne le force pas à remonter la page pour agir."
+   },
+   {
+    "type": "h2",
+    "texte": "9. Le pied de page"
+   },
+   {
+    "type": "p",
+    "texte": "Liens utiles (produit, entreprise, soutien), pages légales (confidentialité, conditions), réseaux sociaux, droits d'auteur. C'est aussi là qu'un visiteur prudent vérifie qu'il y a une vraie entreprise derrière : une page de contact et des mentions légales complètes font partie de la confiance."
+   },
+   {
+    "type": "h2",
+    "texte": "Le squelette, en HTML propre"
+   },
+   {
+    "type": "p",
+    "texte": "Une des affiches donne un squelette en HTML sémantique. Le voici réécrit proprement — et vérifié : un seul titre principal, des identifiants uniques, et chaque lien de navigation pointe vers une section qui existe."
+   },
+   {
+    "type": "code",
+    "lang": "html",
+    "texte": "<header>\n  <nav aria-label=\"Navigation principale\">\n    <a href=\"#fonctionnalites\">Fonctionnalités</a>\n    <a href=\"#tarifs\">Tarifs</a>\n    <a href=\"#essai\">Essai gratuit</a>\n  </nav>\n</header>\n<main>\n  <section id=\"hero\">\n    <h1>Le problème que ton produit règle, en une phrase</h1>\n    <p>Pour qui, et quel résultat concret.</p>\n    <a href=\"#essai\">Commencer l'essai</a>\n  </section>\n  <section id=\"fonctionnalites\"><h2>Fonctionnalités</h2></section>\n  <section id=\"tarifs\"><h2>Tarifs</h2></section>\n  <section id=\"temoignages\"><h2>Ce qu'en disent les clients</h2></section>\n  <section id=\"essai\"><h2>Prêt à essayer ?</h2></section>\n</main>\n<footer><a href=\"#tarifs\">Tarifs</a></footer>"
+   },
+   {
+    "type": "p",
+    "texte": "Quelques règles qui ne se voient pas sur les affiches :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Un seul <code>h1</code></strong> (la promesse du hero), puis des <code>h2</code> par section : c'est bon pour l'accessibilité, les lecteurs d'écran et le référencement.</li><li><strong>Mobile d'abord</strong> : la plupart des visites arrivent du téléphone. Si le hero et le bouton ne tiennent pas sur un petit écran, la structure ne sert à rien.</li><li><strong>Vitesse</strong> : une landing page lente perd ses visiteurs avant même le hero. Images compressées, pas de scripts inutiles.</li><li><strong>Mesurer</strong> : sans un minimum d'analytique respectueuse de la vie privée, impossible de savoir quelle section fait décrocher les visiteurs.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "p",
+    "texte": "Neuf sections, un seul objectif : transformer un visiteur curieux en essai gratuit, sans lui mentir. La structure des affiches est un excellent point de départ — à condition de remplacer leurs logos prestigieux et leurs témoignages parfaits par la vérité, même petite. C'est elle qui transforme un essai en abonnement qui dure."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>MDN — Éléments de section HTML : <a href=\"https://developer.mozilla.org/fr/docs/Web/HTML/Element#sectionnement_du_contenu\">https://developer.mozilla.org/fr/docs/Web/HTML/Element#sectionnement_du_contenu</a></li><li>web.dev — Core Web Vitals : <a href=\"https://web.dev/articles/vitals\">https://web.dev/articles/vitals</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nextjs-authentification-authjs",
+  "titre": "Next.js : l'authentification avec Auth.js (anciennement NextAuth)",
+  "resume": "Login Google ou courriel/mot de passe, sessions en cookies httpOnly, routes protégées par le proxy : Auth.js fait le gros du travail. Attention, mes images mélangent la v4 et la v5 — voici la version à jour, et le piège du mot de passe en clair à éviter.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nextjs",
+   "authentification",
+   "authjs",
+   "nextauth",
+   "oauth",
+   "securite",
+   "proxy"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Quatrième article de mes images Facebook Next.js, et le plus gros sujet du lot : deux posters d'authentification et un tutoriel NextAuth complet en treize pages. Le principe est simple : plutôt que d'écrire soi-même les flux OAuth, les sessions et les cookies, on laisse une bibliothèque spécialisée s'en occuper."
+   },
+   {
+    "type": "html",
+    "html": "<p>Petit avertissement d'abord : mes images mélangent <strong>NextAuth v4</strong> (le tutoriel) et <strong>Auth.js v5</strong> (le poster de route protégée). En décembre 2026, la v5 est toujours publiée sous l'étiquette <code>beta</code> du paquet <code>next-auth</code>, mais c'est elle qu'on utilise avec l'App Router moderne. Les exemples ci-dessous sont en v5.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le montage en trois fichiers"
+   },
+   {
+    "type": "html",
+    "html": "<p>La configuration vit dans <code>auth.ts</code>, à la racine du projet :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "// auth.ts\nimport NextAuth from \"next-auth\";\nimport Google from \"next-auth/providers/google\";\n\nexport const { handlers, auth, signIn, signOut } = NextAuth({\n  providers: [Google], // lit AUTH_GOOGLE_ID et AUTH_GOOGLE_SECRET\n});"
+   },
+   {
+    "type": "p",
+    "texte": "La route API qui reçoit les retours d'OAuth tient en deux lignes :"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "// app/api/auth/[...nextauth]/route.ts\nimport { handlers } from \"@/auth\";\n\nexport const { GET, POST } = handlers;"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et le secret de session va dans <code>.env.local</code>, jamais dans le code :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "AUTH_SECRET=… # généré avec : openssl rand -base64 32\nAUTH_GOOGLE_ID=…\nAUTH_GOOGLE_SECRET=…"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire la session et protéger une page"
+   },
+   {
+    "type": "html",
+    "html": "<p>En v5, un seul appel remplace les anciens <code>getServerSession</code>, <code>getToken</code> et <code>withAuth</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "// app/dashboard/page.tsx\nimport { auth } from \"@/auth\";\nimport { redirect } from \"next/navigation\";\n\nexport default async function DashboardPage() {\n  const session = await auth();\n  if (!session?.user) redirect(\"/login\");\n  return <p>Bonjour {session.user.name}</p>;\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour rediriger avant même d'afficher la page, on branche <code>auth</code> sur le <strong>proxy</strong> de Next.js — c'est le nouveau nom du middleware depuis Next.js 16 (<code>middleware.ts</code> devient <code>proxy.ts</code>, et la fonction doit s'appeler <code>proxy</code>) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "// proxy.ts\nexport { auth as proxy } from \"@/auth\";\n\nexport const config = {\n  matcher: [\"/dashboard/:path*\"],\n};"
+   },
+   {
+    "type": "p",
+    "texte": "Le proxy est un premier filtre, pas la sécurité complète : chaque Server Action, Route Handler et accès aux données doit revérifier la session, comme dans l'exemple de page ci-dessus."
+   },
+   {
+    "type": "h2",
+    "texte": "Courriel et mot de passe : le piège de mes posters"
+   },
+   {
+    "type": "html",
+    "html": "<p>Auth.js accepte aussi un fournisseur « credentials » (courriel + mot de passe). C'est là que je dois signaler une erreur dans une de mes images : l'exemple compare le mot de passe reçu <strong>en clair</strong> avec celui de la base de données. À ne jamais faire. Les mots de passe se stockent <strong>hachés</strong> (bcrypt ou argon2) et se comparent avec la fonction de vérification de la bibliothèque :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "import { compare } from \"bcryptjs\";\n\n// dans authorize() du fournisseur credentials\nconst utilisateur = await trouverParCourriel(credentials.email);\nif (!utilisateur) return null;\nconst ok = await compare(credentials.password, utilisateur.motDePasseHache);\nreturn ok ? { id: utilisateur.id, email: utilisateur.email } : null;"
+   },
+   {
+    "type": "h2",
+    "texte": "Les règles qui reviennent dans tous mes posters"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Session dans un cookie <strong>httpOnly</strong> et <code>Secure</code>, jamais un jeton sensible dans <code>localStorage</code>.</li><li>HTTPS partout, secrets dans les variables d'environnement, jamais préfixés <code>NEXT_PUBLIC_</code>.</li><li>Valider toutes les entrées, limiter les tentatives de connexion (rate limiting), offrir la double authentification quand c'est possible.</li><li>Rôles (admin, utilisateur…) vérifiés côté serveur, pas seulement cachés dans l'interface.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour toute application Next.js avec des comptes utilisateurs. OAuth (Google, GitHub…) pour aller vite et ne pas gérer de mots de passe ; credentials seulement si on accepte la responsabilité qui vient avec."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Auth.js : <a href=\"https://authjs.dev\">https://authjs.dev</a></li><li>Migration v4 → v5 : <a href=\"https://authjs.dev/getting-started/migrating-to-v5\">https://authjs.dev/getting-started/migrating-to-v5</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nextjs-server-actions-vs-route-handlers",
+  "titre": "Next.js : Server Actions ou Route Handlers, lequel utiliser ?",
+  "resume": "Deux façons de faire rouler du code serveur dans Next.js : les Server Actions, appelées directement depuis un formulaire, et les Route Handlers, de vraies routes HTTP. Le critère de choix est simple : qui appelle le code ?",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nextjs",
+   "server-actions",
+   "api",
+   "formulaires",
+   "backend",
+   "app-router"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Troisième article de mes images Facebook Next.js — et le sujet que mes posters répètent le plus : trois exemplaires du même comparatif ! J'ai déjà présenté les routes API ; voici maintenant l'autre moitié du backend Next.js, et comment choisir entre les deux."
+   },
+   {
+    "type": "h2",
+    "texte": "Server Actions : une fonction serveur appelée comme une fonction"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une Server Action est une fonction marquée <code>\"use server\"</code> qui roule sur le serveur, mais qu'on branche directement sur un formulaire. Pas d'URL à créer, pas de <code>fetch</code> à écrire :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "// app/articles/actions.ts\n\"use server\";\n\nimport { revalidatePath } from \"next/cache\";\n\nexport async function creerArticle(formData: FormData) {\n  const titre = String(formData.get(\"titre\") ?? \"\").trim();\n  if (titre.length < 3) {\n    return { erreur: \"Le titre est trop court.\" };\n  }\n  // … enregistrer en base de données ici …\n  revalidatePath(\"/articles\");\n  return { ok: true };\n}"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "// app/articles/nouveau/page.tsx\nimport { creerArticle } from \"../actions\";\n\nexport default function NouvelArticlePage() {\n  return (\n    <form action={creerArticle}>\n      <label>\n        Titre <input name=\"titre\" required />\n      </label>\n      <button type=\"submit\">Publier</button>\n    </form>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est idéal pour les <strong>mutations internes</strong> : soumettre un formulaire, créer, modifier, supprimer — tout ce qui part de votre propre interface. Next.js s'occupe du transport, et le formulaire fonctionne même avant que le JavaScript soit chargé.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux règles à ne pas oublier : une Server Action est un point d'entrée public, donc <strong>on valide toujours les données reçues</strong> (comme le titre ci-dessus) et <strong>on vérifie l'authentification dans l'action elle-même</strong>, pas seulement dans la page qui l'affiche.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Route Handlers : de vraies routes HTTP"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un Route Handler, c'est un fichier <code>route.ts</code> qui répond à des requêtes HTTP — l'équivalent moderne des anciennes routes API :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "// app/api/articles/route.ts\nexport async function GET() {\n  return Response.json([{ id: 1, titre: \"Bonjour\" }]);\n}\n\nexport async function POST(request: Request) {\n  const body = await request.json().catch(() => null);\n  if (!body?.titre) {\n    return Response.json({ erreur: \"titre requis\" }, { status: 400 });\n  }\n  return Response.json({ ok: true, titre: body.titre }, { status: 201 });\n}"
+   },
+   {
+    "type": "p",
+    "texte": "C'est le bon outil quand l'appelant n'est pas votre interface : application mobile, autre service, webhook (paiement, GitHub…), ou API publique que d'autres vont consommer. On contrôle les méthodes (GET, POST, PUT, PATCH, DELETE), les codes de statut et les en-têtes."
+   },
+   {
+    "type": "h2",
+    "texte": "Le critère de choix"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Question</th><th>Réponse</th></tr></thead><tbody><tr><td>Qui appelle ?</td><td>Mon formulaire → Server Action ; un client externe → Route Handler</td></tr><tr><td>Besoin d'une URL stable ?</td><td>Oui → Route Handler</td></tr><tr><td>Juste enregistrer un formulaire ?</td><td>Server Action, moins de code</td></tr><tr><td>Webhook ou API publique ?</td><td>Route Handler, obligatoirement</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En résumé, comme le disent mes posters : <strong>Server Actions = simplicité pour vos propres mutations ; Route Handlers = flexibilité pour les clients externes.</strong> Les deux vivent dans le même projet, on n'a pas à choisir un camp.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Et les formulaires compliqués ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un gros formulaire avec validation en direct, mes posters suggèrent React Hook Form côté client, plus une validation serveur (par exemple avec Zod) dans l'action ou le handler. La validation navigateur sert au confort ; seule la validation serveur protège vraiment."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque construit le backend d'une application Next.js et hésite devant un nouveau formulaire. Posez-vous la question « qui appelle ? » et la réponse suit."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Server Actions : <a href=\"https://nextjs.org/docs/app/getting-started/updating-data\">https://nextjs.org/docs/app/getting-started/updating-data</a></li><li>Route Handlers : <a href=\"https://nextjs.org/docs/app/getting-started/route-handlers\">https://nextjs.org/docs/app/getting-started/route-handlers</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nextjs-rendu-ssg-ssr-isr-cache",
+  "titre": "Next.js : SSG, SSR, ISR et le cache, en pratique",
+  "resume": "Dans l'App Router, on choisit le mode de rendu page par page : statique, serveur ou régénéré à intervalle. Le piège, c'est le cache — et ses défauts ont changé en Next.js 15. Exemples réécrits et vérifiés.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nextjs",
+   "ssr",
+   "ssg",
+   "isr",
+   "cache",
+   "data-fetching",
+   "performance"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Deuxième article de mes images Facebook Next.js. J'ai déjà expliqué pourquoi le rendu serveur existe ; ici, c'est le côté pratique : dans l'App Router, <strong>chaque page choisit son mode de rendu</strong>, et le réglage se fait surtout par la façon dont on va chercher les données.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention avant de commencer : plusieurs de mes posters montrent encore l'ancien pages router (<code>getStaticProps</code>, <code>getServerSideProps</code>). Ces fonctions existent toujours pour les vieux projets, mais dans l'App Router on écrit simplement un composant serveur <code>async</code> qui appelle <code>fetch</code>. C'est ce que font les exemples ci-dessous, réécrits pour Next.js 16.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre modes, en une phrase chacun"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>CSR</strong> (client) : le navigateur construit la page, comme une SPA React classique. Bien pour les interfaces très interactives derrière une connexion.</li><li><strong>SSG</strong> (statique) : la page est générée une fois, au moment du build. Ultra-rapide, parfaite pour un blog ou une documentation.</li><li><strong>SSR</strong> (serveur) : la page est régénérée à chaque visite. Pour les données personnelles ou qui changent sans arrêt.</li><li><strong>ISR</strong> (statique régénéré) : statique, mais régénérée en arrière-plan après un délai. Le meilleur des deux mondes pour un catalogue ou une liste d'articles.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "En pratique : c'est `fetch` qui décide"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans un composant serveur, les options de <code>fetch</code> déterminent le mode :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "// app/articles/page.tsx — statique, régénérée au plus toutes les 60 s (ISR)\nexport default async function ArticlesPage() {\n  const res = await fetch(\"https://api.exemple.com/articles\", {\n    next: { revalidate: 60 },\n  });\n  const articles = await res.json();\n\n  return (\n    <ul>\n      {articles.map((a: { id: number; titre: string }) => (\n        <li key={a.id}>{a.titre}</li>\n      ))}\n    </ul>\n  );\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Les trois réglages à connaître :"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "// Toujours frais, rendu à chaque visite (SSR)\nawait fetch(url, { cache: \"no-store\" });\n\n// Statique pour de bon, mis en cache jusqu'à invalidation manuelle (SSG)\nawait fetch(url, { cache: \"force-cache\" });\n\n// Statique régénéré après 60 secondes (ISR), avec étiquette pour invalider\nawait fetch(url, { next: { revalidate: 60, tags: [\"articles\"] } });"
+   },
+   {
+    "type": "p",
+    "texte": "Et quand les données changent parce qu'on vient de les modifier, on invalide à la demande depuis une Server Action ou un Route Handler :"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "import { revalidatePath, revalidateTag } from \"next/cache\";\n\nrevalidatePath(\"/articles\"); // régénère cette page\nrevalidateTag(\"articles\");   // invalide tout ce qui porte l'étiquette"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège : les défauts du cache ont changé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Mes posters affirment que « Next.js met les requêtes en cache par défaut ». C'était vrai jusqu'à Next.js 14 — et ça causait des données périmées mystérieuses. <strong>Depuis Next.js 15, <code>fetch</code>, les Route Handlers GET et le cache de navigation ne sont plus en cache par défaut</strong> : on demande le cache explicitement, comme ci-dessus. Si vous suivez un vieux tutoriel et que votre site est devenu lent (ou l'inverse), c'est probablement ça.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre caches de l'App Router"
+   },
+   {
+    "type": "p",
+    "texte": "Mes posters « Caching Explained » les résument bien :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Request Memoization</strong> : pendant un même rendu, deux <code>fetch</code> identiques ne partent qu'une fois. Automatique, rien à régler.</li><li><strong>Data Cache</strong> : les résultats de <code>fetch</code> mis en cache côté serveur, selon <code>force-cache</code> / <code>revalidate</code> ci-dessus.</li><li><strong>Full Route Cache</strong> : le HTML des pages statiques, servi tel quel.</li><li><strong>Router Cache</strong> : côté navigateur, les segments déjà visités pour une navigation instantanée (réduit par défaut depuis Next.js 15).</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle simple : données publiques qui changent peu → statique ou ISR ; données personnelles ou temps réel → <code>no-store</code> ; et on invalide par étiquette après chaque modification.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque a une page Next.js trop lente ou des données qui ne se rafraîchissent jamais. Neuf fois sur dix, c'est un réglage de cache, pas un problème de code."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Récupération de données : <a href=\"https://nextjs.org/docs/app/getting-started/fetching-data\">https://nextjs.org/docs/app/getting-started/fetching-data</a></li><li>Cache et revalidation : <a href=\"https://nextjs.org/docs/app/getting-started/caching-and-revalidating\">https://nextjs.org/docs/app/getting-started/caching-and-revalidating</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nextjs-styling-css-modules-tailwind",
+  "titre": "Next.js : styler son application, de CSS Modules à Tailwind",
+  "resume": "CSS global, CSS Modules, Tailwind, Sass, CSS-in-JS : Next.js laisse le choix, et chaque option a son terrain. Attention, le carrousel de mes images date de Tailwind v3 et du pages router — voici la version à jour.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nextjs",
+   "css",
+   "tailwind",
+   "css-modules",
+   "sass",
+   "frontend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Cinquième article de mes images Facebook Next.js. Le carrousel « Styling in Next JS » catalogue sept façons de styler ; le poster plus récent en retient cinq. La bonne nouvelle : Next.js ne force rien. La moins bonne : il faut choisir, et mes images datent un peu — Tailwind v3, CSS global importé dans <code>_app.js</code> de l'ancien pages router. Voici la même carte, mise à jour pour l'App Router.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. CSS global : la base, avec modération"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le fichier <code>app/globals.css</code> est importé une seule fois, dans le layout racine. Il sert aux réinitialisations, à la typographie et aux variables :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "/* app/globals.css */\n:root {\n  --primaire: #2563eb;\n}\n\nbody {\n  margin: 0;\n  font-family: system-ui, sans-serif;\n  color: #111827;\n  background: #f9fafb;\n}"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "// app/layout.tsx\nimport \"./globals.css\";"
+   },
+   {
+    "type": "p",
+    "texte": "Règle de mes posters, toujours valable : garder le global léger, sinon les conflits de classes arrivent vite."
+   },
+   {
+    "type": "h2",
+    "texte": "2. CSS Modules : le choix tranquille"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un fichier <code>Bouton.module.css</code> à côté du composant, des classes renommées automatiquement pour éviter les collisions, zéro configuration :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "/* components/Bouton.module.css */\n.bouton {\n  background: var(--primaire);\n  color: white;\n  border: none;\n  padding: 10px 16px;\n  border-radius: 8px;\n  cursor: pointer;\n}\n.bouton:hover {\n  opacity: 0.9;\n}"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "import styles from \"./Bouton.module.css\";\n\nexport default function Bouton() {\n  return <button className={styles.bouton}>Cliquez-moi</button>;\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Parfait pour un site simple ou moyen, et pour qui préfère écrire du vrai CSS. Sass fonctionne pareil : on installe <code>sass</code> et on renomme en <code>.module.scss</code> pour avoir variables, imbrication et mixins.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Tailwind CSS : les classes utilitaires"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tailwind style directement dans le JSX avec des classes courtes. Depuis la <strong>v4</strong>, l'installation tient en un import — fini les trois directives <code>@tailwind base; components; utilities;</code> et le <code>tailwind.config.js</code> obligatoire de mes images :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "/* app/globals.css */\n@import \"tailwindcss\";"
+   },
+   {
+    "type": "code",
+    "lang": "tsx",
+    "texte": "export default function Bouton() {\n  return (\n    <button className=\"rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700\">\n      Cliquez-moi\n    </button>\n  );\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est le choix par défaut de <code>create-next-app</code> et le plus rapide pour construire des interfaces responsives, au prix de classes parfois longues dans le JSX.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. CSS-in-JS : styled-components et Emotion"
+   },
+   {
+    "type": "html",
+    "html": "<p>Écrire le CSS dans le JavaScript, avec thèmes et styles dynamiques selon les props. Puissant pour un système de design, mais plus lourd, et dans l'App Router ces bibliothèques exigent des composants client et une configuration du registre de styles côté serveur. Mes images montrent encore un <code>.babelrc</code> pour styled-components : aujourd'hui, c'est l'option <code>compiler: { styledComponents: true }</code> dans <code>next.config</code>. À réserver aux cas où on en a vraiment besoin.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lequel choisir ?"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Situation</th><th>Choix</th></tr></thead><tbody><tr><td>Site simple, blog</td><td>CSS Modules (ou Sass)</td></tr><tr><td>Application, tableau de bord, SaaS</td><td>Tailwind</td></tr><tr><td>Système de design avec thèmes dynamiques</td><td>CSS-in-JS</td></tr><tr><td>Base commune à tout le site</td><td>CSS global léger + variables</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et la règle qui traverse tous mes posters : <strong>un seul système principal par projet</strong>, styles collés aux composants, et un design cohérent plutôt que cinq bibliothèques qui se marchent dessus.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque démarre un projet Next.js et se demande par où commencer côté styles. Commencez simple — Modules ou Tailwind — vous pourrez toujours raffiner ensuite."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Styles dans Next.js : <a href=\"https://nextjs.org/docs/app/getting-started/css\">https://nextjs.org/docs/app/getting-started/css</a></li><li>Tailwind CSS : <a href=\"https://tailwindcss.com\">https://tailwindcss.com</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nextjs-variables-environnement-deploiement",
+  "titre": "Next.js : variables d'environnement et déploiement, Vercel ou son propre serveur",
+  "resume": "Où vivent les secrets, ce que NEXT_PUBLIC_ expose vraiment, et les deux grandes voies de déploiement : la plateforme Vercel en un clic, ou son propre serveur avec build et start. Le tout sans jamais commettre un .env.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nextjs",
+   "deploiement",
+   "variables-environnement",
+   "vercel",
+   "serveur",
+   "securite"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Dernier article de mes images Facebook Next.js. Tous mes posters se terminent par la même case : « Déploiement : Vercel ». C'est vrai, c'est facile — mais ce n'est pas la seule voie, et avant de déployer, il y a les variables d'environnement à comprendre, parce que c'est là que vivent les secrets."
+   },
+   {
+    "type": "h2",
+    "texte": "Les variables d'environnement, sans se faire piéger"
+   },
+   {
+    "type": "html",
+    "html": "<p>En développement, elles vont dans <code>.env.local</code>, à la racine du projet :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# .env.local — jamais commité dans Git\nDATABASE_URL=postgres://utilisateur:motdepasse@serveur:5432/mabase\nAUTH_SECRET=…\nNEXT_PUBLIC_NOM_DU_SITE=Mon site"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle d'or, répétée dans tous mes posters : <strong>seules les variables préfixées <code>NEXT_PUBLIC_</code> sont envoyées au navigateur</strong>. Tout le reste reste côté serveur — clés d'API, mots de passe de base de données, secrets de session. Si un secret porte le préfixe <code>NEXT_PUBLIC_</code>, il n'est plus un secret : n'importe qui peut le lire dans le code de la page.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté code, on les lit avec <code>process.env</code>, et on échoue tôt si une variable obligatoire manque, plutôt que de planter plus tard en production :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "ts",
+    "texte": "const databaseUrl = process.env.DATABASE_URL;\nif (!databaseUrl) {\n  throw new Error(\"DATABASE_URL manquante dans .env.local\");\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et <code>.env.local</code> va dans <code>.gitignore</code> dès le premier jour. Un secret committé dans Git est un secret à régénérer, même si on le retire ensuite.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Voie 1 : Vercel, le déploiement en un clic"
+   },
+   {
+    "type": "html",
+    "html": "<p>Vercel, la compagnie derrière Next.js, est la voie la plus simple : on connecte le dépôt GitHub, on colle les variables d'environnement dans l'interface, et chaque <code>git push</code> déploie. Aperçus automatiques pour chaque branche, CDN mondial, retour arrière instantané. Pour un site public sans besoins particuliers, difficile de faire plus simple.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Voie 2 : son propre serveur"
+   },
+   {
+    "type": "p",
+    "texte": "Next.js reste une application Node.js ordinaire. Sur son propre serveur — un VPS, un mini-PC, un conteneur dans son labo — ça tient en trois commandes :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npm run build   # compile la version de production\nnpm start       # démarre le serveur (port 3000 par défaut)"
+   },
+   {
+    "type": "p",
+    "texte": "En pratique, on met un reverse proxy devant (nginx, Caddy…) pour le HTTPS et le nom de domaine, et un gestionnaire de processus ou un conteneur Docker pour redémarrer tout seul. On perd les aperçus automatiques et le CDN, on gagne le contrôle total et l'hébergement chez soi — ce qui, pour un blog ou un outil personnel, est souvent exactement ce qu'on veut."
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans les deux cas, les variables d'environnement se règlent <strong>sur la plateforme ou le serveur</strong>, pas dans le code : développement, test et production ont chacun leurs valeurs, et surtout leurs propres secrets.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La liste de vérification avant de déployer"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>npm run build</code> passe sans erreur en local, avec les vraies variables.</li><li>Aucun secret dans Git, aucun secret en <code>NEXT_PUBLIC_</code>.</li><li>Les variables de production sont réglées sur la plateforme/serveur.</li><li>On sait revenir en arrière : déploiement précédent chez Vercel, ou version précédente du conteneur chez soi.</li><li>Next.js est à jour : en décembre 2026, la branche 16.x est la version actuelle, et les correctifs de sécurité de décembre (16.5.2, ou 15.5.31 pour la branche 15) sont à appliquer sans tarder.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque a une application Next.js qui roule en local et veut la mettre en ligne sans exposer ses secrets — sur Vercel pour la simplicité, ou sur son propre serveur pour le contrôle."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Variables d'environnement : <a href=\"https://nextjs.org/docs/app/guides/environment-variables\">https://nextjs.org/docs/app/guides/environment-variables</a></li><li>Déploiement : <a href=\"https://nextjs.org/docs/app/getting-started/deploying\">https://nextjs.org/docs/app/getting-started/deploying</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nextjs-react-ou-nextjs-choisir",
+  "titre": "React ou Next.js : comment choisir sans se tromper",
+  "resume": "React est une bibliothèque d'interface, Next.js est le framework complet construit dessus : routing, rendu serveur, API et déploiement. Voici comment décider lequel prendre pour un projet, et pourquoi on apprend React d'abord.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nextjs",
+   "react",
+   "framework",
+   "ssr",
+   "frontend",
+   "javascript"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Premier article tiré de mes images Facebook Next.js conservées comme aide-mémoire. La question revient tout le temps dans mes posters : <strong>React ou Next.js ?</strong> La réponse courte tient en une phrase que j'aime bien : React construit l'interface, Next.js construit l'application complète. Ce n'est pas un duel, c'est un empilement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "React : une bibliothèque d'interface"
+   },
+   {
+    "type": "html",
+    "html": "<p>React s'occupe d'une chose : afficher des composants et réagir aux changements d'état. C'est ce qu'on a vu dans les articles précédents de la série — composants et props, <code>useState</code> et <code>useEffect</code>, Context et Redux, appels API avec fetch ou Axios.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Tout le reste, c'est à nous de l'ajouter : le routing (React Router), le rendu serveur, les appels à une base de données, l'authentification, le déploiement. Avec Vite, on obtient une application monopage (SPA) rapide à développer, qui se déploie comme de simples fichiers statiques n'importe où — y compris sur un petit serveur maison."
+   },
+   {
+    "type": "h2",
+    "texte": "Next.js : le framework autour de React"
+   },
+   {
+    "type": "p",
+    "texte": "Next.js, créé et maintenu par Vercel, prend React et ajoute tout ce qui manque pour un site de production :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Routing par fichiers</strong> : un dossier dans <code>app/</code> devient une route, sans configuration (voir l'article sur l'App Router).</li><li><strong>Rendu côté serveur et génération statique</strong> : les pages arrivent déjà remplies dans le navigateur, ce qui aide le référencement (SEO) et le premier affichage.</li><li><strong>Routes API intégrées</strong> : le même projet sert le frontend et un backend JSON, sans serveur séparé (voir l'article sur les routes API).</li><li><strong>Composants serveur</strong> : une partie du code roule uniquement sur le serveur et n'envoie aucun JavaScript au navigateur.</li><li><strong>Optimisations intégrées</strong> : découpage du code par page, préchargement des liens, optimisation des images avec <code>next/image</code>, métadonnées SEO.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En échange, Next.js impose ses conventions : structure de dossiers, noms de fichiers spéciaux (<code>page.tsx</code>, <code>layout.tsx</code>, <code>loading.tsx</code>…), et une courbe d'apprentissage plus raide que React seul. Une partie de ses fonctionnalités avancées est aussi pensée pour l'hébergement Vercel, même si on peut très bien l'héberger soi-même.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le tableau de mes posters, corrigé"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Critère</th><th>React (avec Vite)</th><th>Next.js</th></tr></thead><tbody><tr><td>Nature</td><td>Bibliothèque UI</td><td>Framework complet</td></tr><tr><td>Routing</td><td>À ajouter</td><td>Intégré, par fichiers</td></tr><tr><td>Rendu</td><td>Navigateur (CSR)</td><td>Serveur, statique, hybride</td></tr><tr><td>SEO</td><td>Plus de travail</td><td>Bon par défaut</td></tr><tr><td>Backend/API</td><td>Serveur séparé</td><td>Routes API intégrées</td></tr><tr><td>Déploiement</td><td>Fichiers statiques partout</td><td>Serveur Node ou plateforme</td></tr><tr><td>Apprentissage</td><td>Plus simple</td><td>Plus de concepts</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Deux corrections par rapport à mes images : elles présentent encore React via Create React App, Webpack et Babel — c'est daté, Vite est l'outil actuel — et elles disent « React = CSR seulement », alors que React lui-même sait rendre côté serveur ; c'est Next.js qui rend ça facile."
+   },
+   {
+    "type": "h2",
+    "texte": "Alors, lequel choisir ?"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Restez avec React + Vite si</strong> l'application est surtout interactive et derrière une connexion (tableau de bord interne, outil personnel), si le SEO ne compte pas, ou si vous avez déjà un backend séparé qui vous convient.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Prenez Next.js si</strong> le site doit être trouvé par les moteurs de recherche (blog, site vitrine, boutique), si vous voulez le frontend et les API dans le même projet, ou si la performance du premier affichage compte pour vos visiteurs.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Et dans tous les cas, apprenez React d'abord.</strong> Next.js ne remplace pas React, il s'appuie dessus : composants, props, hooks et état restent les mêmes. Mes posters le disent tous, et ils ont raison.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque hésite au moment de créer un projet. La bonne question n'est pas « lequel est meilleur », mais « de quoi mon projet a-t-il besoin : d'une interface, ou d'un site complet ? »"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Next.js : <a href=\"https://nextjs.org\">https://nextjs.org</a></li><li>React : <a href=\"https://react.dev\">https://react.dev</a></li><li>Vite : <a href=\"https://vite.dev\">https://vite.dev</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "saas-construire-mvp",
+  "titre": "SaaS : de l'idée au MVP, sans se raconter d'histoires",
+  "resume": "À partir de mes images sauvegardées sur le SaaS : ce que c'est vraiment, comment on passe d'un besoin réel à un MVP, les briques indispensables (comptes, multi-tenant, abonnements), et pourquoi « un SaaS en 30 minutes » est un prototype, pas un produit.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "saas",
+   "mvp",
+   "multi-tenant",
+   "abonnement",
+   "stripe",
+   "architecture",
+   "produit",
+   "ia"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Dans mes images sauvegardées au fil des années, le dossier SaaS contient un drôle de mélange : de grandes affiches en anglais qui promettent « Build a SaaS with AI in 30 Minutes », une carte géante des outils possibles, et des illustrations en français qui montrent des idées bien concrètes — aider les aînés à domicile, classer les documents d'un cabinet comptable, gérer des locations meublées. Les deux bouts se répondent, et c'est ce qui rend le sujet intéressant."
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <strong>SaaS</strong> (<em>Software as a Service</em>), c'est un logiciel qu'on ne vend pas une fois, mais qu'on loue : les clients y accèdent par le navigateur, paient un abonnement, et c'est toi qui héberges, mets à jour et sécurises. En échange de revenus qui reviennent chaque mois, tu deviens responsable du service en continu. C'est ce contrat-là qu'il faut comprendre avant le code.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Commencer par un besoin, pas par une stack"
+   },
+   {
+    "type": "p",
+    "texte": "Les illustrations françaises de mon dossier ont toutes le même réflexe, et c'est le bon : un secteur, des gens précis, un problème visible."
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Une famille qui cherche de l'aide pour une aînée : aide à domicile, repas, ménage, accompagnement, infirmier — et une plateforme qui relie tout ce monde.</li><li>Un cabinet comptable et ses PME clientes, avec des factures et des tickets « partout » : courriels, messages, papier. L'IA peut lire, classer, proposer — mais un humain contrôle.</li><li>Une gestion de locations meublées : annonces d'un côté, loyers payés ou en attente de l'autre.</li><li>Et en file : un petit resto qui prend des commandes, des événements à organiser, une école à gérer.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le point commun : ce ne sont pas « des applications », ce sont des métiers. Un SaaS qui marche règle un problème que quelqu'un ressent assez fort pour payer chaque mois. Le conseil de l'affiche IA est d'ailleurs le même : <em>commence petit, règle un problème vraiment bien</em>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le MVP : la plus petite version qui sert vraiment"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <strong>MVP</strong> (<em>minimum viable product</em>) n'est pas une maquette : c'est la plus petite version utilisable par de vrais clients. Pour un outil de gestion de projets, l'affiche « feuille de route » de mon dossier donne un exemple sobre : inscription, créer un projet, ajouter des tâches, un tableau de bord, un abonnement. Cinq fonctions, mais de bout en bout.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Deux avertissements honnêtes :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>« En 30 minutes » veut dire prototype.</strong> En une demi-heure avec de bons outils, on peut brancher une page, une connexion et un appel à une API d'IA. Il manque encore tout ce qui fait un produit : validation des entrées, limites d'usage, gestion des erreurs, sauvegardes, soutien aux utilisateurs, et le temps de comprendre si quelqu'un en veut.</li><li><strong>Valider avant de construire.</strong> Parler aux gens du métier visé, montrer une maquette, chercher un premier client prêt à essayer — ça coûte moins cher que trois mois de code dans le vide. C'est l'esprit « livre + MVP fonctionnel » des illustrations : apprendre en construisant quelque chose de réel, mais petit.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les briques qui font un SaaS"
+   },
+   {
+    "type": "p",
+    "texte": "Une de mes affiches liste 18 catégories d'outils, cinq exemples chacune : frontend, backend, base de données, authentification, paiements, courriels, stockage, déploiement, DNS, analytique, surveillance, DevOps, recherche, IA, intégrations, sécurité, marketing, soutien client. C'est une bonne carte des besoins — et un très mauvais panier d'épicerie. Un MVP n'a besoin que de quelques briques, choisies dans des outils qu'on connaît déjà :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Besoin</th><th>Exemples vus dans les images</th><th>Au départ</th></tr></thead><tbody><tr><td>Interface</td><td>React, Next.js, Vue, Tailwind CSS</td><td>Un seul framework, celui qu'on maîtrise</td></tr><tr><td>Backend / API</td><td>Node.js, Express, NestJS, Django, Laravel, FastAPI</td><td>Souvent le même langage que le frontend</td></tr><tr><td>Base de données</td><td>PostgreSQL, MySQL, MongoDB, Redis</td><td>Une base relationnelle suffit longtemps</td></tr><tr><td>Comptes</td><td>NextAuth, Clerk, Auth0, Supabase Auth</td><td>Ne jamais réinventer l'authentification</td></tr><tr><td>Paiements</td><td>Stripe, Paddle, Lemon Squeezy</td><td>Un prestataire, jamais de cartes chez toi</td></tr><tr><td>Courriels</td><td>Resend, SendGrid, Mailgun, Amazon SES</td><td>Bienvenue, facture, mot de passe oublié</td></tr><tr><td>Hébergement</td><td>Vercel, Netlify, Railway, Render, AWS, Docker</td><td>Le plus simple qui déploie en continu</td></tr><tr><td>Surveillance</td><td>Sentry, PostHog, Plausible</td><td>Savoir quand ça casse et qui s'en sert</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Le reste — recherche avancée, Kubernetes, Terraform, WAF — arrive quand le nombre de clients le justifie, pas avant."
+   },
+   {
+    "type": "h2",
+    "texte": "Le cœur technique : le multi-tenant"
+   },
+   {
+    "type": "html",
+    "html": "<p>La différence entre « une application web » et « un SaaS », c'est le <strong>multi-tenant</strong> : plusieurs clients (les <em>tenants</em>, souvent des organisations) partagent la même application, mais ne doivent <strong>jamais</strong> voir les données les uns des autres. Chaque table métier porte donc l'identifiant de l'organisation propriétaire, et chaque requête filtre dessus.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Voici le squelette que je retiens des affiches, réécrit proprement (et testé dans SQLite) :"
+   },
+   {
+    "type": "code",
+    "lang": "sql",
+    "texte": "CREATE TABLE organisations (\n  id INTEGER PRIMARY KEY,\n  nom TEXT NOT NULL,\n  cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE TABLE utilisateurs (\n  id INTEGER PRIMARY KEY,\n  organisation_id INTEGER NOT NULL REFERENCES organisations(id),\n  courriel TEXT NOT NULL UNIQUE,\n  mot_de_passe_hash TEXT NOT NULL,\n  role TEXT NOT NULL CHECK (role IN ('admin', 'membre'))\n);\n\nCREATE TABLE abonnements (\n  id INTEGER PRIMARY KEY,\n  organisation_id INTEGER NOT NULL UNIQUE REFERENCES organisations(id),\n  plan TEXT NOT NULL CHECK (plan IN ('gratuit', 'pro')),\n  statut TEXT NOT NULL CHECK (statut IN ('actif', 'en_retard', 'annule')),\n  reference_paiement TEXT\n);\n\nCREATE TABLE projets (\n  id INTEGER PRIMARY KEY,\n  organisation_id INTEGER NOT NULL REFERENCES organisations(id),\n  nom TEXT NOT NULL\n);\n\nCREATE INDEX idx_projets_organisation ON projets(organisation_id);"
+   },
+   {
+    "type": "p",
+    "texte": "Trois détails qui comptent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>On stocke un <strong>hachage</strong> du mot de passe, jamais le mot de passe lui-même — une des affiches nommait simplement le champ <code>password</code>, ce qui est exactement le genre de raccourci à ne pas suivre.</li><li>L'abonnement appartient à l'organisation, pas à un utilisateur isolé : c'est l'équipe qui paie.</li><li><code>reference_paiement</code> ne contient qu'un identifiant chez le prestataire (Stripe ou autre). Les numéros de carte ne passent jamais par ta base de données.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Et le filtre par organisation n'est pas optionnel : c'est une règle de sécurité. Une seule requête qui l'oublie, et un client voit les dossiers d'un autre."
+   },
+   {
+    "type": "h2",
+    "texte": "Les plans et les limites"
+   },
+   {
+    "type": "p",
+    "texte": "Le modèle classique des affiches : un plan gratuit limité, un plan « pro » payant, un plan entreprise sur mesure. La limite fait partie du produit : c'est elle qui donne une raison de passer au payant. En code, ça tient en quelques lignes — ici aussi, réécrites et testées :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const PLANS = {\n  gratuit: { projetsMax: 1, membresMax: 3 },\n  pro: { projetsMax: Infinity, membresMax: 20 },\n};\n\nfunction peutCreerProjet(plan, projetsActuels) {\n  const limites = PLANS[plan];\n  if (!limites) throw new Error(`Plan inconnu : ${plan}`);\n  return projetsActuels < limites.projetsMax;\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté paiement, le prestataire s'occupe de la page de paiement et des renouvellements ; ton application écoute ses notifications (<em>webhooks</em>) pour activer, suspendre ou annuler un abonnement. Ces notifications doivent être traitées de façon <strong>idempotente</strong> : si le même message arrive deux fois, le résultat doit rester le même.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux chiffres reviennent dans tous les tableaux de bord SaaS : le <strong>MRR</strong> (revenu mensuel récurrent, la somme des abonnements actifs) et le <strong>taux de désabonnement</strong> (<em>churn</em>, la part de clients qui partent chaque mois). Un SaaS peut grandir en inscriptions et quand même mourir si le churn dépasse les arrivées.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Et l'IA, là-dedans ?"
+   },
+   {
+    "type": "p",
+    "texte": "L'affiche « 30 minutes » branche une API d'IA (OpenAI dans l'exemple) derrière une route de l'application. Le principe est bon, à condition d'ajouter ce que l'affiche ne montre pas :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>La clé d'API reste côté serveur</strong>, dans une variable d'environnement, jamais dans le navigateur ni dans le code publié.</li><li><strong>La route vérifie qui appelle</strong> : utilisateur connecté, plan, quota restant. Sinon, n'importe qui peut consommer ton budget d'IA.</li><li><strong>Chaque appel coûte de l'argent.</strong> Les limites d'usage des comptes gratuits ne sont pas de la mesquinerie, c'est de la survie.</li><li><strong>L'IA propose, l'humain dispose</strong> — surtout en comptabilité ou en santé, où une erreur confiante coûte cher.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le contrepoint : chez toi plutôt qu'en abonnement"
+   },
+   {
+    "type": "p",
+    "texte": "Ce blog parle souvent de l'inverse du SaaS : l'auto-hébergement, avec Nextcloud, YunoHost, CasaOS et compagnie — tes données sur ton serveur, pas de loyer mensuel. Les deux modèles ont leur place. Le SaaS convient quand le service demande une disponibilité, des mises à jour et un soutien que le client ne veut pas gérer ; l'auto-hébergement convient quand le contrôle des données passe avant tout. Comprendre le SaaS aide d'ailleurs à choisir en connaissance de cause ce qu'on loue et ce qu'on héberge."
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "p",
+    "texte": "Un SaaS, ce n'est pas une technologie, c'est un engagement : un problème réel, un MVP petit mais complet, des données bien séparées par client, un abonnement simple à comprendre, et la discipline de ne brancher les grosses briques que lorsque les clients sont là. Les affiches promettent la vitesse ; les illustrations, elles, rappellent par où commencer : par les gens."
+   },
+   {
+    "type": "p",
+    "texte": "Dans un prochain article, je regarde l'autre face du sujet : la page qui doit convaincre ces gens de s'inscrire — l'anatomie d'une landing page SaaS."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Stripe — abonnements : <a href=\"https://docs.stripe.com/billing/subscriptions/overview\">https://docs.stripe.com/billing/subscriptions/overview</a></li><li>PostgreSQL : <a href=\"https://www.postgresql.org/\">https://www.postgresql.org/</a></li><li>Next.js : <a href=\"https://nextjs.org/\">https://nextjs.org/</a></li><li>Prisma : <a href=\"https://www.prisma.io/\">https://www.prisma.io/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "guide-rust-yew",
   "titre": "Guide rust (yew)",
   "resume": "OpenCode Big Pickle (wsl beelink) J'aimerai que tu m'écrive un article sur la programmation en Rust(Yew), description, comment l'installer, developer, deployer, recommandation, con…",
