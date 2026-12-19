@@ -7728,6 +7728,386 @@
   "source": "mon-blog"
  },
  {
+  "slug": "complexite-big-o-temps-espace",
+  "titre": "Complexité et notation Big O : mesurer le temps et la mémoire",
+  "resume": "Qu'est-ce qu'un algorithme, comment dessiner un organigramme, et surtout comment mesurer ce qu'un algorithme coûte en temps et en mémoire quand les données grandissent : la notation Big O, de O(1) à O(n²), avec le tableau en mémoire comme premier exemple.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "algorithmes",
+   "complexite",
+   "big-o",
+   "structures-de-donnees",
+   "tableaux",
+   "python"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dans mes images sauvegardées, une série de dix leçons « Data Structures &amp; Algorithms » commence par les fondations. Cet article regroupe les premières : ce qu'est un algorithme, comment le dessiner, et surtout comment mesurer ce qu'il coûte — en temps et en mémoire — quand la quantité de données grandit. C'est la notation <strong>Big O</strong>, celle qu'on voit partout dès qu'on parle d'algorithmes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord : c'est quoi, un algorithme ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un algorithme, c'est une <strong>procédure pas à pas</strong> qui résout un problème précis. Faire du thé en est un : bouillir l'eau, ajouter les feuilles, le sucre, le lait, servir. En informatique, on lui demande cinq qualités :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Entrée</strong> : il reçoit des données</li><li><strong>Sortie</strong> : il produit un résultat</li><li><strong>Défini</strong> : chaque étape est claire, sans ambiguïté</li><li><strong>Fini</strong> : il se termine après un nombre limité d'étapes</li><li><strong>Efficace</strong> : les étapes sont simples et faisables</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Problème → étapes → solution. Tout le reste de cette série d'articles, des tris à Dijkstra, n'est que des variations sur ce schéma."
+   },
+   {
+    "type": "h2",
+    "texte": "Le dessiner : l'organigramme"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avant de coder, on peut dessiner l'algorithme en <strong>organigramme</strong> (<em>flowchart</em>). Quatre symboles suffisent pour commencer :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Ovale</strong> : début / fin</li><li><strong>Rectangle</strong> : un traitement (un calcul, une affectation)</li><li><strong>Losange</strong> : une décision (oui / non)</li><li><strong>Flèche</strong> : le sens du déroulement</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Exemple classique des leçons : le nombre est-il pair ? Début → lire le nombre → losange « nombre % 2 = 0 ? » → oui : afficher « pair », non : afficher « impair » → fin. L'organigramme rend la logique visible avant qu'elle devienne du code, et il aide à repérer les branches oubliées."
+   },
+   {
+    "type": "h2",
+    "texte": "La complexité en temps : combien d'étapes quand ça grandit ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>La <strong>complexité en temps</strong> ne mesure pas des secondes — ça dépend de la machine — mais <strong>comment le nombre d'étapes grandit</strong> quand la taille des données (on l'appelle <strong>n</strong>) augmente.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Chercher un nombre dans une liste en vérifiant un par un : si la liste double, le travail double. C'est linéaire. Mais d'autres algorithmes explosent : doubler les données peut quadrupler le travail, ou pire. C'est cette croissance qui décide si un programme tient le coup avec de vraies données, et c'est pour la décrire qu'on utilise Big O."
+   },
+   {
+    "type": "h2",
+    "texte": "La notation Big O"
+   },
+   {
+    "type": "html",
+    "html": "<p>Big O décrit la croissance du coût dans le <strong>pire cas</strong>, en gardant seulement le terme dominant. Les formes qu'on rencontre le plus :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Notation</th><th>Nom</th><th>Exemple</th><th>n = 1 000</th><th>n = 1 000 000</th></tr></thead><tbody><tr><td>O(1)</td><td>constant</td><td>accéder à <code>a[2]</code> dans un tableau</td><td>1</td><td>1</td></tr><tr><td>O(log n)</td><td>logarithmique</td><td>recherche binaire</td><td>~10</td><td>~20</td></tr><tr><td>O(n)</td><td>linéaire</td><td>balayer une liste</td><td>1 000</td><td>1 000 000</td></tr><tr><td>O(n log n)</td><td>quasi linéaire</td><td>tri fusion, quicksort (moyen)</td><td>~10 000</td><td>~20 000 000</td></tr><tr><td>O(n²)</td><td>quadratique</td><td>tri à bulles, sélection, insertion</td><td>1 000 000</td><td>1 000 000 000 000</td></tr><tr><td>O(2ⁿ)</td><td>exponentiel</td><td>Fibonacci naïf sans mémoire</td><td>astronomique</td><td>—</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Le tableau dit tout : à n = 1 000, un O(n²) fait déjà un million d'étapes là où un O(n log n) en fait dix mille. À un million d'éléments, le O(n²) est tout simplement mort, alors que la recherche binaire passe de 10 à 20 étapes. Voilà pourquoi le choix d'algorithme compte plus que la vitesse de la machine : un ordinateur deux fois plus rapide ne sauve pas un O(n²), il repousse juste le mur un peu."
+   },
+   {
+    "type": "p",
+    "texte": "Deux précisions honnêtes. Big O parle de croissance, pas de vitesse absolue : pour une petite liste, un algorithme simple en O(n²) peut être plus rapide en pratique qu'un O(n log n) compliqué — c'est pour ça que les bibliothèques trient les petits morceaux par insertion. Et Big O décrit le pire cas : certains algorithmes sont bien meilleurs en moyenne, comme le tri par insertion sur une liste presque triée."
+   },
+   {
+    "type": "h2",
+    "texte": "La complexité en espace : et la mémoire ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même idée, autre ressource : la <strong>complexité en espace</strong> mesure la mémoire supplémentaire que l'algorithme demande quand n grandit. Un tri par sélection travaille sur place, O(1) d'espace en plus. Le tri fusion, lui, a besoin de listes temporaires : O(n). Stocker une copie de toutes les données, c'est O(n) ; un tableau de résultats à deux dimensions, souvent O(n²).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un bon algorithme vise peu de temps <strong>et</strong> peu de mémoire, mais il faut parfois échanger l'un contre l'autre : garder des résultats en mémoire pour ne pas les recalculer, c'est exactement le principe de la programmation dynamique, sujet d'un autre article de cette série.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Premier exemple concret : le tableau en mémoire"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les dernières leçons présentent la structure de base : le <strong>tableau</strong> (<em>array</em>). Des éléments du même type, rangés dans des cases <strong>contiguës</strong> en mémoire, chacun repéré par un <strong>index</strong> qui commence à 0.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "a = [10, 20, 30, 40, 50]\nprint(a[2])   # 30\nprint(len(a)) # 5"
+   },
+   {
+    "type": "p",
+    "texte": "Pourquoi l'accès par index est-il O(1) ? Parce que l'adresse de chaque élément se calcule directement : adresse de base + index × taille d'un élément. Si le tableau commence à l'adresse 1000 et que chaque entier prend 4 octets, les éléments sont à 1000, 1004, 1008, 1012… Pas besoin de chercher : on calcule, on lit. C'est la contiguïté qui donne cet accès instantané."
+   },
+   {
+    "type": "p",
+    "texte": "Le revers : insérer au milieu oblige à décaler tout ce qui suit, O(n). Chaque structure de données a ce genre de compromis, et Big O est le langage pour en parler sans se perdre dans les détails de la machine."
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Un algorithme : entrée, sortie, étapes définies, finies, efficaces.</li><li>L'organigramme le dessine avant le code.</li><li>La complexité en temps et en espace décrit la <strong>croissance</strong> du coût, pas des secondes ni des octets exacts.</li><li>Big O permet de comparer : O(1) et O(log n) traversent les grandes données, O(n²) s'y noie.</li><li>Le tableau montre le principe : accès O(1) grâce à la mémoire contiguë, insertion O(n).</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia — Complexité en temps : <a href=\"https://fr.wikipedia.org/wiki/Complexit%C3%A9_en_temps\">https://fr.wikipedia.org/wiki/Complexit%C3%A9_en_temps</a></li><li>Wikipédia — Notation grand O : <a href=\"https://fr.wikipedia.org/wiki/Comparaison_asymptotique\">https://fr.wikipedia.org/wiki/Comparaison_asymptotique</a></li><li>Wikipédia — Organigramme de programmation : <a href=\"https://fr.wikipedia.org/wiki/Organigramme_de_programmation\">https://fr.wikipedia.org/wiki/Organigramme_de_programmation</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "programmation-dynamique",
+  "titre": "La programmation dynamique : ne jamais calculer deux fois la même chose",
+  "resume": "Fibonacci, rendu de monnaie, sac à dos : la programmation dynamique transforme des problèmes exponentiels en problèmes rapides en gardant les résultats déjà calculés. Mémoïsation et tabulation, avec code Python testé.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "algorithmes",
+   "programmation-dynamique",
+   "fibonacci",
+   "sac-a-dos",
+   "memoisation",
+   "python"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dans ma liste des 25 algorithmes sauvegardée, une famille entière s'appelle <strong>programmation dynamique</strong> : Fibonacci, plus longue sous-séquence commune, sac à dos 0/1, multiplication de chaînes de matrices, rendu de monnaie. Le nom est intimidant et ne veut pas dire grand-chose — c'est un nom choisi dans les années 1950, en partie pour bien sonner. L'idée, elle, tient en une phrase : <strong>quand un problème se découpe en sous-problèmes qui se répètent, on garde chaque résultat au lieu de le recalculer.</strong></p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le problème : la récursion qui se répète"
+   },
+   {
+    "type": "p",
+    "texte": "Prenons Fibonacci : chaque terme est la somme des deux précédents, fib(n) = fib(n-1) + fib(n-2). En récursion directe, fib(5) demande fib(4) et fib(3), fib(4) redemande fib(3) et fib(2)… Le même calcul revient sans cesse, et le nombre d'appels double presque à chaque niveau : c'est du O(2ⁿ). fib(50) en récursion naïve, c'est des milliards d'appels. La machine n'y arrivera pas de notre vivant."
+   },
+   {
+    "type": "p",
+    "texte": "Pourtant, il n'y a que n valeurs distinctes à connaître. Tout le reste, c'est du recalcul."
+   },
+   {
+    "type": "h2",
+    "texte": "La solution 1 : la mémoïsation"
+   },
+   {
+    "type": "p",
+    "texte": "On garde les résultats dans un dictionnaire : avant de calculer, on regarde si c'est déjà là. En Python, un décorateur fait tout le travail :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(30))  # 832040, instantané"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque valeur n'est calculée qu'une fois : on passe de O(2ⁿ) à <strong>O(n)</strong> en temps, contre O(n) en mémoire pour le cache. C'est l'échange temps contre espace dont parlait l'article sur la complexité.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La solution 2 : la tabulation"
+   },
+   {
+    "type": "p",
+    "texte": "L'autre façon : remplir un tableau du plus petit au plus grand, sans récursion. C'est souvent la forme la plus efficace, et celle des problèmes d'optimisation comme les deux suivants."
+   },
+   {
+    "type": "h2",
+    "texte": "Exemple : le rendu de monnaie"
+   },
+   {
+    "type": "p",
+    "texte": "Rendre un montant avec le moins de pièces possible. L'approche gloutonne — toujours la plus grosse pièce qui rentre — marche avec nos pièces habituelles, mais pas toujours : avec des pièces de 1, 3 et 4, rendre 6 en glouton donne 4 + 1 + 1 = 3 pièces, alors que 3 + 3 = 2 pièces. La programmation dynamique essaie toutes les possibilités, mais intelligemment : le meilleur rendu pour un montant x, c'est 1 + le meilleur rendu pour x moins une pièce, en prenant la pièce qui donne le minimum."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def rendu_monnaie(pieces, montant):\n    INF = float(\"inf\")\n    dp = [0] + [INF] * montant   # dp[x] = pièces pour rendre x\n    for x in range(1, montant + 1):\n        for p in pieces:\n            if p <= x:\n                dp[x] = min(dp[x], dp[x - p] + 1)\n    return dp[montant]\n\nprint(rendu_monnaie([1, 5, 10, 25], 63))  # 6 pièces : 25+25+10+1+1+1\nprint(rendu_monnaie([1, 3, 4], 6))        # 2 pièces : 3+3, le glouton en prend 3"
+   },
+   {
+    "type": "p",
+    "texte": "Complexité : O(montant × nombre de pièces). Pour chaque montant, on réutilise les réponses déjà calculées pour les montants plus petits — jamais de recalcul."
+   },
+   {
+    "type": "h2",
+    "texte": "Exemple : le sac à dos 0/1"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le problème classique : des objets avec un poids et une valeur, un sac de capacité limitée, chaque objet pris ou laissé (d'où le « 0/1 »), maximiser la valeur totale. Ici : capacité 4, objets (poids 1, valeur 15), (poids 3, valeur 20), (poids 4, valeur 30). Le meilleur choix n'est pas l'objet le plus précieux seul (30), mais les deux premiers ensemble : poids 4, valeur <strong>35</strong>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def sac_a_dos(poids, valeurs, capacite):\n    dp = [0] * (capacite + 1)   # dp[c] = meilleure valeur pour la capacité c\n    for p, v in zip(poids, valeurs):\n        for c in range(capacite, p - 1, -1):  # à rebours : chaque objet une seule fois\n            dp[c] = max(dp[c], dp[c - p] + v)\n    return dp[capacite]\n\nprint(sac_a_dos([1, 3, 4], [15, 20, 30], 4))  # 35"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le détail qui compte : la boucle sur la capacité va <strong>à rebours</strong>. En avançant, on réutiliserait le même objet plusieurs fois dans la même passe — ce serait un autre problème (le sac à dos illimité). Complexité : O(nombre d'objets × capacité). Attention, c'est un algorithme dit pseudo-polynomial : rapide si la capacité est raisonnable, mais la capacité est un nombre, pas une taille de liste — avec une capacité d'un milliard, le tableau ne tient pas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les deux autres de la liste, en panorama"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Plus longue sous-séquence commune (LCS)</strong> : le plus long morceau commun à deux suites, dans l'ordre mais pas forcément collé. C'est le cœur des outils de <code>diff</code> qui comparent deux versions d'un fichier, et des comparaisons de séquences en bio-informatique. Même principe : un tableau de sous-problèmes (préfixe de A, préfixe de B) rempli progressivement.</li><li><strong>Multiplication de chaînes de matrices</strong> : multiplier des matrices dans le mauvais ordre peut coûter des centaines de fois plus d'opérations ; la DP trouve le parenthésage optimal en essayant tous les découpages, là encore sans recalculer les mêmes sous-chaînes.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand l'utiliser ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux conditions : le problème se découpe en sous-problèmes de même forme (<strong>sous-structure optimale</strong> : la solution optimale contient les solutions optimales des sous-problèmes), et ces sous-problèmes <strong>se répètent</strong>. Si les sous-problèmes ne se répètent pas, c'est du diviser-pour-régner ordinaire, comme le tri fusion. S'ils se répètent et qu'on ne garde rien, c'est l'explosion exponentielle. La programmation dynamique, c'est juste la discipline de garder les réponses.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia — Programmation dynamique : <a href=\"https://fr.wikipedia.org/wiki/Programmation_dynamique\">https://fr.wikipedia.org/wiki/Programmation_dynamique</a></li><li>Wikipédia — Problème du sac à dos : <a href=\"https://fr.wikipedia.org/wiki/Probl%C3%A8me_du_sac_%C3%A0_dos\">https://fr.wikipedia.org/wiki/Probl%C3%A8me_du_sac_%C3%A0_dos</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "tris-selection-insertion-fusion",
+  "titre": "Les tris qui manquaient : sélection, insertion et fusion",
+  "resume": "Après le tri à bulles et le quicksort, voici les trois autres tris classiques de mes images sauvegardées : sélection, insertion et fusion, avec exemples pas à pas, code Python testé et un tableau comparatif des cinq tris.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "algorithmes",
+   "tri",
+   "tri-par-selection",
+   "tri-par-insertion",
+   "tri-fusion",
+   "python"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Dans mon dossier d'images sauvegardées, un carrousel présente les cinq tris classiques : à bulles, par sélection, par insertion, fusion et rapide. Le tri à bulles et le quicksort ont déjà leur article sur ce blog. Voici les trois autres, du plus simple au plus malin, avec le tableau comparatif à la fin."
+   },
+   {
+    "type": "html",
+    "html": "<p>Trier, c'est mettre des données dans un ordre, croissant (petit → grand) ou décroissant. La question n'est pas de savoir si ça marche — les cinq tris marchent — mais combien de comparaisons ça coûte quand la liste grandit. C'est là qu'ils se séparent en deux familles : les tris simples en <strong>O(n²)</strong> et les tris rapides en <strong>O(n log n)</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Le tri par sélection : chercher le plus petit, recommencer"
+   },
+   {
+    "type": "p",
+    "texte": "L'idée est celle qu'on a tous eue en rangeant des cartes : on balaye toute la liste pour trouver le plus petit élément, on l'échange avec le premier, puis on recommence sur le reste."
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur [20, 12, 10, 15, 2] :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Balayage complet : le minimum est <strong>2</strong>, on l'échange avec 20 → [2, 12, 10, 15, 20]</li><li>Sur le reste [12, 10, 15, 20] : le minimum est <strong>10</strong>, échangé avec 12 → [2, 10, 12, 15, 20]</li><li>Sur [12, 15, 20] : le minimum est déjà 12, rien ne bouge</li><li>Sur [15, 20] : déjà en ordre. Terminé.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def tri_selection(a):\n    a = list(a)\n    for i in range(len(a)):\n        m = min(range(i, len(a)), key=lambda j: a[j])\n        a[i], a[m] = a[m], a[i]\n    return a"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sa complexité est <strong>toujours O(n²)</strong>, même si la liste est déjà triée : il balaye quand même tout, à chaque tour, pour vérifier. Son seul mérite : il fait très peu d'échanges (au plus un par tour). C'est un tri pour comprendre le concept, pas pour la performance — l'affiche le dit elle-même : « simple but inefficient ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Le tri par insertion : comme une main de cartes"
+   },
+   {
+    "type": "p",
+    "texte": "Ici, on fait comme quand on reçoit des cartes une à une : la partie de gauche est toujours triée, on prend l'élément suivant et on l'insère à sa place en décalant les plus grands vers la droite."
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur [9, 7, 6, 15, 17, 5, 10, 11] :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>7 s'insère avant 9 → [7, 9, 6, 15, 17, 5, 10, 11]</li><li>6 s'insère tout au début → [6, 7, 9, 15, 17, 5, 10, 11]</li><li>15 et 17 sont déjà à leur place</li><li>5 remonte jusqu'au début → [5, 6, 7, 9, 15, 17, 10, 11]</li><li>10 s'insère entre 9 et 15, puis 11 entre 10 et 15 → [5, 6, 7, 9, 10, 11, 15, 17]</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def tri_insertion(a):\n    a = list(a)\n    for i in range(1, len(a)):\n        cle, j = a[i], i - 1\n        while j >= 0 and a[j] > cle:\n            a[j + 1] = a[j]\n            j -= 1\n        a[j + 1] = cle\n    return a"
+   },
+   {
+    "type": "html",
+    "html": "<p>En pire cas, c'est <strong>O(n²)</strong>, mais en meilleur cas — liste déjà triée ou presque — c'est <strong>O(n)</strong> : chaque élément n'a qu'une comparaison à faire. C'est pour ça qu'il survit dans les vrais systèmes : les tris des bibliothèques standard (comme le Timsort de Python) basculent sur le tri par insertion pour les petits morceaux de liste, là où sa simplicité gagne. Réaliste pour les petites données, comme dit l'affiche.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Le tri fusion : diviser pour régner"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le tri fusion change de stratégie : on coupe la liste en deux, on trie chaque moitié (récursivement, en recoupant), puis on <strong>fusionne</strong> les deux moitiés triées en prenant à chaque fois le plus petit des deux éléments de tête. Une liste d'un seul élément est déjà triée, c'est le cas de base.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur [8, 7, 4, 2, 9, 1, 5, 6] :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Découpe : [8, 7, 4, 2] et [9, 1, 5, 6], puis [8, 7], [4, 2], [9, 1], [5, 6], jusqu'aux éléments seuls</li><li>Fusion : [7, 8], [2, 4], [1, 9], [5, 6]</li><li>Fusion : [2, 4, 7, 8] et [1, 5, 6, 9]</li><li>Fusion finale : [1, 2, 4, 5, 6, 7, 8, 9]</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def tri_fusion(a):\n    if len(a) <= 1:\n        return list(a)\n    m = len(a) // 2\n    g, d = tri_fusion(a[:m]), tri_fusion(a[m:])\n    r, i, j = [], 0, 0\n    while i < len(g) and j < len(d):\n        if g[i] <= d[j]:\n            r.append(g[i]); i += 1\n        else:\n            r.append(d[j]); j += 1\n    return r + g[i:] + d[j:]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>&lt;=</code> dans la fusion n'est pas un détail : à égalité, on prend d'abord l'élément de gauche, donc l'ordre d'origine des éléments égaux est conservé. Le tri fusion est un tri <strong>stable</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sa complexité est <strong>O(n log n) dans tous les cas</strong> — meilleur, moyen et pire. Pas de mauvais pivot comme le quicksort, pas de surprise : la performance est régulière et prévisible. Le prix à payer, c'est la <strong>mémoire</strong> : fusionner demande des listes temporaires, donc O(n) d'espace supplémentaire. C'est le tri des grandes données et des tris externes (fichiers trop gros pour la mémoire, triés par morceaux puis fusionnés).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le tableau comparatif des cinq tris"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Tri</th><th>Complexité (moyenne)</th><th>Pire cas</th><th>Mémoire</th><th>Usage</th></tr></thead><tbody><tr><td>À bulles</td><td>O(n²)</td><td>O(n²)</td><td>faible</td><td>apprendre seulement</td></tr><tr><td>Par sélection</td><td>O(n²)</td><td>O(n²)</td><td>faible</td><td>apprendre</td></tr><tr><td>Par insertion</td><td>O(n²)</td><td>O(n²), mais O(n) si presque trié</td><td>faible</td><td>petites listes, presque triées</td></tr><tr><td>Fusion</td><td>O(n log n)</td><td>O(n log n)</td><td>élevée, O(n)</td><td>grandes données, stabilité</td></tr><tr><td>Rapide (quicksort)</td><td>O(n log n)</td><td>O(n²) si mauvais pivot</td><td>moyenne</td><td>usage général</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Le « reality check » de l'affiche résume bien : en pratique, on n'écrit presque jamais son propre tri, on appelle celui de la bibliothèque. Mais comprendre ces cinq-là, c'est comprendre pourquoi : les simples montrent le problème, l'insertion montre qu'un presque-trié se traite vite, et fusion/quicksort montrent la puissance de diviser pour régner."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia — Tri par sélection : <a href=\"https://fr.wikipedia.org/wiki/Tri_par_s%C3%A9lection\">https://fr.wikipedia.org/wiki/Tri_par_s%C3%A9lection</a></li><li>Wikipédia — Tri par insertion : <a href=\"https://fr.wikipedia.org/wiki/Tri_par_insertion\">https://fr.wikipedia.org/wiki/Tri_par_insertion</a></li><li>Wikipédia — Tri fusion : <a href=\"https://fr.wikipedia.org/wiki/Tri_fusion\">https://fr.wikipedia.org/wiki/Tri_fusion</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "nextjs-authentification-authjs",
   "titre": "Next.js : l'authentification avec Auth.js (anciennement NextAuth)",
   "resume": "Login Google ou courriel/mot de passe, sessions en cookies httpOnly, routes protégées par le proxy : Auth.js fait le gros du travail. Attention, mes images mélangent la v4 et la v5 — voici la version à jour, et le piège du mot de passe en clair à éviter.",
@@ -8385,6 +8765,119 @@
   "source": "mon-blog"
  },
  {
+  "slug": "recursion-vs-iteration",
+  "titre": "Récursion ou boucle : deux façons de répéter",
+  "resume": "Une fonction qui s'appelle elle-même, ou une bonne vieille boucle ? La récursion expliquée avec la factorielle, la pile d'appels, ses avantages, son coût en mémoire, et quand préférer l'itération.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "algorithmes",
+   "recursion",
+   "iteration",
+   "factorielle",
+   "pile-d-appels",
+   "python"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Trois des leçons de mes images sauvegardées tournent autour d'une même idée : la <strong>récursion</strong>. C'est un des concepts qui débloquent beaucoup de choses en algorithmique — le tri fusion et le quicksort, par exemple, sont récursifs — mais aussi un de ceux qui plantent les programmes quand on oublie une pièce. Voici l'idée, l'exemple classique, et la comparaison honnête avec la boucle.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'idée : un problème qui contient une version plus petite de lui-même"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une fonction récursive <strong>s'appelle elle-même</strong> sur un problème plus petit, jusqu'à un cas assez simple pour répondre directement. Deux ingrédients obligatoires :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Le cas de base</strong> : la réponse immédiate qui arrête la descente.</li><li><strong>L'appel récursif</strong> : le même problème, en plus petit, qui se rapproche du cas de base.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Sans cas de base, ou avec un appel qui ne rapetisse pas le problème, la fonction s'appelle à l'infini jusqu'à épuisement de la pile. C'est le bogue récursif numéro un."
+   },
+   {
+    "type": "h2",
+    "texte": "L'exemple des leçons : la factorielle"
+   },
+   {
+    "type": "html",
+    "html": "<p>La factorielle de n, notée n!, c'est n × (n-1) × … × 2 × 1. Elle se définit récursivement toute seule : <strong>n! = n × (n-1)!</strong>, avec le cas de base <strong>1! = 1</strong> (et 0! = 1).</p>"
+   },
+   {
+    "type": "p",
+    "texte": "La descente pour 5! :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>5! = 5 × 4!</li><li>4! = 4 × 3!</li><li>3! = 3 × 2!</li><li>2! = 2 × 1!</li><li>1! = 1 ← cas de base, on peut remonter</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La remontée : 2! = 2, 3! = 6, 4! = 24, 5! = <strong>120</strong>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def factorielle(n):\n    if n <= 1:          # cas de base\n        return 1\n    return n * factorielle(n - 1)   # appel récursif, plus petit"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qui se passe en mémoire : la pile d'appels"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque appel en attente est empilé sur la <strong>pile d'appels</strong> (<em>call stack</em>) avec ses variables locales. Pour 5!, la pile monte jusqu'à cinq appels en attente du résultat de l'appel suivant, puis se dépile en multipliant au retour. C'est élégant, mais ça coûte de la mémoire : O(n) pour n appels empilés. Et la pile a une limite — en Python, environ 1 000 appels par défaut — au-delà de laquelle le programme plante avec un <code>RecursionError</code>. Une récursion profonde de 100 000 niveaux, c'est un plantage assuré, là où une boucle passerait sans broncher.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La même chose avec une boucle"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'<strong>itération</strong>, c'est répéter avec une boucle <code>for</code> ou <code>while</code>, en gardant l'état dans des variables :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def factorielle_iter(n):\n    resultat = 1\n    for i in range(2, n + 1):\n        resultat *= i\n    return resultat"
+   },
+   {
+    "type": "p",
+    "texte": "Même résultat, mémoire constante O(1), aucun risque de pile, et en général un peu plus rapide : pas d'appels de fonction à empiler et dépiler."
+   },
+   {
+    "type": "h2",
+    "texte": "Alors, quand récursion, quand boucle ?"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th></th><th>Récursion</th><th>Itération (boucle)</th></tr></thead><tbody><tr><td>Mécanisme</td><td>appels de fonction empilés</td><td>boucle et variables</td></tr><tr><td>Mémoire</td><td>O(profondeur) sur la pile</td><td>souvent O(1)</td></tr><tr><td>Lisibilité</td><td>excellente quand le problème est naturellement récursif</td><td>excellente pour les répétitions simples</td></tr><tr><td>Risque</td><td>pile pleine si trop profond ou cas de base oublié</td><td>boucle infinie si la condition ne change jamais</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle pratique : si le problème se découpe naturellement en sous-problèmes de même forme — trier deux moitiés de liste, parcourir un arbre de dossiers, explorer un graphe en profondeur (DFS), essayer des placements et revenir en arrière (le <em>backtracking</em> des N-reines et du Sudoku) — la récursion donne un code court et clair, presque la définition du problème recopiée. Si c'est une simple répétition linéaire — additionner, compter, factorielle — la boucle est plus simple, plus économe et sans limite de profondeur.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Un dernier piège, qu'on retrouvera dans l'article sur la programmation dynamique : une récursion qui recalcule les mêmes sous-problèmes encore et encore, comme le Fibonacci naïf, explose en temps exponentiel. La récursion n'est pas magique ; elle déplace la difficulté dans la façon de découper le problème."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Wikipédia — Récursivité : <a href=\"https://fr.wikipedia.org/wiki/R%C3%A9cursivit%C3%A9\">https://fr.wikipedia.org/wiki/R%C3%A9cursivit%C3%A9</a></li><li>Documentation Python — <code>sys.setrecursionlimit</code> : <a href=\"https://docs.python.org/fr/3/library/sys.html#sys.setrecursionlimit\">https://docs.python.org/fr/3/library/sys.html#sys.setrecursionlimit</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "saas-construire-mvp",
   "titre": "SaaS : de l'idée au MVP, sans se raconter d'histoires",
   "resume": "À partir de mes images sauvegardées sur le SaaS : ce que c'est vraiment, comment on passe d'un besoin réel à un MVP, les briques indispensables (comptes, multi-tenant, abonnements), et pourquoi « un SaaS en 30 minutes » est un prototype, pas un produit.",
@@ -8547,6 +9040,228 @@
    {
     "type": "html",
     "html": "<ul><li>Stripe — abonnements : <a href=\"https://docs.stripe.com/billing/subscriptions/overview\">https://docs.stripe.com/billing/subscriptions/overview</a></li><li>PostgreSQL : <a href=\"https://www.postgresql.org/\">https://www.postgresql.org/</a></li><li>Next.js : <a href=\"https://nextjs.org/\">https://nextjs.org/</a></li><li>Prisma : <a href=\"https://www.prisma.io/\">https://www.prisma.io/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "scrum",
+  "titre": "Scrum : des sprints courts pour livrer un produit utilisable",
+  "resume": "Scrum est le cadre agile le plus connu : une petite équipe, des sprints d'un mois ou moins, un backlog ordonné et un incrément utilisable à chaque cycle. Rôles, événements, artefacts et valeurs, d'après mes images sauvegardées et le Scrum Guide 2020.",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "scrum",
+   "agile",
+   "sprint",
+   "backlog",
+   "gestion-de-projet",
+   "methodes"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dans mes images Facebook sauvegardées, le dossier scrum contient deux fois le même carrousel « What is Scrum? » — c'est dire si le sujet revient souvent. On a déjà vu ici la méthode agile en général et Kanban ; il manquait l'article sur <strong>Scrum</strong> lui-même, le cadre agile le plus répandu. Le voici, complété par le document de référence, le <strong>Scrum Guide</strong> de <strong>Ken Schwaber</strong> et <strong>Jeff Sutherland</strong> (version <strong>2020</strong>).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Petit retour en arrière : le nom vient du rugby. En <strong>1986</strong>, <strong>Hirotaka Takeuchi</strong> et <strong>Ikujiro Nonaka</strong> décrivent dans la <em>Harvard Business Review</em> des équipes de développement de produit qui avancent ensemble, comme une mêlée (<em>scrum</em> en anglais), plutôt que de se passer le relais d'étape en étape. Sutherland et Schwaber adaptent l'idée au logiciel au début des années 1990 et la présentent ensemble à la conférence <strong>OOPSLA en 1995</strong>. Le premier Scrum Guide paraît en <strong>2010</strong> ; la version 2020, allégée, fait toujours foi.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'idée centrale"
+   },
+   {
+    "type": "p",
+    "texte": "Mes diapositives la résument en trois points, et c'est difficile de faire plus juste :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>découper un gros projet en <strong>objectifs plus petits</strong> ;</li><li>livrer un <strong>produit utilisable après chaque sprint</strong> ;</li><li><strong>s'adapter rapidement</strong> aux changements.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <strong>sprint</strong>, c'est un cycle de travail à <strong>durée fixe, d'un mois ou moins</strong> — souvent deux semaines. Pendant le sprint, l'équipe construit un <strong>incrément</strong> : une version du produit qui fonctionne, pas un document ni une maquette. À la fin, on montre le résultat, on recueille les retours, on ajuste la suite, et le sprint suivant démarre immédiatement. Scrum repose sur l'<strong>empirisme</strong> : décider à partir de ce qu'on observe vraiment, en trois piliers — <strong>transparence</strong>, <strong>inspection</strong>, <strong>adaptation</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le cycle en un coup d'œil"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le schéma de mes images montre le trajet : un <strong>Product Backlog</strong> (la liste ordonnée de tout ce qui pourrait améliorer le produit), une <strong>planification</strong> qui en extrait le travail du sprint (le <strong>Sprint Backlog</strong>), le sprint lui-même avec son point quotidien, puis l'<strong>incrément</strong> terminé. Le schéma de flux ajoute la <strong>revue</strong> et la <strong>rétrospective</strong> en fin de sprint. Il mentionne aussi vision du projet, planification de version et déploiement : utiles en pratique, mais ce sont des compléments, pas des éléments du Scrum Guide — Scrum est volontairement incomplet, il ne prescrit ni technique de code, ni façon d'estimer.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Trois responsabilités"
+   },
+   {
+    "type": "html",
+    "html": "<p>Depuis 2020, le guide parle de <strong>responsabilités</strong> plutôt que de rôles, au sein d'une seule <strong>Scrum Team</strong> — petite, généralement <strong>dix personnes ou moins</strong>, sans hiérarchie interne :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>le <strong>Product Owner</strong> : responsable de la <strong>valeur</strong> du produit. Il ordonne le Product Backlog et formule l'<strong>objectif de produit</strong>. Une seule personne, pas un comité.</li><li>les <strong>Developers</strong> (développeurs, au sens large : tous ceux qui construisent l'incrément) : ils planifient le sprint, garantissent la qualité et adaptent leur plan chaque jour.</li><li>le <strong>Scrum Master</strong> : responsable de l'<strong>efficacité</strong> de l'équipe et de la bonne application de Scrum. Pas le patron — il a son propre article ici, juste après celui-ci.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Cinq événements"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tous ont une <strong>durée maximale</strong> (<em>timebox</em>) ; les valeurs ci-dessous valent pour un sprint d'un mois, et raccourcissent avec lui — sauf le quotidien, toujours 15 minutes :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Événement</th><th>À quoi ça sert</th><th>Durée max</th></tr></thead><tbody><tr><td><strong>Sprint</strong></td><td>Le contenant de tout le reste ; produit l'incrément</td><td>1 mois</td></tr><tr><td><strong>Sprint Planning</strong></td><td>Pourquoi ce sprint, quoi y mettre, comment s'y prendre</td><td>8 h</td></tr><tr><td><strong>Daily Scrum</strong></td><td>Inspecter l'avancement vers l'objectif du sprint, adapter le plan du lendemain</td><td>15 min</td></tr><tr><td><strong>Sprint Review</strong></td><td>Montrer le résultat aux parties prenantes, ajuster le backlog</td><td>4 h</td></tr><tr><td><strong>Sprint Retrospective</strong></td><td>Inspecter la façon de travailler, choisir des améliorations</td><td>3 h</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège classique : confondre <strong>revue</strong> (on regarde le <em>produit</em>) et <strong>rétrospective</strong> (on regarde la <em>façon de travailler</em>).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Trois artefacts, trois engagements"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>le <strong>Product Backlog</strong>, engagé vers l'<strong>objectif de produit</strong> ;</li><li>le <strong>Sprint Backlog</strong> (objectif du sprint + éléments choisis + plan), engagé vers l'<strong>objectif de sprint</strong> ;</li><li>l'<strong>incrément</strong>, engagé vers la <strong>Definition of Done</strong> : la liste explicite de ce que « terminé » veut dire (testé ? relu ? déployable ?). Sans elle, « fini » ne veut rien dire — c'est le point que mes images ne montrent pas et qui compte le plus en pratique.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Cinq valeurs"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une diapositive les met en cercle : <strong>engagement</strong>, <strong>concentration</strong> (<em>focus</em>), <strong>ouverture</strong>, <strong>respect</strong> et <strong>courage</strong>. Ça peut sembler décoratif, mais c'est le ciment : sans ouverture ni courage, personne ne signale un blocage au Daily Scrum, et la transparence s'effondre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple concret"
+   },
+   {
+    "type": "p",
+    "texte": "Imagine un petit site de cours en ligne, construit par une équipe de quatre. Product Backlog ordonné : page d'accueil, inscription, liste des modules, quiz, paiement… Sprint 1 (deux semaines) : objectif « un visiteur peut s'inscrire et voir la liste des modules ». Chaque matin, 15 minutes pour ajuster le plan. À la revue, on montre l'inscription qui fonctionne à de vrais utilisateurs ; ils demandent un mot de passe oublié avant le paiement — le backlog est réordonné en conséquence. À la rétrospective, l'équipe décide de tester plus tôt plutôt que la veille de la revue. Rien de spectaculaire : c'est exactement le but."
+   },
+   {
+    "type": "h2",
+    "texte": "Avantages et limites, honnêtement"
+   },
+   {
+    "type": "p",
+    "texte": "Mes diapositives promettent livraison plus rapide, amélioration continue, forte collaboration et adaptation facile. C'est vrai quand les conditions sont là : une équipe stable et pluridisciplinaire, un Product Owner disponible et qui tranche, des parties prenantes qui viennent à la revue. Sans ça, Scrum dégénère vite en réunions rituelles : des sprints qui sont de mini-cascades, un backlog qui est un cahier des charges déguisé, une rétrospective sans suites. Et Scrum ne convient pas à tout : un travail en flux continu (support, maintenance) s'accommode souvent mieux de Kanban — sans sprints, on tire les tâches quand une place se libère, comme vu dans l'article Kanban."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour une petite équipe qui construit un produit dont le besoin se précisera en le voyant fonctionner. Si tu travailles seul, tu ne feras pas du Scrum formel, mais tu peux en garder l'essentiel : un backlog ordonné, des cycles courts à durée fixe, un résultat utilisable à chaque cycle, et un moment pour te demander ce que tu amélioreras au prochain."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Le Scrum Guide officiel (version 2020, en anglais) : <a href=\"https://scrumguides.org/scrum-guide.html\">https://scrumguides.org/scrum-guide.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "scrum-master",
+  "titre": "Scrum Master : le coach de l'équipe, pas son patron",
+  "resume": "Une affiche en français de mes images sauvegardées le dit d'emblée : le Scrum Master n'est pas le patron. Il facilite les cérémonies, lève les blocages et aide l'équipe à s'organiser — là où un chef de projet pilote les délais. Et l'IA dans tout ça ?",
+  "date": "2026-12-19",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "scrum",
+   "scrum-master",
+   "agile",
+   "facilitation",
+   "gestion-de-projet",
+   "methodes"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Parmi mes images Facebook sauvegardées sur Scrum, une affiche en français tranche avec les diapositives en anglais : un sketchnote qui présente le <strong>Scrum Master</strong> comme « le coach de l'équipe agile », avec une bulle qui dit tout : <strong>« Pas le patron »</strong>. Après l'article sur Scrum lui-même, voici celui sur ce rôle qu'on comprend souvent de travers.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le Scrum Guide 2020 le définit sobrement : le Scrum Master est responsable de l'<strong>efficacité de la Scrum Team</strong> et de la <strong>bonne mise en place de Scrum</strong>. Il sert l'équipe, le Product Owner et l'organisation. Remarque ce qui n'y est pas : ni assigner des tâches, ni décider des priorités du produit (c'est le Product Owner), ni décider comment construire l'incrément (ce sont les Developers), ni rendre des comptes sur les délais à la direction. L'équipe est <strong>auto-organisée</strong> : elle décide elle-même qui fait quoi, quand et comment. Le Scrum Master est là pour que ça fonctionne, pas pour commander.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'il fait, concrètement"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche résume son travail en trois mots : <strong>cérémonies</strong>, <strong>blocages</strong>, <strong>organisation</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Les cérémonies</strong> — le guide dit « événements » : planification du sprint, Daily Scrum, revue, rétrospective. Le Scrum Master s'assure qu'elles ont lieu, qu'elles restent dans leur durée maximale, et surtout qu'elles servent à quelque chose. Il les facilite au besoin, mais son but est que l'équipe finisse par les tenir sans lui. Une rétrospective où personne n'ose parler, un Daily Scrum transformé en rapport au chef : c'est à lui de le voir et de le corriger, en douceur.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Les blocages</strong> : tout ce qui empêche l'équipe d'avancer et qu'elle ne peut pas régler seule. Un accès serveur qui n'arrive pas, une décision en attente chez un autre service, un environnement de test toujours en panne, des interruptions constantes venues de l'extérieur. Le Scrum Master chasse ces obstacles — l'image de l'affiche, c'est un personnage qui pousse un gros rocher — et protège l'équipe pendant le sprint.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>L'organisation</strong> : rendre le travail visible (backlog à jour, tableau honnête), aider l'équipe à améliorer ses pratiques d'un sprint à l'autre, coacher le Product Owner sur la gestion du backlog, et aider l'organisation à comprendre pourquoi on ne change pas les priorités en plein sprint. C'est un travail d'influence, pas d'autorité.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Contre chef de projet"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche oppose les deux en une formule : le Scrum Master <strong>facilite</strong>, le chef de projet <strong>pilote les délais</strong>. Dans une approche classique — le <em>waterfall</em>, « grandes étapes fixes » sur l'affiche — quelqu'un planifie, assigne, suit l'avancement et rapporte. En Scrum, ces fonctions sont réparties : les priorités au Product Owner, la réalisation aux Developers, l'efficacité du cadre au Scrum Master. Quand une organisation nomme un Scrum Master mais continue de lui demander des rapports d'avancement et des dates fermes, elle a gardé l'ancien rôle avec un nouveau titre — et ça ne marche généralement pas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Et l'IA dans tout ça ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche se termine par un encadré que j'aime bien : « <strong>Agile + IA : l'IA accélère, l'humain guide</strong> ». Concrètement, une IA peut aider une équipe Scrum : reformuler des éléments de backlog, préparer des questions pour la revue, résumer une rétrospective, repérer des tâches qui reviennent sans cesse. Mais elle ne peut pas faire le cœur du travail du Scrum Master : sentir qu'une équipe n'ose pas dire qu'elle est en retard, négocier avec un autre service pour débloquer un accès, décider qu'une cérémonie est devenue un rituel vide. Et prudence habituelle : ce qu'on colle dans un outil d'IA externe sort de l'équipe — pas de données sensibles, pas de secrets. L'IA accélère la paperasse ; le jugement reste humain.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple concret"
+   },
+   {
+    "type": "p",
+    "texte": "Sprint de deux semaines, équipe de cinq. Le lundi, le Scrum Master facilite la planification et fait respecter la durée. Le mercredi, au Daily Scrum, un développeur signale qu'il attend depuis deux jours un accès à l'API de paiement : le Scrum Master prend le blocage, appelle le bon service, obtient l'accès le jour même. Le vendredi suivant, à la rétrospective, il fait remarquer que c'est le troisième sprint de suite où les tests sont repoussés à la fin ; l'équipe choisit une amélioration concrète pour le sprint suivant. Il n'a assigné aucune tâche, promis aucune date — et pourtant, sans lui, l'équipe aurait perdu des jours."
+   },
+   {
+    "type": "h2",
+    "texte": "Limites, honnêtement"
+   },
+   {
+    "type": "p",
+    "texte": "Le rôle est fragile. Un Scrum Master partagé entre quatre équipes devient un animateur de réunions. Sans aucun pouvoir réel pour lever les blocages organisationnels, il ne peut que constater. Et dans une très petite équipe, ou en solo, le titre n'a pas de sens : ce sont des casquettes qu'on se partage — faciliter, débloquer, s'améliorer — plutôt qu'un poste. Enfin, un bon Scrum Master rend son équipe de plus en plus autonome ; s'il devient indispensable à chaque réunion, quelque chose cloche."
+   },
+   {
+    "type": "h2",
+    "texte": "Pour qui ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pour quiconque travaille en Scrum et veut comprendre qui fait quoi — et surtout, pour les équipes où le « Scrum Master » est en réalité un chef de projet renommé. La question test est simple : est-ce qu'il facilite, ou est-ce qu'il pilote ? La réponse dit dans quel monde on est."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Le Scrum Guide officiel (version 2020, en anglais) : <a href=\"https://scrumguides.org/scrum-guide.html\">https://scrumguides.org/scrum-guide.html</a></li></ul>"
    }
   ],
   "source": "mon-blog"
