@@ -7863,6 +7863,246 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-automatisation-scripts-cli",
+  "titre": "Python : automatiser ses tâches avec des scripts CLI fiables",
+  "resume": "Transformer les idées des affiches « automatisez tout » en scripts prudents : `argparse`, essai à blanc avec `--dry-run`, nettoyage et renommage sans regret, journal, espace disque avec `psutil`, `subprocess` sans `shell=True`, sauvegarde zip vérifiée par empreinte et restauration testée, planification avec `schedule` ou cron, notifications, presse-papiers et arrêt propre par signaux.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "automatisation",
+   "cli",
+   "argparse",
+   "sauvegarde",
+   "psutil",
+   "cron"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Les affiches d'automatisation promettent beaucoup : renommer, nettoyer, surveiller le disque, envoyer des courriels, cliquer à votre place… Tout ça existe. Mais un script qui <strong>supprime</strong>, <strong>renomme</strong> ou <strong>envoie</strong> mérite plus de prudence qu'un script qui affiche. La différence entre un bon outil et un accident, c'est souvent un <code>--dry-run</code> (essai à blanc), un journal et une confirmation avant l'irréversible.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Fil rouge : les petites tâches d'un poste à La Sarre — photos à renommer, dossier Téléchargements à nettoyer, sauvegarde à vérifier avant de partir pour Amos ou Rouyn-Noranda."
+   },
+   {
+    "type": "h2",
+    "texte": "Le panorama des affiches, avec un œil critique"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Famille</th><th>Exemples des affiches</th><th>Verdict</th></tr></thead><tbody><tr><td>Fichiers</td><td>renommer, organiser, nettoyer, sauvegarde</td><td>Très utile, avec essai à blanc et confirmation</td></tr><tr><td>Temps</td><td>minuteur, compte à rebours, calendrier, horloge, rappels</td><td>Simple et fiable avec <code>datetime</code></td></tr><tr><td>Système</td><td>espace disque, CPU, mémoire, processus (<code>psutil</code>)</td><td>Utile en lecture; ne tuez pas un processus à l'aveugle</td></tr><tr><td>Données</td><td><code>openpyxl</code> (Excel), <code>pandas</code> (tableaux)</td><td>Bons outils, sujets d'articles à part</td></tr><tr><td>Réseau</td><td>météo et API avec <code>requests</code>, courriel SMTP</td><td>Possible, avec délais et secrets hors du code</td></tr><tr><td>Interface</td><td>notifications <code>plyer</code>, presse-papiers <code>pyperclip</code></td><td>Pratique, mais peut exposer des données sensibles</td></tr><tr><td>Pilotage d'écran</td><td><code>pyautogui</code>, <code>selenium</code></td><td>Fragile et encadré : voir plus bas</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux idées des affiches méritent un avertissement dès le départ : la <strong>boucle infinie</strong> qui « vérifie toutes les heures » sans arrêt propre, et l'automatisation qui contourne les règles d'un site.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un script CLI qui s'explique : `argparse` et `--dry-run`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un script fiable commence par décrire ses options et refuser les arguments inconnus. <code>argparse</code> fait ça gratuitement, avec un <code>--help</code> en prime. L'option la plus importante ici est <code>--dry-run</code> : le script dit ce qu'il <strong>ferait</strong>, sans toucher à rien.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import argparse\nfrom pathlib import Path\n\ndef renommer_photos(dossier, prefixe=\"la-sarre\", dry_run=True):\n    actions = []\n    for source in sorted(Path(dossier).glob(\"IMG_*.jpg\")):\n        cible = source.with_name(f\"{prefixe}-{source.name.lower()}\")\n        actions.append((source.name, cible.name))\n        if not dry_run:\n            source.rename(cible)\n    return actions\n\ndossier_demo = Path(\"photos-demo\")\ndossier_demo.mkdir(exist_ok=True)\nfor nom in (\"IMG_2041.jpg\", \"IMG_2042.jpg\"):\n    (dossier_demo / nom).write_bytes(b\"photo fictive\")\n\nparser = argparse.ArgumentParser(description=\"Renommer les photos IMG_*.jpg\")\nparser.add_argument(\"dossier\", help=\"dossier à traiter\")\nparser.add_argument(\"--prefixe\", default=\"la-sarre\")\nparser.add_argument(\"--dry-run\", action=\"store_true\",\n                    help=\"afficher les renommages sans les faire\")\n# Dans le vrai script : args = parser.parse_args()  (sans liste)\nargs = parser.parse_args([\"photos-demo\", \"--dry-run\"])\n\nfor avant, apres in renommer_photos(args.dossier, args.prefixe, args.dry_run):\n    print((\"à blanc :\" if args.dry_run else \"renommé :\"), avant, \"->\", apres)\n# à blanc : IMG_2041.jpg -> la-sarre-img_2041.jpg\n# à blanc : IMG_2042.jpg -> la-sarre-img_2042.jpg"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'essai à blanc n'a rien renommé : on peut relire la liste, corriger le préfixe, puis relancer sans <code>--dry-run</code>. Deux réflexes à garder : vérifier que la cible n'existe pas déjà (sinon <code>rename</code> peut écraser un fichier selon le système), et ne traiter que le dossier demandé — pas de motif trop large qui descend dans tout le disque.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Nettoyer de vieux fichiers : âge vérifié, jamais en silence"
+   },
+   {
+    "type": "p",
+    "texte": "« Supprimer les fichiers de plus de 30 jours » est l'exemple classique… et celui qui fait le plus de dégâts quand le dossier ou l'âge est mal choisi. Version prudente : lister d'abord, exiger un drapeau de confirmation explicite pour supprimer, et préférer un déplacement vers un dossier « à vérifier » plutôt qu'une suppression définitive."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\nimport time\nfrom pathlib import Path\n\ndef vieux_fichiers(dossier, jours, maintenant=None):\n    maintenant = time.time() if maintenant is None else maintenant\n    limite = maintenant - jours * 24 * 3600\n    return [p for p in sorted(Path(dossier).iterdir())\n            if p.is_file() and p.stat().st_mtime < limite]\n\ndef nettoyer(dossier, jours, dry_run=True, confirmer=False):\n    cibles = vieux_fichiers(dossier, jours)\n    if dry_run:\n        return cibles, 0\n    if not confirmer:\n        raise ValueError(\"suppression refusée : confirmer=True requis\")\n    for chemin in cibles:\n        chemin.unlink()\n    return cibles, len(cibles)\n\ntelechargements = Path(\"telechargements-demo\")\ntelechargements.mkdir(exist_ok=True)\nancien = telechargements / \"vieux-installateur.bin\"\nrecent = telechargements / \"facture-recente.pdf\"\nancien.write_bytes(b\"ancien\")\nrecent.write_bytes(b\"recent\")\nil_y_a_40_jours = time.time() - 40 * 24 * 3600\nos.utime(ancien, (il_y_a_40_jours, il_y_a_40_jours))\n\ncibles, supprimes = nettoyer(telechargements, jours=30, dry_run=True)\nprint(\"candidats à blanc :\", [p.name for p in cibles], \"| supprimés :\", supprimes)\n# candidats à blanc : ['vieux-installateur.bin'] | supprimés : 0\ncibles, supprimes = nettoyer(telechargements, jours=30,\n                             dry_run=False, confirmer=True)\nprint(\"supprimés après confirmation :\", supprimes,\n      \"| reste :\", sorted(p.name for p in telechargements.iterdir()))\n# supprimés après confirmation : 1 | reste : ['facture-recente.pdf']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Règles anti-regrets : l'âge se calcule sur la date de modification et se <strong>vérifie dans la liste affichée</strong> avant de confirmer; jamais sur un dossier système ni le dossier personnel au complet; et pour l'important, un dossier de quarantaine daté vaut mieux qu'un <code>unlink()</code> — on le supprime un mois plus tard, quand on est sûr.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Journal, statut de tâche, compte à rebours, calendrier"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches montrent un journal horodaté, un suivi de tâches, un compte à rebours de réunion, un calendrier et une horloge. Le point commun : <code>datetime</code>. Pour un vrai journal, le module <code>logging</code> (sujet d'un article précédent) vaut mieux que des <code>print</code> éparpillés; voici la version minimale, avec des dates fixes pour que la sortie soit prévisible.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import calendar\nfrom datetime import date, datetime\n\ndef ligne_journal(message, moment):\n    return f\"{moment:%Y-%m-%d %H:%M:%S} | {message}\"\n\nprint(ligne_journal(\"sauvegarde terminée\", datetime(2026, 12, 20, 8, 30)))\n# 2026-12-20 08:30:00 | sauvegarde terminée\n\ntaches = [{\"titre\": \"Préparer les colis d'Amos\", \"fait\": True},\n          {\"titre\": \"Appeler le bureau de Rouyn-Noranda\", \"fait\": False}]\nprint(\"tâches terminées :\", sum(1 for t in taches if t[\"fait\"]), \"/\", len(taches))\n# tâches terminées : 1 / 2\n\naujourdhui = date(2026, 12, 20)\nprint(\"jours avant Noël :\", (date(2026, 12, 25) - aujourdhui).days)\n# jours avant Noël : 5\n_, nb_jours = calendar.monthrange(2026, 12)\nprint(\"décembre 2026 :\", nb_jours, \"jours\")\n# décembre 2026 : 31 jours\n\ndef formater_duree(secondes):\n    minutes, reste = divmod(int(secondes), 60)\n    return f\"{minutes} min {reste:02d} s\"\n\nprint(\"minuteur :\", formater_duree(754))\n# minuteur : 12 min 34 s"
+   },
+   {
+    "type": "p",
+    "texte": "Un minuteur n'a pas besoin d'afficher chaque seconde : calculez l'échéance, dormez par petits pas, vérifiez. Même chose pour une horloge de terminal : jolie, mais elle ne doit pas empêcher le programme de faire autre chose."
+   },
+   {
+    "type": "html",
+    "html": "<p>Encadré compteur de mots et nuages de mots (<code>wordcloud</code>) : compter est facile avec <code>collections.Counter</code>, mais un nuage français sans liste de mots vides (« le », « de », « et »…) ne montre que de la grammaire. Et un nuage tiré de courriels ou de notes personnelles peut révéler noms et sujets sensibles si on le partage.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import Counter\n\ntexte = \"neige route neige colis route neige la sarre\"\nprint(Counter(texte.split()).most_common(2))\n# [('neige', 3), ('route', 2)]"
+   },
+   {
+    "type": "h2",
+    "texte": "Espace disque et état de la machine : `shutil` et `psutil`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avant une sauvegarde ou un gros téléchargement, vérifiez la place. <code>shutil.disk_usage</code> est dans la bibliothèque standard; <code>psutil</code> ajoute CPU, mémoire, réseau et processus. Les valeurs changent d'une machine à l'autre, donc l'exemple affiche des vérifications plutôt que des chiffres figés.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import shutil\n\nimport psutil\n\nusage = shutil.disk_usage(\".\")\npourcent_utilise = usage.used / usage.total * 100\nprint(\"disque presque plein (seuil 90 %) :\", pourcent_utilise >= 90)\nprint(\"processeurs logiques > 0 :\", psutil.cpu_count() > 0)\nprint(\"mémoire utilisée entre 0 et 100 % :\",\n      0 <= psutil.virtual_memory().percent <= 100)\n# disque presque plein (seuil 90 %) : False   (selon votre machine)\n# processeurs logiques > 0 : True\n# mémoire utilisée entre 0 et 100 % : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans un vrai script, on affiche le pourcentage libre et on journalise une alerte au-delà du seuil. Même prudence pour les processus : <code>psutil</code> les liste et les inspecte, mais on n'en termine pas un parce que son nom « ressemble » à quelque chose — vérifiez PID, utilisateur et ligne de commande, et laissez les processus système tranquilles. Les compteurs réseau sont cumulatifs depuis le démarrage : pour un débit, deux mesures séparées dans le temps.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lancer un autre programme : `subprocess` sans `shell=True`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Automatiser, c'est souvent appeler un outil existant. <code>subprocess.run</code> avec une <strong>liste</strong> d'arguments évite l'interprétation par le shell : un nom de fichier avec des espaces ou un <code>;</code> reste un simple argument, pas une deuxième commande.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import subprocess\nimport sys\n\nresultat = subprocess.run(\n    [sys.executable, \"-c\", \"print('outil externe OK')\"],\n    capture_output=True, text=True, timeout=10, check=True)\nprint(\"code de retour :\", resultat.returncode)\nprint(\"sortie :\", resultat.stdout.strip())\n# code de retour : 0\n# sortie : outil externe OK"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois réglages à ne pas oublier : <code>timeout</code> (un outil bloqué ne doit pas bloquer votre script pour toujours), <code>check=True</code> ou la vérification manuelle du code de retour, et jamais <code>shell=True</code> avec une chaîne construite à partir d'une saisie — c'est la porte ouverte aux injections de commandes, cousines de l'injection SQL.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Une sauvegarde qui se prouve : zip, empreinte, rotation, restauration"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « automatisez vos sauvegardes en 12 étapes » a raison sur un point : une sauvegarde non testée est une rumeur. Le minimum fiable tient en quatre gestes : compresser en zip, calculer une empreinte SHA-256 de l'archive, garder seulement les N dernières (rotation), et <strong>tester la restauration</strong> dans un dossier temporaire en comparant le contenu.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import hashlib\nimport zipfile\nfrom pathlib import Path\n\ndef empreinte(chemin):\n    h = hashlib.sha256()\n    with open(chemin, \"rb\") as f:\n        for bloc in iter(lambda: f.read(64 * 1024), b\"\"):\n            h.update(bloc)\n    return h.hexdigest()\n\ndef sauvegarder(source, archive):\n    with zipfile.ZipFile(archive, \"w\", zipfile.ZIP_DEFLATED) as z:\n        for chemin in sorted(Path(source).rglob(\"*\")):\n            if chemin.is_file():\n                z.write(chemin, chemin.relative_to(source))\n    return empreinte(archive)\n\nsource = Path(\"documents-demo\")\n(source / \"sous-dossier\").mkdir(parents=True, exist_ok=True)\n(source / \"notes.txt\").write_text(\"Notes de formation\\n\", encoding=\"utf-8\")\n(source / \"sous-dossier\" / \"liste.txt\").write_text(\"La Sarre\\nAmos\\n\",\n                                                    encoding=\"utf-8\")\n\ndossier_archives = Path(\"archives-demo\")\ndossier_archives.mkdir(exist_ok=True)\nfor numero in (1, 2, 3):\n    sauvegarder(source, dossier_archives / f\"sauvegarde-{numero}.zip\")\n\n# Rotation : garder les 2 plus récentes\narchives = sorted(dossier_archives.glob(\"sauvegarde-*.zip\"))\nfor vieille in archives[:-2]:\n    vieille.unlink()\nprint(\"archives conservées :\",\n      sorted(p.name for p in dossier_archives.glob(\"*.zip\")))\n# archives conservées : ['sauvegarde-2.zip', 'sauvegarde-3.zip']\n\n# Test de restauration : extraire ailleurs et comparer\nrestaure = Path(\"restauration-demo\")\nwith zipfile.ZipFile(dossier_archives / \"sauvegarde-3.zip\") as z:\n    print(\"fichiers dans l'archive :\", sorted(z.namelist()))\n    z.extractall(restaure)\n# fichiers dans l'archive : ['notes.txt', 'sous-dossier/liste.txt']\nprint(\"contenu restauré identique :\",\n      (restaure / \"notes.txt\").read_text(encoding=\"utf-8\")\n      == (source / \"notes.txt\").read_text(encoding=\"utf-8\"))\nprint(\"longueur de l'empreinte SHA-256 :\",\n      len(empreinte(dossier_archives / \"sauvegarde-3.zip\")))\n# contenu restauré identique : True\n# longueur de l'empreinte SHA-256 : 64"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'empreinte détecte une archive corrompue ou modifiée : notez-la dans le journal et recalculez-la avant de restaurer. La rotation évite de remplir le disque, mais gardez au moins une copie <strong>ailleurs</strong> (disque externe, autre machine du réseau local) : une sauvegarde sur le disque qui lâche ne sert à rien. Et la rotation qui supprime mérite, elle aussi, un premier passage à blanc.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand lancer le script : `schedule` ou cron ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>La bibliothèque <code>schedule</code> des affiches est agréable à lire, mais elle a une condition souvent tue : <strong>le processus Python doit rester vivant</strong> en permanence. Fermez le terminal, redémarrez la machine, et plus rien ne se lance. L'exemple suivant n'est pas exécuté ici (bibliothèque absente de l'environnement de test, et boucle sans fin par conception) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Exemple non exécuté : schedule n'est pas installé ici, et la boucle\n# doit rester vivante pour que les tâches partent.\nimport schedule\nimport time\n\nschedule.every().day.at(\"03:30\").do(sauvegarde_quotidienne)  # votre fonction\nwhile True:\n    schedule.run_pending()\n    time.sleep(60)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour du quotidien sur Linux, le planificateur du système est plus fiable : cron ou un minuteur systemd relancent le script même après un redémarrage, avec journal — sujet de l'article existant sur la sauvegarde avec cron (<code>shell-scripting-sauvegarde-cron</code>). <code>schedule</code> garde son utilité dans un programme qui roule déjà en continu. Dans les deux cas, pensez au chevauchement : un fichier verrou simple évite deux exécutions simultanées si la sauvegarde de 3 h 30 dure encore à 4 h.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Notifications et presse-papiers : pratiques, mais pas anodins"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>plyer</code> affiche une notification du système; <code>pyperclip</code> lit et écrit le presse-papiers. Les deux dépendent de l'environnement graphique, donc ces exemples sont donnés à titre de syntaxe, sans être exécutés ici :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Exemple non exécuté : notification graphique (plyer), dépend du poste.\nfrom plyer import notification\n\nnotification.notify(title=\"Sauvegarde terminée\",\n                    message=\"Archive vérifiée et restauration testée.\",\n                    timeout=10)"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Exemple non exécuté : presse-papiers graphique (pyperclip).\nimport pyperclip\n\npyperclip.copy(\"Texte à coller ailleurs\")\ntexte_lu = pyperclip.paste()"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche qui notifie <strong>toutes les heures dans une boucle infinie</strong> illustre le piège : sans arrêt, sans journal, sans moyen de savoir si elle roule encore, la boucle devient un processus zombie qu'on tue à la main. Préférez une tâche planifiée par le système, ou une boucle bornée avec arrêt propre (voir les signaux).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le presse-papiers est une <strong>donnée sensible</strong> : mots de passe, adresses, numéros y transitent. Un script qui le lit en arrière-plan ou y dépose un secret sans l'effacer expose ce contenu à toutes les applications du poste. Copiez le nécessaire, effacez après usage, ne journalisez jamais le contenu lu.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Courriel, météo et sites web : les limites"
+   },
+   {
+    "type": "p",
+    "texte": "Trois classiques des affiches, trois cadres à respecter :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Courriel SMTP</strong> : le mot de passe ne va <strong>jamais dans le code</strong>, même « temporairement ». Variable d'environnement ou gestionnaire de secrets, TLS, mot de passe d'application si le fournisseur l'offre. Et ce n'est pas un outil d'envoi en masse : le compte peut être bloqué.</li><li><strong>Météo et API avec <code>requests</code></strong> : toujours un <code>timeout</code>, vérification du statut, respect des limites de l'API. Une clé d'API est un secret : hors du code et hors du dépôt Git.</li><li><strong><code>selenium</code> et <code>pyautogui</code></strong> : piloter navigateur ou souris est fragile (une fenêtre déplacée et tout casse) et peut contrevenir aux <strong>conditions d'utilisation</strong> d'un site, surtout pour contourner connexion, captcha ou limite de débit. API officielle quand elle existe; pilotage d'écran réservé à vos propres applications, en test.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "File de tâches et arrêt propre"
+   },
+   {
+    "type": "p",
+    "texte": "Quand les tâches s'accumulent (étiquettes à imprimer, fichiers à convertir), une file simple avec un travailleur évite de tout lancer en même temps. Ici, un seul travailleur, donc un ordre prévisible :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import queue\nimport threading\n\nfile_taches = queue.Queue()\nresultats = []\n\ndef travailleur():\n    while True:\n        tache = file_taches.get()\n        if tache is None:          # signal d'arrêt de la file\n            file_taches.task_done()\n            break\n        resultats.append(f\"étiquette prête : {tache}\")\n        file_taches.task_done()\n\nfil = threading.Thread(target=travailleur)\nfil.start()\nfor ville in (\"La Sarre\", \"Amos\", \"Rouyn-Noranda\"):\n    file_taches.put(ville)\nfile_taches.put(None)\nfil.join()\nprint(resultats)\n# ['étiquette prête : La Sarre', 'étiquette prête : Amos',\n#  'étiquette prête : Rouyn-Noranda']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et pour arrêter un programme long sans le brutaliser, on intercepte les signaux : Ctrl+C (<code>SIGINT</code>) ou la demande d'arrêt du système (<code>SIGTERM</code>) posent un drapeau, et la boucle principale termine le travail en cours, ferme les fichiers, puis sort. L'exemple envoie le signal à lui-même pour montrer le mécanisme sans boucle infinie :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import signal\n\narret_demande = False\n\ndef gestionnaire(signum, frame):\n    global arret_demande\n    arret_demande = True\n\nsignal.signal(signal.SIGTERM, gestionnaire)\nsignal.raise_signal(signal.SIGTERM)   # en vrai : Ctrl+C ou arrêt du système\nprint(\"arrêt demandé, on termine proprement :\", arret_demande)\n# arrêt demandé, on termine proprement : True"
+   },
+   {
+    "type": "p",
+    "texte": "Le gestionnaire doit rester minuscule : poser un drapeau, rien de plus. Le nettoyage (fermer l'archive, écrire le journal, libérer le verrou) se fait dans le code normal, pas dans le gestionnaire."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>argparse</code> pour les options, <code>--dry-run</code> avant tout renommage, nettoyage ou rotation.</li><li>Suppression seulement après liste affichée, âge vérifié et confirmation explicite; quarantaine plutôt que <code>unlink()</code> pour l'important.</li><li><code>shutil.disk_usage</code> et <code>psutil</code> pour regarder avant d'agir; on ne tue pas un processus au nom.</li><li><code>subprocess</code> en liste d'arguments, avec <code>timeout</code>, jamais <code>shell=True</code> sur une saisie.</li><li>Sauvegarde = zip + empreinte SHA-256 + rotation + <strong>restauration testée</strong>, avec une copie hors du disque.</li><li><code>schedule</code> exige un processus vivant; pour du quotidien, cron ou systemd (voir l'article sur la sauvegarde avec cron).</li><li>Notifications sans boucle infinie incontrôlée; presse-papiers = données sensibles, à effacer après usage.</li><li>Secrets (SMTP, clés d'API) hors du code; pas d'automatisation contre les conditions d'un site.</li><li>File de tâches pour séquencer, signaux pour arrêter proprement.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-cache-lru-cache-performance",
   "titre": "Python : cache, imports paresseux et réflexes de senior",
   "resume": "Mettre en cache avec lru_cache sans se tirer dans le pied, imports paresseux de Python 3.15 (PEP 810), et les onze réflexes de senior — avec leurs limites.",
@@ -8206,6 +8446,156 @@
    {
     "type": "html",
     "html": "<ul><li>Tutoriel officiel, structures de données : <a href=\"https://docs.python.org/fr/3/tutorial/datastructures.html\">https://docs.python.org/fr/3/tutorial/datastructures.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-chiffrement-fernet",
+  "titre": "Python : chiffrer des fichiers avec Fernet, et gérer la clé",
+  "resume": "Le chiffre de César est un jouet, le hachage n'est pas du chiffrement, et Fernet (bibliothèque `cryptography`) chiffre pour vrai — à condition de gérer la clé : fichier en permissions 600 ou variable d'environnement, jamais dans le code ni dans Git, dérivation depuis un mot de passe avec PBKDF2 et sel, rotation avec `MultiFernet`, et ce qui arrive quand on perd la clé.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "sécurité",
+   "chiffrement",
+   "fernet",
+   "cryptography",
+   "clé",
+   "pbkdf2"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Chiffrer un fichier en Python, c'est facile : trois lignes avec la bonne bibliothèque. Le vrai sujet, c'est la clé. Une clé perdue, et les données sont perdues avec elle; une clé publiée dans un dépôt Git, et le chiffrement ne sert plus à rien. Cet article fait le tour : ce qui n'est pas du chiffrement (César, le hachage), Fernet pour chiffrer pour vrai, et les façons raisonnables de conserver, dériver et renouveler la clé. Les exemples génèrent des clés fictives et ne les affichent jamais."
+   },
+   {
+    "type": "h2",
+    "texte": "Le chiffre de César : un jouet, pas du chiffrement"
+   },
+   {
+    "type": "p",
+    "texte": "On voit encore des affiches présenter le décalage de César — chaque lettre remplacée par celle 2 positions plus loin — comme de l'« encryption », parfois emballé dans une classe bien propre. La présentation orientée objet ne change rien au fond : il n'existe que 25 décalages possibles, et on les essaie tous en une fraction de seconde."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def decaler(texte, n):\n    resultat = []\n    for caractere in texte:\n        if \"a\" <= caractere <= \"z\":\n            resultat.append(chr((ord(caractere) - ord(\"a\") + n) % 26 + ord(\"a\")))\n        else:\n            resultat.append(caractere)  # espaces et ponctuation inchangés\n    return \"\".join(resultat)\n\nmessage = \"rendez vous a la sarre\"\nchiffre = decaler(message, 2)\nprint(chiffre)\n# tgpfgb xqwu c nc ucttg\nprint(decaler(chiffre, -2) == message)\n# True\n\n# Force brute : les 25 décalages possibles, et le message réapparaît.\nessais = [decaler(chiffre, -n) for n in range(26)]\nprint(\"message retrouvé par force brute :\", message in essais)\n# message retrouvé par force brute : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même sans force brute, la fréquence des lettres trahit le décalage : en français, le « e » est partout, et sa version décalée ressort dans le texte chiffré. César est un excellent exercice de programmation et un morceau d'histoire; pour protéger quoi que ce soit, c'est zéro. Même verdict pour les variantes maison : XOR avec un mot de passe répété, inversion de chaîne, encodage base64 (ce n'est même pas un chiffrement, juste un encodage que tout le monde peut défaire). <strong>On n'invente pas son chiffrement</strong> : on prend un outil éprouvé.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Hachage ≠ chiffrement"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autre confusion fréquente : <code>hashlib.sha256</code> ne chiffre pas, il produit une <strong>empreinte</strong> à sens unique. Même entrée, même empreinte; mais il n'existe aucune fonction inverse pour retrouver l'entrée — c'est fait exprès.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import hashlib\n\nempreinte = hashlib.sha256(\"phrase fictive pour l'exemple\".encode()).hexdigest()\nprint(\"longueur de l'empreinte hexadécimale :\", len(empreinte))\n# longueur de l'empreinte hexadécimale : 64\nprint(\"même entrée, même empreinte :\",\n      hashlib.sha256(\"phrase fictive pour l'exemple\".encode()).hexdigest()\n      == empreinte)\n# même entrée, même empreinte : True"
+   },
+   {
+    "type": "p",
+    "texte": "Le hachage sert à vérifier (intégrité d'un fichier, comparaison d'un code), pas à conserver un secret récupérable. Et pour les mots de passe, SHA-256 seul est même un mauvais choix : il est trop rapide, donc facile à attaquer par force brute. On prend alors un algorithme lent et salé, conçu pour ça — Argon2, bcrypt ou PBKDF2, qu'on reverra plus bas. Règle simple : si on doit pouvoir relire l'original, c'est du chiffrement; si on doit seulement vérifier, c'est du hachage."
+   },
+   {
+    "type": "h2",
+    "texte": "Fernet : chiffrer pour vrai, en mémoire d'abord"
+   },
+   {
+    "type": "html",
+    "html": "<p>Fernet fait partie de la bibliothèque <code>cryptography</code> (<code>pip install cryptography</code>). C'est une « recette » complète et éprouvée : AES-128 en mode CBC pour la confidentialité, HMAC-SHA256 pour détecter toute modification, vecteur d'initialisation aléatoire à chaque chiffrement, et horodatage intégré. On n'a aucun de ces choix à faire soi-même — c'est exactement l'intérêt.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from cryptography.fernet import Fernet, InvalidToken\n\ncle = Fernet.generate_key()  # fictive, générée; jamais affichée\nprint(\"longueur de la clé :\", len(cle))\n# longueur de la clé : 44\n\nfernet = Fernet(cle)\nclair = \"Rendez-vous à La Sarre à 9 h.\".encode()\njeton = fernet.encrypt(clair)\nprint(\"le jeton diffère du texte clair :\", jeton != clair)\n# le jeton diffère du texte clair : True\nprint(\"aller-retour identique :\", fernet.decrypt(jeton) == clair)\n# aller-retour identique : True\nprint(\"deux chiffrements du même texte diffèrent :\",\n      fernet.encrypt(clair) != jeton)\n# deux chiffrements du même texte diffèrent : True\n\n# Un seul caractère modifié dans le jeton : rejeté, pas déchiffré de travers.\nmodifie = bytearray(jeton)\nmilieu = len(modifie) // 2\nmodifie[milieu] = ord(\"A\") if modifie[milieu] != ord(\"A\") else ord(\"B\")\ntry:\n    fernet.decrypt(bytes(modifie))\n    print(\"jeton modifié accepté : True\")\nexcept InvalidToken:\n    print(\"jeton modifié rejeté (InvalidToken) : True\")\n# jeton modifié rejeté (InvalidToken) : True\n\n# Mauvaise clé : même rejet, sans indice sur la cause.\ntry:\n    Fernet(Fernet.generate_key()).decrypt(jeton)\n    print(\"mauvaise clé acceptée : True\")\nexcept InvalidToken:\n    print(\"mauvaise clé rejetée (InvalidToken) : True\")\n# mauvaise clé rejetée (InvalidToken) : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois comportements à retenir : le même texte chiffré deux fois donne deux jetons différents (l'IV aléatoire), donc on ne peut pas deviner qu'un fichier contient deux fois la même chose; toute modification du jeton est détectée (<code>InvalidToken</code>) au lieu de produire un déchiffrement silencieusement faux; et une mauvaise clé donne exactement la même erreur qu'un jeton trafiqué — impossible de distinguer, c'est voulu. Petit bonus : <code>decrypt(jeton, ttl=3600)</code> refuse les jetons de plus d'une heure, pratique pour des liens temporaires.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Chiffrer un fichier, et où mettre la clé"
+   },
+   {
+    "type": "html",
+    "html": "<p>En pratique, on chiffre des fichiers. La clé, elle, doit vivre <strong>ailleurs</strong> que dans le code : un fichier séparé en permissions <code>600</code> (lisible par le propriétaire seulement), une variable d'environnement, ou un gestionnaire de secrets. Jamais en dur dans le script, jamais dans Git — un dépôt, même privé, se clone, se sauvegarde et se partage; la clé y reste pour toujours dans l'historique.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\nfrom pathlib import Path\n\nfrom cryptography.fernet import Fernet\n\n# La clé de l'exemple précédent; en vrai, elle est générée une seule fois\n# puis conservée. O_EXCL refuse d'écraser une clé existante par accident.\nfd = os.open(\"cle.key\", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)\nwith os.fdopen(fd, \"wb\") as fichier_cle:\n    fichier_cle.write(cle)\nprint(\"permissions de cle.key :\",\n      oct(Path(\"cle.key\").stat().st_mode & 0o777))\n# permissions de cle.key : 0o600\n\nPath(\"notes.txt\").write_text(\"Liste de colis pour Amos et La Sarre.\\n\",\n                             encoding=\"utf-8\")\nclair = Path(\"notes.txt\").read_bytes()\njeton = Fernet(cle).encrypt(clair)\nPath(\"notes.txt.fernet\").write_bytes(jeton)\n\n# Comme un autre lancement du programme : relire la clé, déchiffrer.\ncle_relue = Path(\"cle.key\").read_bytes()\ndechiffre = Fernet(cle_relue).decrypt(Path(\"notes.txt.fernet\").read_bytes())\nPath(\"notes-dechiffre.txt\").write_bytes(dechiffre)\nprint(\"aller-retour identique :\", dechiffre == clair)\n# aller-retour identique : True\nprint(\"taille clair / chiffré :\", len(clair), \"/\", len(jeton))\n# taille clair / chiffré : 38 / 140"
+   },
+   {
+    "type": "p",
+    "texte": "La gestion de clé, en pratique :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Variable d'environnement</strong> : <code>cle = os.environ[\"CLE_FERNET\"].encode()</code> — pratique sur un serveur, à condition que l'environnement lui-même soit protégé (fichier de service en 600, pas un <code>.env</code> commité dans Git; ajoutez <code>.env</code> et <code>*.key</code> au <code>.gitignore</code> dès le départ).</li><li><strong>Permissions 600</strong> : sur Linux, comme ci-dessus. Sur Windows, ce sont les ACL qui comptent; le principe reste : seul le compte qui roule le programme peut lire la clé.</li><li><strong>Séparation</strong> : la clé à côté du fichier chiffré, dans la même sauvegarde, c'est un cadenas avec la clé scotchée dessus. Sauvegardez la clé ailleurs (gestionnaire de mots de passe, support hors ligne) et les fichiers chiffrés où vous voulez.</li><li><strong>Sauvegarde de la clé</strong> : sans elle, les données sont définitivement illisibles — il n'y a pas de « mot de passe oublié ». C'est le prix d'un vrai chiffrement, et la raison de tester la restauration avant d'en avoir besoin.</li><li><strong>L'original en clair</strong> : chiffrer crée une copie; <code>notes.txt</code> existe toujours. Décidez consciemment de le supprimer, en sachant qu'une suppression ordinaire sur un SSD ne garantit pas l'effacement physique.</li><li><strong>Gros fichiers</strong> : Fernet travaille en mémoire, tout d'un bloc. Pour des gigaoctets ou du flux continu, il faut un outil de chiffrement en flux (par exemple <code>age</code> ou libsodium); Fernet vise les petits fichiers, les jetons et les secrets d'application.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Dériver la clé d'un mot de passe : PBKDF2 et le sel"
+   },
+   {
+    "type": "html",
+    "html": "<p>Parfois, on ne veut pas conserver de clé : on veut un mot de passe tapé par l'utilisateur. On ne peut pas utiliser le mot de passe tel quel comme clé Fernet (mauvaise longueur, faible entropie). On le <strong>dérive</strong> avec PBKDF2 : un sel aléatoire unique par fichier, et des centaines de milliers d'itérations pour ralentir chaque essai de force brute. Le sel n'est pas secret : on le stocke en tête du fichier chiffré.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import base64\nimport os\nfrom pathlib import Path\n\nfrom cryptography.fernet import Fernet, InvalidToken\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC\n\ndef deriver_cle(mot_de_passe, sel):\n    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=sel,\n                     iterations=600_000)  # recommandation OWASP pour SHA-256\n    return base64.urlsafe_b64encode(kdf.derive(mot_de_passe.encode()))\n\n# Fictif pour l'exemple; en vrai, on le demande avec getpass.getpass(),\n# jamais en dur dans le code.\nmot_de_passe = \"phrase de passe fictive pour l'exemple\"\nsel = os.urandom(16)  # unique par fichier, pas secret\njeton = Fernet(deriver_cle(mot_de_passe, sel)).encrypt(clair)\nPath(\"coffre.bin\").write_bytes(sel + jeton)  # sel en tête, puis le jeton\n\ncontenu = Path(\"coffre.bin\").read_bytes()\nsel_relu, jeton_relu = contenu[:16], contenu[16:]\nprint(\"déchiffré avec le bon mot de passe :\",\n      Fernet(deriver_cle(mot_de_passe, sel_relu)).decrypt(jeton_relu) == clair)\n# déchiffré avec le bon mot de passe : True\n\ntry:\n    Fernet(deriver_cle(\"mauvais mot de passe fictif\", sel_relu)).decrypt(jeton_relu)\n    print(\"mauvais mot de passe accepté : True\")\nexcept InvalidToken:\n    print(\"mauvais mot de passe rejeté (InvalidToken) : True\")\n# mauvais mot de passe rejeté (InvalidToken) : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Points de vigilance : le sel doit être différent pour chaque fichier (sinon, un même mot de passe donne la même clé partout et un seul craquage ouvre tout); dans un vrai format de fichier, on stocke aussi le nombre d'itérations avec le sel, pour pouvoir l'augmenter plus tard sans casser les anciens fichiers; et PBKDF2 ralentit l'attaque, mais un mot de passe faible reste faible — l'attaquant qui a le fichier essaie hors ligne, sans limite de tentatives. Une longue phrase de passe fait toute la différence. (Scrypt et Argon2id sont les alternatives modernes, aussi offertes par <code>cryptography</code> pour Scrypt.)</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Renouveler la clé : MultiFernet"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une clé qui a peut-être fuité, ou simplement vieille, se remplace. <code>MultiFernet</code> accepte une liste de clés : la première chiffre, toutes peuvent déchiffrer. On peut donc relire les anciens jetons et les réécrire sous la nouvelle clé avec <code>rotate</code>, sans jamais passer par le texte clair sur disque.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from cryptography.fernet import Fernet, MultiFernet\n\nancienne_cle = Fernet.generate_key()   # fictives, générées pour l'exemple\nnouvelle_cle = Fernet.generate_key()\njeton_ancien = Fernet(ancienne_cle).encrypt(clair)\n\nmulti = MultiFernet([Fernet(nouvelle_cle), Fernet(ancienne_cle)])\nprint(\"ancien jeton encore lisible :\",\n      multi.decrypt(jeton_ancien) == clair)\n# ancien jeton encore lisible : True\n\njeton_renouvele = multi.rotate(jeton_ancien)  # réécrit sous la nouvelle clé\nprint(\"jeton renouvelé lisible avec la nouvelle clé seule :\",\n      Fernet(nouvelle_cle).decrypt(jeton_renouvele) == clair)\n# jeton renouvelé lisible avec la nouvelle clé seule : True"
+   },
+   {
+    "type": "p",
+    "texte": "La procédure complète : générer la nouvelle clé, déployer avec les deux clés, renouveler tous les jetons, vérifier, puis détruire l'ancienne clé. Tant que l'ancienne clé existe quelque part, les anciennes copies des jetons restent lisibles — la rotation protège l'avenir, pas les copies déjà parties."
+   },
+   {
+    "type": "h2",
+    "texte": "Quand Fernet suffit, et quand non"
+   },
+   {
+    "type": "html",
+    "html": "<p>Fernet est le bon outil quand le même programme (ou la même personne) chiffre et déchiffre : secrets d'application, petits fichiers personnels, jetons temporaires. C'est du chiffrement symétrique : qui a la clé peut tout lire et tout écrire, il n'y a pas de notion de destinataire. Pour envoyer un fichier chiffré à quelqu'un d'autre sans partager de secret au préalable, il faut du chiffrement asymétrique (clé publique/privée, comme <code>age</code> ou GPG) — autre sujet. Et Fernet ne cache ni le nom du fichier, ni sa taille approximative, ni la date du jeton : le contenu est protégé, pas les métadonnées.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour expérimenter sans écrire de code, j'ai un petit espace générateur/chiffrement qui permet d'essayer ce genre d'opération dans le navigateur. Utile pour comprendre et dépanner — mais en toute honnêteté, pour de vrais fichiers, je préfère le script local ci-dessus : la clé ne quitte pas la machine, et je sais exactement où elle est rangée. C'est d'ailleurs la règle générale : ne collez jamais un vrai secret dans un outil en ligne quelconque."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>César, XOR maison, base64 : des jouets ou des encodages, pas du chiffrement. On n'invente pas son algorithme.</li><li>Hachage pour vérifier, chiffrement pour relire; pour les mots de passe, un algorithme lent et salé (Argon2, bcrypt, PBKDF2), pas SHA-256 seul.</li><li>Fernet (<code>cryptography</code>) : AES + HMAC, IV aléatoire, <code>InvalidToken</code> si on touche au jeton ou si la clé est mauvaise.</li><li>La clé est le vrai secret : fichier en 600 ou variable d'environnement, jamais dans le code ni dans Git, sauvegardée séparément des données.</li><li>Perte de clé = données perdues. Tester la restauration avant d'en avoir besoin.</li><li>Mot de passe plutôt que clé : PBKDF2 (600 000 itérations) + sel unique stocké en tête du fichier; une longue phrase de passe reste indispensable.</li><li>Rotation : <code>MultiFernet</code> + <code>rotate</code>, puis destruction de l'ancienne clé une fois tout renouvelé.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -10399,6 +10789,194 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-secrets-mots-de-passe",
+  "titre": "Python : le module secrets, mots de passe et jetons sans se tromper",
+  "resume": "Pourquoi `random` ne suffit pas pour la sécurité et comment utiliser le module `secrets` : `token_hex`, `token_urlsafe`, `randbelow`, `choice`, mots de passe de 16 caractères et plus ou phrases de passe, comparaison en temps constant avec `compare_digest`, empreinte SHA-256 d'un fichier pour l'intégrité, et stockage de mots de passe avec PBKDF2 et sel unique — jamais SHA-256 seul ni MD5. Avec les limites des captchas maison.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "secrets",
+   "mots de passe",
+   "jetons",
+   "hachage",
+   "sécurité"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Générer un mot de passe, un jeton de réinitialisation, un code de vérification : les affiches montrent ces recettes en quelques lignes, souvent avec <code>random</code>. Le problème, c'est que <code>random</code> est fait pour les jeux et les simulations, pas pour la sécurité. Python a un module dédié, <code>secrets</code>, et la différence n'est pas un détail.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Règle de cet article : les exemples affichent des <strong>longueurs et des booléens</strong>, jamais les valeurs générées. Un vrai jeton ne se montre pas, même dans un article de blog.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "`random` ou `secrets` : pas le même travail"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>random</code> utilise un générateur pseudo-aléatoire rapide et <strong>prévisible</strong> : connaissant assez de sorties, on peut reconstruire la suite. C'est parfait pour mélanger un jeu de cartes dans un programme de démonstration, inacceptable pour un mot de passe. <code>secrets</code> puise dans la source d'aléatoire du système d'exploitation, conçue pour être imprévisible.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Jeux, simulations, échantillons statistiques : <code>random</code>.</li><li>Mots de passe, jetons, codes, sels de hachage : <code>secrets</code>, toujours.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Jetons : `token_hex`, `token_urlsafe`, `token_bytes`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois fonctions, trois formats, et un piège classique : l'argument est un nombre d'<strong>octets</strong>, pas de caractères.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import secrets\n\njeton_hex = secrets.token_hex(16)        # 16 octets -> 32 caractères hexadécimaux\njeton_url = secrets.token_urlsafe(32)    # 32 octets -> texte sûr pour une URL\njeton_brut = secrets.token_bytes(32)     # 32 octets bruts\n\nprint(\"longueur token_hex(16) :\", len(jeton_hex))\nprint(\"longueur token_urlsafe(32) :\", len(jeton_url))\nprint(\"longueur token_bytes(32) :\", len(jeton_brut))\n# longueur token_hex(16) : 32\n# longueur token_urlsafe(32) : 43\n# longueur token_bytes(32) : 32"
+   },
+   {
+    "type": "html",
+    "html": "<p>Comment choisir la taille : 16 octets, c'est 128 bits d'entropie; 32 octets, 256 bits. Pour un jeton de session ou un lien de réinitialisation de mot de passe, 32 octets est un bon défaut. <code>token_urlsafe</code> convient aux URL et aux courriels (aucun caractère à encoder); <code>token_hex</code> est lisible et facile à copier; <code>token_bytes</code> sert quand on reste en binaire, par exemple pour un sel.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux autres fonctions utiles : <code>secrets.randbelow(n)</code> donne un entier entre 0 et n−1, et <code>secrets.choice(sequence)</code> choisit un élément — ce sont les remplaçants directs de <code>random.randint</code> et <code>random.choice</code> quand la sécurité compte.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(\"randbelow(100) dans [0, 100) :\", 0 <= secrets.randbelow(100) < 100)\nprint(\"choice donne 1 caractère :\", len(secrets.choice(\"abcXYZ012\")) == 1)\n# randbelow(100) dans [0, 100) : True\n# choice donne 1 caractère : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un jeton ne vit pas éternellement : on lui donne une <strong>expiration</strong>, on peut le <strong>révoquer</strong>, on le transmet en HTTPS, on ne le met pas dans un journal, et pour un lien de réinitialisation, on stocke côté serveur une empreinte du jeton plutôt que le jeton lui-même — si la base fuit, les liens ne sont pas utilisables tels quels.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Générer un mot de passe : 16 caractères et plus, classes garanties"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche du générateur propose 12 caractères. C'est un plancher, pas une cible : pour un mot de passe généré et conservé dans un gestionnaire, visez <strong>16 caractères et plus</strong>. Détail que les recettes simples ratent : tirer au hasard dans tout l'alphabet ne garantit pas qu'il y aura un chiffre ou un symbole. On force donc un caractère de chaque classe, on complète, puis on mélange.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import string\n\ndef generer_mot_de_passe(longueur=16):\n    classes = [string.ascii_lowercase, string.ascii_uppercase,\n               string.digits, string.punctuation]\n    alphabet = \"\".join(classes)\n    caracteres = [secrets.choice(classe) for classe in classes]\n    caracteres += [secrets.choice(alphabet)\n                   for _ in range(longueur - len(classes))]\n    secrets.SystemRandom().shuffle(caracteres)\n    return \"\".join(caracteres)\n\nmot_de_passe = generer_mot_de_passe(16)\nprint(\"longueur :\", len(mot_de_passe))\nprint(\"contient minuscule, majuscule, chiffre, symbole :\",\n      any(c in string.ascii_lowercase for c in mot_de_passe),\n      any(c in string.ascii_uppercase for c in mot_de_passe),\n      any(c in string.digits for c in mot_de_passe),\n      any(c in string.punctuation for c in mot_de_passe))\n# longueur : 16\n# contient minuscule, majuscule, chiffre, symbole : True True True True"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'alternative lisible : la <strong>phrase de passe</strong>, plusieurs mots tirés au hasard dans une grande liste. Cinq ou six mots d'une liste de plusieurs milliers (comme les listes de type EFF, environ 7 776 mots) donnent une phrase longue, facile à taper et difficile à deviner. La liste ci-dessous est une démonstration minuscule — <strong>ne l'utilisez pas pour un vrai mot de passe</strong>, elle n'a pas assez de mots.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "mots_demo = [\"riviere\", \"neige\", \"camion\", \"foret\", \"pont\",\n             \"hiver\", \"route\", \"lac\", \"vent\", \"bois\"]  # démo seulement !\nphrase = \"-\".join(secrets.choice(mots_demo) for _ in range(5))\nprint(\"nombre de mots dans la phrase :\", len(phrase.split(\"-\")))\n# nombre de mots dans la phrase : 5"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans les deux cas : un mot de passe <strong>unique par service</strong>, conservé dans un gestionnaire de mots de passe, avec la double authentification quand elle est offerte. Un générateur, même parfait, ne sert à rien si le même mot de passe protège le courriel, la banque et le forum.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "« Force » d'un mot de passe : la longueur d'abord"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les vérificateurs de force des affiches comptent souvent les classes de caractères : une majuscule, un chiffre, un symbole, et le mot de passe serait « fort ». C'est trompeur. Un mot de passe court avec toutes les classes reste court, et les substitutions prévisibles (un <code>0</code> pour un <code>o</code>, un <code>!</code> à la fin) n'ajoutent presque rien. Ce qui compte le plus, c'est la <strong>longueur</strong>, l'unicité, et le fait de ne pas figurer dans les listes de mots de passe connus et divulgués.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "MOTS_DE_PASSE_CONNUS = {\"motdepasse\", \"123456\", \"qwerty\", \"admin\"}\n\ndef evaluer(mot_de_passe):\n    if mot_de_passe.lower() in MOTS_DE_PASSE_CONNUS:\n        return \"à refuser : mot de passe connu\"\n    if len(mot_de_passe) < 12:\n        return \"trop court\"\n    if len(mot_de_passe) < 16:\n        return \"acceptable, plus long serait mieux\"\n    return \"long : bon point de départ\"\n\nprint(evaluer(\"court\"))\nprint(evaluer(\"une phrase longue et unique\"))\n# trop court\n# long : bon point de départ"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour une estimation plus sérieuse, la bibliothèque <code>zxcvbn</code> modélise les motifs que les attaquants essaient (mots du dictionnaire, dates, suites de clavier) au lieu de compter les classes. Et côté interface — l'affiche montre un vérificateur en Tkinter — les règles ne changent pas : champ masqué, aucun journal du mot de passe saisi, rien d'envoyé sur le réseau pour « vérifier », et prudence avec le presse-papiers si on y copie le résultat.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comparer un jeton : `compare_digest`, pas `==`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Comparer deux chaînes avec <code>==</code> s'arrête au premier caractère différent : le temps de réponse révèle, en théorie, combien de caractères initiaux étaient bons. <code>secrets.compare_digest</code> compare en temps constant, sans cette fuite.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "jeton_attendu = secrets.token_urlsafe(32)\nprint(\"bon jeton accepté :\", secrets.compare_digest(jeton_attendu, jeton_attendu))\nprint(\"mauvais jeton refusé :\",\n      not secrets.compare_digest(jeton_attendu, secrets.token_urlsafe(32)))\n# bon jeton accepté : True\n# mauvais jeton refusé : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est la comparaison à utiliser pour les jetons, les codes de vérification et les empreintes de mots de passe stockées. Les deux valeurs doivent être du même type : deux chaînes ASCII ou deux objets <code>bytes</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Hacher un fichier : SHA-256 pour l'intégrité"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche de hachage a raison sur la méthode : on lit le fichier <strong>par blocs</strong> pour ne pas le charger entièrement en mémoire, et SHA-256 est le bon choix. MD5, présenté comme « moins sécuritaire », l'est au point d'être à proscrire pour la sécurité : des collisions s'y fabriquent facilement. Il ne reste acceptable que pour des empreintes non sensibles, et encore, SHA-256 fait aussi bien.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import hashlib\nfrom pathlib import Path\n\ndef empreinte_fichier(chemin):\n    h = hashlib.sha256()\n    with open(chemin, \"rb\") as f:\n        for bloc in iter(lambda: f.read(64 * 1024), b\"\"):\n            h.update(bloc)\n    return h.hexdigest()\n\ndocument = Path(\"document-demo.txt\")\ndocument.write_text(\"Liste de colis pour La Sarre\\n\", encoding=\"utf-8\")\navant = empreinte_fichier(document)\ndocument.write_text(\"Liste de colis pour La Sarre !\\n\", encoding=\"utf-8\")\napres = empreinte_fichier(document)\nprint(\"longueur de l'empreinte :\", len(avant))\nprint(\"un caractère changé, empreinte différente :\", avant != apres)\n# longueur de l'empreinte : 64\n# un caractère changé, empreinte différente : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est un contrôle d'<strong>intégrité</strong> : le fichier téléchargé ou sauvegardé est-il identique à l'original ? L'empreinte ne chiffre rien et ne prouve pas qui a produit le fichier — pour ça, il faudrait une signature.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Stocker un mot de passe : ce n'est pas un hachage de fichier"
+   },
+   {
+    "type": "html",
+    "html": "<p>Voici la confusion la plus coûteuse des affiches : un SHA-256 rapide est parfait pour un fichier, mais <strong>mauvais pour un mot de passe</strong>, parce qu'un attaquant qui vole la base peut essayer des milliards de candidats par seconde. Le stockage de mots de passe exige une fonction <strong>lente exprès</strong>, avec un <strong>sel unique</strong> par mot de passe : PBKDF2 et <code>scrypt</code> sont dans la bibliothèque standard; <code>argon2</code> (bibliothèque externe) est l'autre choix moderne. Jamais SHA-256 seul, jamais MD5, jamais de chiffrement réversible.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import base64\n\ndef hacher_mot_de_passe(mot_de_passe, iterations=600_000):\n    sel = secrets.token_bytes(16)   # sel unique, pas secret, stocké avec l'empreinte\n    empreinte = hashlib.pbkdf2_hmac(\n        \"sha256\", mot_de_passe.encode(\"utf-8\"), sel, iterations)\n    return \"$\".join([\n        \"pbkdf2-sha256\", str(iterations),\n        base64.b64encode(sel).decode(\"ascii\"),\n        base64.b64encode(empreinte).decode(\"ascii\"),\n    ])\n\ndef verifier_mot_de_passe(mot_de_passe, stocke):\n    _, iterations, sel_b64, empreinte_b64 = stocke.split(\"$\")\n    calculee = hashlib.pbkdf2_hmac(\n        \"sha256\", mot_de_passe.encode(\"utf-8\"),\n        base64.b64decode(sel_b64), int(iterations))\n    return secrets.compare_digest(\n        calculee, base64.b64decode(empreinte_b64))\n\n# Valeur de démonstration seulement : en vrai, le mot de passe vient\n# de l'utilisateur, jamais du code.\nstocke = hacher_mot_de_passe(\"phrase de démonstration non secrète\")\nprint(\"bon mot de passe accepté :\",\n      verifier_mot_de_passe(\"phrase de démonstration non secrète\", stocke))\nprint(\"mauvais mot de passe refusé :\",\n      not verifier_mot_de_passe(\"autre chose\", stocke))\n# bon mot de passe accepté : True\n# mauvais mot de passe refusé : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ce qu'il faut retenir de l'exemple : le sel est <strong>unique par mot de passe</strong> (deux utilisateurs avec le même mot de passe ont des empreintes différentes, et les tables précalculées ne servent à rien), il est stocké en clair à côté de l'empreinte — ce n'est pas un secret — et le nombre d'itérations se conserve aussi, pour pouvoir l'augmenter avec le temps. Les 600 000 itérations suivent la recommandation actuelle pour PBKDF2-HMAC-SHA256; réglez la lenteur pour qu'une vérification prenne une fraction de seconde sur votre machine. <code>hashlib.scrypt</code> et <code>argon2</code> demandent en plus de la mémoire, ce qui gêne encore plus les attaques massives. Et le mot de passe en clair ne se journalise pas, ne se stocke pas, et ne transite qu'en HTTPS.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Captcha maison : les limites à connaître"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche captcha génère un texte avec <code>random.choice</code>. Premier correctif : <code>secrets.choice</code>, comme partout ici. Mais le vrai problème est ailleurs : un captcha maison est souvent contourné par la reconnaissance optique moderne, il peut exclure les personnes malvoyantes ou avec un lecteur d'écran, et il ne vaut rien si la vérification se fait <strong>dans le navigateur</strong> — l'attaquant lit simplement la réponse dans la page. Le minimum, si on en fait un : génération et vérification <strong>côté serveur</strong>, expiration courte, usage unique, nombre d'essais limité, et une alternative accessible.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import time\n\nALPHABET_CAPTCHA = \"ABCDEFGHJKLMNPQRSTUVWXYZ23456789\"  # sans 0/O, 1/I ambigus\n\ndef nouveau_captcha(duree_secondes=120, maintenant=None):\n    texte = \"\".join(secrets.choice(ALPHABET_CAPTCHA) for _ in range(6))\n    expiration = (time.time() if maintenant is None else maintenant) + duree_secondes\n    return texte, expiration\n\ndef captcha_valide(reponse, texte, expiration, maintenant):\n    return (maintenant <= expiration\n            and secrets.compare_digest(reponse.upper(), texte))\n\ntexte, expiration = nouveau_captcha(maintenant=1_000.0)\nprint(\"longueur du captcha :\", len(texte))\nprint(\"réponse correcte à temps :\", captcha_valide(texte, texte, expiration, 1_060.0))\nprint(\"réponse correcte mais expirée :\",\n      captcha_valide(texte, texte, expiration, 2_000.0))\n# longueur du captcha : 6\n# réponse correcte à temps : True\n# réponse correcte mais expirée : False"
+   },
+   {
+    "type": "p",
+    "texte": "En pratique, pour un site public, un service spécialisé ou des mesures moins intrusives (limitation de débit, pot de miel, vérification du courriel) protègent mieux qu'un captcha maison, sans punir les visiteurs légitimes d'Abitibi-Ouest ou d'ailleurs."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Sécurité = module <code>secrets</code>; <code>random</code> reste pour les jeux et les simulations.</li><li>L'argument des <code>token_*</code> est en octets : 32 octets pour un jeton sérieux, expiration et révocation prévues.</li><li>Mot de passe généré : 16 caractères et plus, classes garanties, ou phrase de passe de 5–6 mots d'une grande liste; unique par service, dans un gestionnaire, double authentification activée.</li><li>Force d'un mot de passe : longueur et unicité d'abord, pas les règles de composition; <code>zxcvbn</code> pour estimer sérieusement.</li><li>Comparaisons de jetons et d'empreintes avec <code>compare_digest</code>, jamais <code>==</code>.</li><li>SHA-256 par blocs pour l'intégrité d'un fichier; MD5 à proscrire pour la sécurité.</li><li>Stockage de mots de passe : PBKDF2, <code>scrypt</code> ou <code>argon2</code>, sel unique par mot de passe, fonction lente exprès — jamais un hachage rapide seul.</li><li>Captcha maison : <code>secrets</code>, vérification côté serveur, expiration, usage unique, alternative accessible — ou mieux, un service spécialisé.</li><li>Aucune valeur de jeton ou de mot de passe dans le code, les journaux… ou les articles de blog.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-dictionnaires-approfondi",
   "titre": "Python : les dictionnaires en profondeur",
   "resume": "Neuvième article de la série Python : dictionnaires au-delà des bases — get et setdefault, fusion, compréhensions, imbrication, et les cousins Counter et defaultdict pour compter et regrouper.",
@@ -12154,6 +12732,380 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-totp-otp-double-authentification",
+  "titre": "Python : OTP et TOTP, la double authentification expliquée",
+  "resume": "Deux cousins souvent confondus : l'OTP envoyé par courriel ou SMS (génération avec `secrets`, expiration, tentatives limitées, stockage haché) et le TOTP des applications d'authentification (`pyotp`, enrôlement par QR, fenêtre de 30 secondes), plus une implémentation TOTP en bibliothèque standard vérifiée avec un vecteur de test de la RFC 6238.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "sécurité",
+   "otp",
+   "totp",
+   "double authentification",
+   "pyotp",
+   "2fa"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Un mot de passe volé ne devrait pas suffire pour ouvrir un compte. C'est le rôle du deuxième facteur : après le mot de passe, on demande une preuve supplémentaire, en général un code à 6 chiffres. Deux mécanismes portent presque le même nom et on les confond souvent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>OTP</strong> (<em>one-time password</em>) : le serveur génère un code, l'envoie par courriel ou SMS, et l'utilisateur le recopie. Le code ne sert qu'une fois.</li><li><strong>TOTP</strong> (<em>time-based one-time password</em>, RFC 6238) : une application d'authentification sur le téléphone et le serveur calculent le même code, chacun de leur côté, à partir d'un secret partagé et de l'heure. Rien n'est envoyé.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Dans les deux cas, le code affiché n'est que la partie visible. La sécurité se joue dans les détails : génération imprévisible, expiration courte, tentatives limitées, et surtout ne jamais laisser traîner les secrets. On voit circuler des affiches de code où le secret TOTP, le code du moment et le QR d'enrôlement sont affichés en clair à l'écran : quiconque voit cette image peut cloner le deuxième facteur pour toujours. Ici, les exemples génèrent des secrets fictifs et n'affichent que des longueurs et des oui/non."
+   },
+   {
+    "type": "h2",
+    "texte": "L'OTP envoyé : générer, faire expirer, brûler après usage"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour générer le code, on utilise le module <code>secrets</code>, conçu pour la cryptographie — pas <code>random</code>, dont la suite est prévisible si on connaît ou devine sa graine. <code>secrets.randbelow(1_000_000)</code> donne un nombre de 0 à 999 999, et le format <code>:06d</code> garde les zéros de tête : <code>004207</code> est un code valide, pas <code>4207</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le serveur ne doit pas conserver le code en clair dans sa base de données. Mais attention : un simple hachage SHA-256 ne suffit pas, car il n'y a qu'un million de codes possibles — une base volée se « déhache » par force brute en un instant. On utilise donc un HMAC avec une clé propre au serveur (le <em>pepper</em>), gardée hors de la base : sans cette clé, les empreintes volées ne servent à rien.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import hashlib\nimport hmac\nimport secrets\nimport time\n\ndef generer_code_otp():\n    return f\"{secrets.randbelow(1_000_000):06d}\"  # garde les zéros de tête\n\n# Clé du serveur (le « pepper ») : en vrai, elle vient d'une variable\n# d'environnement ou d'un coffre à secrets, jamais du code source.\ncle_serveur = secrets.token_bytes(32)  # fictive, générée pour l'exemple\n\ndef empreinte(code):\n    return hmac.new(cle_serveur, code.encode(), hashlib.sha256).hexdigest()\n\ndef creer_enregistrement(code, maintenant):\n    return {\n        \"empreinte\": empreinte(code),   # jamais le code en clair\n        \"expire_a\": maintenant + 300,   # 5 minutes, pas plus\n        \"essais_restants\": 5,\n        \"utilise\": False,\n    }\n\ndef verifier_code(saisie, enr, maintenant):\n    if enr[\"utilise\"] or maintenant > enr[\"expire_a\"] or enr[\"essais_restants\"] <= 0:\n        return False\n    if hmac.compare_digest(empreinte(saisie), enr[\"empreinte\"]):\n        enr[\"utilise\"] = True   # usage unique : brûlé après un succès\n        return True\n    enr[\"essais_restants\"] -= 1\n    return False\n\nmaintenant = time.time()\ncode_envoye = generer_code_otp()  # envoyé par courriel ou SMS, jamais affiché ici\nenr = creer_enregistrement(code_envoye, maintenant)\nprint(\"longueur du code :\", len(code_envoye),\n      \"| que des chiffres :\", code_envoye.isdigit())\n# longueur du code : 6 | que des chiffres : True\n\nmauvais = \"000000\" if code_envoye != \"000000\" else \"000001\"\nprint(\"mauvais code accepté :\", verifier_code(mauvais, enr, maintenant))\n# mauvais code accepté : False\nprint(\"essais restants :\", enr[\"essais_restants\"])\n# essais restants : 4\nprint(\"bon code accepté :\", verifier_code(code_envoye, enr, maintenant))\n# bon code accepté : True\nprint(\"même code réutilisé accepté :\", verifier_code(code_envoye, enr, maintenant))\n# même code réutilisé accepté : False\n\ncode_expire = generer_code_otp()\nenr_expire = creer_enregistrement(code_expire, maintenant)\nprint(\"code expiré accepté :\",\n      verifier_code(code_expire, enr_expire, maintenant + 301))\n# code expiré accepté : False"
+   },
+   {
+    "type": "p",
+    "texte": "Les règles qui font la différence, et que les affiches de code oublient presque toujours :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Expiration courte</strong> : 5 à 10 minutes. Un code valable des heures est une porte entrouverte.</li><li><strong>Tentatives limitées</strong> : 5 essais sur un million de possibilités, puis le code est mort et il faut en demander un nouveau. Sans limite, un robot essaie tout.</li><li><strong>Usage unique</strong> : après un succès, le code est brûlé, même s'il n'est pas expiré.</li><li><strong>Comparaison en temps constant</strong> : <code>hmac.compare_digest</code> plutôt que <code>==</code>, pour ne pas fuiter d'information par le temps de réponse.</li><li><strong>Jamais dans les journaux</strong> : un code OTP ou un secret dans un fichier log, c'est un secret publié à retardement. On journalise « code envoyé à telle heure », pas le code.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le TOTP : un secret partagé et une horloge"
+   },
+   {
+    "type": "p",
+    "texte": "Le TOTP supprime l'envoi. À l'inscription, le serveur génère un secret et le transmet une seule fois à l'application d'authentification de l'utilisateur. Ensuite, les deux côtés calculent : HMAC du secret avec le numéro de la fenêtre de 30 secondes en cours, réduit à 6 chiffres. Même secret + même fenêtre = même code, sans aucun réseau. C'est pour ça que ça fonctionne en mode avion dans un rang en Abitibi comme dans un sous-sol à Montréal."
+   },
+   {
+    "type": "html",
+    "html": "<p>La bibliothèque <code>pyotp</code> fait tout ça proprement (<code>pip install pyotp qrcode</code>) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import pyotp\n\nsecret = pyotp.random_base32()  # fictif, généré; jamais affiché ni journalisé\nprint(\"longueur du secret :\", len(secret))\n# longueur du secret : 32\n\ntotp = pyotp.TOTP(secret)\ninstant = 1_700_000_000  # instant fixe pour un exemple reproductible\ncode = totp.at(instant)  # en vrai : totp.now() pour le code du moment\nprint(\"longueur du code :\", len(code))\n# longueur du code : 6\nprint(\"code accepté :\", totp.verify(code, for_time=instant))\n# code accepté : True\nprint(\"30 secondes plus tard, sans tolérance :\",\n      totp.verify(code, for_time=instant + 30))\n# 30 secondes plus tard, sans tolérance : False\nprint(\"30 secondes plus tard, tolérance d'une fenêtre :\",\n      totp.verify(code, for_time=instant + 30, valid_window=1))\n# 30 secondes plus tard, tolérance d'une fenêtre : True\n\nmauvais = \"000000\" if code != \"000000\" else \"000001\"\nprint(\"mauvais code accepté :\", totp.verify(mauvais, for_time=instant))\n# mauvais code accepté : False"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le paramètre <code>valid_window=1</code> accepte aussi le code de la fenêtre précédente et de la suivante : ça pardonne une horloge de téléphone légèrement décalée et le temps de recopier. En contrepartie, trois codes sont valables au lieu d'un — c'est le compromis habituel, acceptable parce que les tentatives restent limitées côté serveur. Au-delà, le vrai remède est une horloge synchronisée (NTP) des deux côtés : un serveur à l'heure fausse rejette tous les codes, et le débogage est pénible.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Différence importante avec un mot de passe : le serveur <strong>ne peut pas hacher</strong> le secret TOTP, parce qu'il doit recalculer les codes. Il le conserve donc chiffré au repos, avec une clé gardée ailleurs, et l'accès à cette table est aussi sensible que l'accès aux mots de passe.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'enrôlement : le QR code, c'est le secret"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'utilisateur ne tape pas le secret à la main : il balaye un QR code. Ce QR contient une URI <code>otpauth://</code> qui inclut le secret en clair. Autrement dit, <strong>une photo du QR vaut le secret lui-même</strong>, pour toujours, jusqu'à réenrôlement.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pathlib import Path\n\nimport qrcode\n\nuri = totp.provisioning_uri(name=\"marie@exemple.ca\", issuer_name=\"Mon appli\")\nprint(\"URI d'enrôlement valide :\", uri.startswith(\"otpauth://totp/\"))\n# URI d'enrôlement valide : True\nprint(\"l'URI contient le secret :\", \"secret=\" in uri)  # donc : jamais publiée\n# l'URI contient le secret : True\nqrcode.make(uri).save(\"enrolement.png\")\nprint(\"image QR créée :\", Path(\"enrolement.png\").exists())\n# image QR créée : True"
+   },
+   {
+    "type": "p",
+    "texte": "Les réflexes d'enrôlement :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Afficher le QR <strong>une seule fois</strong>, dans une session déjà authentifiée et en HTTPS. Jamais par courriel, jamais dans un dépôt Git, jamais en capture d'écran partagée.</li><li>Si on génère un fichier image comme ci-dessus, le supprimer après le balayage : le fichier resté dans un dossier de téléchargements est un secret qui traîne.</li><li>Demander un premier code de confirmation avant d'activer le TOTP, pour vérifier que l'application a bien enregistré le secret.</li><li>Prévoir la perte du téléphone dès le départ : codes de récupération (plus bas), procédure de réenrôlement vérifiée, sinon l'utilisateur se verrouille dehors — ou pire, le soutien désactive le 2FA sur simple demande au téléphone.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Sous le capot : le TOTP en bibliothèque standard"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>pyotp</code> est pratique, mais l'algorithme tient en quelques lignes avec <code>hmac</code> et <code>hashlib</code>. Le compteur est le numéro de fenêtre de 30 secondes, encodé sur 8 octets; on prend un HMAC-SHA1 avec le secret, puis une « troncature dynamique » : les 4 bits de poids faible du dernier octet disent où lire 4 octets, qu'on réduit modulo un million. Le SHA1 fait peur de nom, mais ici c'est HMAC-SHA1 selon la RFC 6238, l'usage prévu et celui que toutes les applications d'authentification comprennent.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "On peut vérifier l'implémentation avec le vecteur de test public de la RFC — un secret de test publié dans la norme, pas un vrai secret :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import base64\nimport hashlib\nimport hmac\n\ndef totp_maison(secret_brut, instant, chiffres=6):\n    compteur = int(instant) // 30  # numéro de la fenêtre de 30 secondes\n    digest = hmac.new(secret_brut, compteur.to_bytes(8, \"big\"),\n                      hashlib.sha1).digest()\n    decalage = digest[-1] & 0x0F  # troncature dynamique (RFC 4226)\n    nombre = int.from_bytes(digest[decalage:decalage + 4], \"big\") & 0x7FFF_FFFF\n    return f\"{nombre % 10 ** chiffres:0{chiffres}d}\"\n\n# Vecteur de test public de la RFC 6238 (secret de test, pas un vrai secret)\nprint(totp_maison(b\"12345678901234567890\", 59, chiffres=8))\n# 94287082\nprint(\"même résultat que pyotp :\",\n      totp.at(1_700_000_000)\n      == totp_maison(base64.b32decode(secret), 1_700_000_000))\n# même résultat que pyotp : True\n\ndef verifier_totp_maison(saisie, secret_brut, instant):\n    for fenetre in (-1, 0, 1):  # tolérance d'une fenêtre, comme valid_window=1\n        attendu = totp_maison(secret_brut, instant + fenetre * 30)\n        if hmac.compare_digest(saisie, attendu):\n            return True\n    return False\n\nsecret_brut = base64.b32decode(secret)\ncode_test = totp_maison(secret_brut, 1_700_000_000)\nprint(\"vérification maison (fenêtre précédente tolérée) :\",\n      verifier_totp_maison(code_test, secret_brut, 1_700_000_030))\n# vérification maison (fenêtre précédente tolérée) : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Notez le <code>base64.b32decode</code> : le secret de <code>pyotp.random_base32()</code> est du texte base32, il faut le décoder en octets avant le HMAC. Et la vérification maison utilise <code>compare_digest</code>, comme pour l'OTP.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les codes de récupération"
+   },
+   {
+    "type": "p",
+    "texte": "Téléphone perdu, cassé ou remplacé : sans filet, le TOTP devient un cadenas sans clé. À l'enrôlement, on génère une dizaine de codes de récupération à usage unique, montrés une seule fois à l'utilisateur (à imprimer ou à ranger dans un gestionnaire de mots de passe). Côté serveur, on ne garde que leurs empreintes — ici le même HMAC avec la clé du serveur que pour les OTP :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import secrets\n\ndef nouveau_code_recuperation():\n    brut = secrets.token_hex(5).upper()  # 10 caractères hexadécimaux\n    return f\"{brut[:5]}-{brut[5:]}\"\n\ncodes_recuperation = [nouveau_code_recuperation() for _ in range(8)]\nempreintes = {empreinte(c) for c in codes_recuperation}\nprint(\"codes générés :\", len(codes_recuperation))\n# codes générés : 8\nprint(\"longueur de chaque code :\", len(codes_recuperation[0]))\n# longueur de chaque code : 11\n\n# Montrés une seule fois à l'utilisateur, puis oubliés côté serveur.\nsaisie = codes_recuperation[0]\nprint(\"code de récupération reconnu :\", empreinte(saisie) in empreintes)\n# code de récupération reconnu : True\nempreintes.discard(empreinte(saisie))  # usage unique : on le retire\nprint(\"même code une 2e fois reconnu :\", empreinte(saisie) in empreintes)\n# même code une 2e fois reconnu : False"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites, en toute honnêteté"
+   },
+   {
+    "type": "p",
+    "texte": "Le TOTP est un vrai progrès, mais ce n'est pas une armure :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Hameçonnage en temps réel</strong> : un faux site peut demander le code et le rejouer immédiatement sur le vrai site, dans la même fenêtre de 30 secondes. Le code prouve qu'on a le téléphone, pas qu'on est sur le bon site.</li><li><strong>OTP par SMS</strong> : en plus du hameçonnage, le numéro peut être détourné (<em>SIM swap</em> : un fraudeur convainc l'opérateur de transférer le numéro sur sa carte SIM) ou intercepté. Mieux que rien, moins bon qu'une application TOTP.</li><li><strong>Secret volé = clone parfait</strong> : qui copie le secret (photo du QR, base de données serveur compromise, sauvegarde de téléphone non chiffrée) génère les mêmes codes, indétectable, jusqu'au réenrôlement.</li><li><strong>Logiciel malveillant sur le téléphone</strong> : il peut lire les codes ou l'écran.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'étape suivante, ce sont les <strong>clés d'accès</strong> (<em>passkeys</em>, WebAuthn) : la preuve est liée au domaine du site, donc un faux site ne peut pas la rejouer. En attendant, un TOTP bien implanté — secret protégé, tentatives limitées, codes de récupération — reste très supérieur au mot de passe seul, et supérieur au SMS.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>OTP envoyé : <code>secrets.randbelow</code>, expiration de quelques minutes, 5 essais maximum, usage unique, empreinte HMAC avec une clé serveur hors base, rien dans les journaux.</li><li>TOTP : secret partagé + fenêtre de 30 secondes; <code>pyotp</code> pour l'implantation, <code>valid_window=1</code> pour la tolérance, horloges synchronisées.</li><li>Le QR d'enrôlement <strong>contient le secret</strong> : affiché une fois, jamais photographié, jamais publié, fichier image supprimé après usage.</li><li>Le serveur conserve le secret TOTP chiffré (impossible à hacher), et les codes de récupération sous forme d'empreintes à usage unique.</li><li>Comparaisons avec <code>hmac.compare_digest</code>, jamais <code>==</code>.</li><li>Limites connues : hameçonnage en temps réel et SIM swap pour le SMS; les clés d'accès règlent le premier, le TOTP reste un bon deuxième facteur.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-pdf-images-qr-ocr",
+  "titre": "Python : PDF, images, codes QR et OCR au quotidien",
+  "resume": "Créer un PDF avec ReportLab, le lire et y poser un filigrane avec pypdf, convertir un PDF en Word sans se faire d'illusions, faire de l'OCR avec Tesseract, générer des codes QR (et le piège du QR Wi-Fi), convertir des images par lot avec Pillow, extraire une palette de couleurs et fabriquer un GIF.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "pdf",
+   "reportlab",
+   "pypdf",
+   "pillow",
+   "qrcode",
+   "ocr",
+   "tesseract",
+   "images"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Facture en PDF, photo trop lourde pour un courriel, code QR sur une affiche, texte prisonnier d'une image numérisée : ce sont des corvées de bureau, et Python les automatise très bien. Pas avec un seul module magique, mais avec quelques bibliothèques spécialisées, chacune bonne dans son coin. On fait le tour, avec les limites dites franchement."
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "pip install reportlab pypdf qrcode pillow"
+   },
+   {
+    "type": "h2",
+    "texte": "Créer un PDF avec ReportLab"
+   },
+   {
+    "type": "html",
+    "html": "<p>ReportLab dessine un PDF comme une feuille : des coordonnées en points (1 point = 1/72 de pouce), l'origine en bas à gauche. Le format <code>LETTER</code> fait 612 × 792 points; une marge de 72 points, c'est un pouce.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pathlib import Path\n\nfrom reportlab.lib.pagesizes import LETTER\nfrom reportlab.pdfgen import canvas\n\nc = canvas.Canvas(\"facture.pdf\", pagesize=LETTER)\nc.setTitle(\"Facture exemple\")\nc.setAuthor(\"Yves\")\nc.setFont(\"Helvetica-Bold\", 16)\nc.drawString(72, 720, \"Facture — exemple\")\nc.setFont(\"Helvetica\", 12)\nlignes = [\n    \"Client : Marie Tremblay, La Sarre\",\n    \"Service : dépannage informatique\",\n    \"Total : 85,00 $\",\n]\nfor i, ligne in enumerate(lignes):\n    c.drawString(72, 690 - i * 22, ligne)\nc.showPage()  # termine la page 1\nc.setFont(\"Helvetica\", 12)\nc.drawString(72, 720, \"Page 2 : merci de votre confiance.\")\nc.showPage()\nc.save()\nprint(\"PDF créé :\", Path(\"facture.pdf\").stat().st_size, \"octets\")\n# PDF créé : 2084 octets"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux remarques. D'abord, les polices de base (Helvetica, Times…) couvrent les accents français, mais pas tout l'Unicode : pour des caractères plus exotiques, on enregistre une police TTF avec <code>pdfmetrics.registerFont(TTFont(...))</code>. Ensuite, <code>canvas</code> est du dessin manuel : pour un long document qui coule sur plusieurs pages (paragraphes, tableaux), ReportLab a un mode « Platypus » (<code>SimpleDocTemplate</code>, <code>Paragraph</code>, <code>Table</code>) qui gère les sauts de page tout seul. Pour une facture d'une page, le canvas suffit.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire et profiler un PDF avec pypdf"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>pypdf</code> est le successeur de PyPDF2 (l'ancien nom qu'on voit encore sur bien des affiches). Il lit la structure : nombre de pages, métadonnées, texte extractible, images embarquées.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pypdf import PdfReader\n\nlecteur = PdfReader(\"facture.pdf\")\nprint(\"pages :\", len(lecteur.pages))\n# pages : 2\nprint(\"titre :\", lecteur.metadata.title)\n# titre : Facture exemple\nprint(lecteur.pages[0].extract_text())\n# Facture — exemple\n# Client : Marie Tremblay, La Sarre\n# Service : dépannage informatique\n# Total : 85,00 $\nprint(\"images page 1 :\", len(lecteur.pages[0].images))\n# images page 1 : 0"
+   },
+   {
+    "type": "p",
+    "texte": "Ce petit « profil » répond vite à trois questions : le PDF a-t-il du texte extractible, ou est-ce une image numérisée (texte vide → il faudra de l'OCR, plus bas)? Combien de pages? D'où vient-il (métadonnées)?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une affiche montrait le même travail avec PyMuPDF (<code>import fitz</code>) : c'est un excellent outil, plus rapide, et il sait en plus <em>rendre</em> une page en image, ce que pypdf ne fait pas. Deux différences à connaître : sa licence est AGPL (à vérifier avant un usage commercial fermé) et l'import <code>fitz</code> est l'ancien nom — les versions récentes acceptent aussi <code>import pymupdf</code>. Pour lire du texte et fusionner des pages, pypdf suffit et sa licence est permissive.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un filigrane, en fusionnant une page"
+   },
+   {
+    "type": "p",
+    "texte": "Un filigrane, c'est une page transparente qu'on superpose à chaque page du document. On la fabrique avec ReportLab en mémoire, puis pypdf la fusionne :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from io import BytesIO\n\nfrom pypdf import PdfReader, PdfWriter\n\ntampon = BytesIO()\nw = canvas.Canvas(tampon, pagesize=LETTER)\nw.saveState()\nw.translate(306, 396)          # centre de la page\nw.rotate(35)\nw.setFillAlpha(0.15)           # presque transparent\nw.setFont(\"Helvetica-Bold\", 54)\nw.drawCentredString(0, 0, \"BROUILLON\")\nw.restoreState()\nw.showPage()\nw.save()\ntampon.seek(0)\n\nfiligrane = PdfReader(tampon).pages[0]\nsortie = PdfWriter(clone_from=\"facture.pdf\")\nfor page in sortie.pages:\n    page.merge_page(filigrane)\nwith open(\"facture-filigrane.pdf\", \"wb\") as f:\n    sortie.write(f)\nprint(\"filigrane :\", len(PdfReader(\"facture-filigrane.pdf\").pages), \"pages\")\n# filigrane : 2 pages"
+   },
+   {
+    "type": "html",
+    "html": "<p>Détail qui a changé : les anciennes affiches fusionnent sur les pages du <code>PdfReader</code>. Avec pypdf 7, ça lève une erreur — il faut d'abord attacher les pages à un <code>PdfWriter</code> (ici par <code>clone_from</code>), puis fusionner. Et un filigrane n'est pas une protection : le texte reste extractible et le filigrane retirable par qui s'y connaît. Ça signale « brouillon », ça n'empêche rien.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "PDF vers Word : utile, mais sans illusion"
+   },
+   {
+    "type": "html",
+    "html": "<p>Convertir un PDF en <code>.docx</code> éditable, c'est le travail de <code>pdf2docx</code> (qui s'appuie sur PyMuPDF). L'extrait suivant est en syntaxe vérifiée seulement — la bibliothèque n'est pas installée ici :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pdf2docx import Converter\n\nconvertisseur = Converter(\"facture.pdf\")\nconvertisseur.convert(\"facture.docx\")  # toutes les pages\nconvertisseur.close()"
+   },
+   {
+    "type": "html",
+    "html": "<p>La limite est dans la nature du PDF : un PDF décrit où chaque lettre est posée sur la page, pas des paragraphes ni des titres. La conversion reconstruit donc une mise en page <em>approchée</em> : colonnes qui se mélangent, tableaux à retoucher, en-têtes répétés. C'est un bon point de départ pour récupérer du texte à retravailler, pas un document fini. Et si le PDF est numérisé (une image), il n'y a aucun texte à convertir : OCR d'abord.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'autre approche vue sur une affiche — <code>pdfplumber</code> pour extraire le texte, <code>python-docx</code> pour écrire un Word neuf — ne garde que le texte, sans aucune mise en page. Paradoxalement, c'est souvent le meilleur choix : un texte propre à reformater vaut mieux qu'une mise en page presque juste partout.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "OCR : Tesseract fait le travail, Python le pilote"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'OCR (reconnaissance de caractères) transforme une image de texte en texte. <code>pytesseract</code> n'est qu'un pilote : le vrai moteur, <strong>Tesseract</strong>, est un programme séparé à installer sur le système, avec ses données de langue (<code>fra</code> pour le français, sinon il lira « dépannage » de travers). Extrait en syntaxe vérifiée seulement — Tesseract n'est pas installé sur cette machine :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import shutil\n\nimport pytesseract\nfrom PIL import Image\n\n# Ne pas coder un chemin Windows en dur : on demande au système.\nchemin = shutil.which(\"tesseract\")\nif chemin is None:\n    raise SystemExit(\"Tesseract introuvable : installez-le d'abord.\")\npytesseract.pytesseract.tesseract_cmd = chemin\n\nimage = Image.open(\"scan.png\").convert(\"L\")          # niveaux de gris\nimage = image.point(lambda p: 255 if p > 180 else 0)  # noir et blanc franc\ntexte = pytesseract.image_to_string(image, lang=\"fra\", config=\"--psm 6\")\nprint(texte)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois choses comptent plus que le code : la qualité du scan (300 dpi, droit, contrasté), le prétraitement (gris, seuil, parfois agrandir ×2), et le mode <code>--psm</code> qui dit à Tesseract à quoi ressemble la page (6 = bloc de texte uniforme). L'affiche d'origine codait en dur un chemin du genre <code>C:\\Program Files\\Tesseract-OCR\\tesseract.exe</code> : ça marche sur une seule machine, et ça casse partout ailleurs. <code>shutil.which</code> trouve le programme là où il est.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Codes QR : facile, et le piège Wi-Fi"
+   },
+   {
+    "type": "html",
+    "html": "<p>La bibliothèque <code>qrcode</code> génère un QR en trois lignes, couleurs comprises :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import qrcode\nfrom qrcode.constants import ERROR_CORRECT_M\n\nqr = qrcode.QRCode(error_correction=ERROR_CORRECT_M, border=4)\nqr.add_data(\"https://aodudev.github.io/\")\nqr.make(fit=True)\nimage = qr.make_image(fill_color=\"#1a3a5c\", back_color=\"white\")\nimage.save(\"qr-blog.png\")\nprint(\"QR :\", image.size)\n# QR : (330, 330)"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>ERROR_CORRECT_M</code> tolère environ 15 % de dégâts (pli, tache) au prix d'un QR un peu plus dense. Gardez un bon contraste et la bordure blanche (<code>border=4</code>) : un QR coloré pâle sur fond chargé ne se scanne plus.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège, maintenant : le QR « Wi-Fi » des affiches. Son contenu est un texte du genre <code>WIFI:T:WPA;S:NomDuReseau;P:motdepasse;;</code> — <strong>le mot de passe y est en clair</strong>, lisible par n'importe quel téléphone qui scanne l'affiche, et photographiable de loin. C'est pratique pour les invités à la maison; c'est une mauvaise idée sur une affiche publique ou une capture d'écran partagée. Voici comment construire cette charge utile proprement, avec un mot de passe fictif à remplacer — et à ne jamais publier :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def echapper(valeur):\n    return \"\".join(\"\\\\\" + c if c in '\\\\;,:\"' else c for c in valeur)\n\ncharge = (f\"WIFI:T:WPA;S:{echapper('MonReseau')};\"\n          f\"P:{echapper('MOT_DE_PASSE_A_REMPLACER')};;\")\nprint(\"charge Wi-Fi (exemple fictif) :\", charge)\n# charge Wi-Fi (exemple fictif) : WIFI:T:WPA;S:MonReseau;P:MOT_DE_PASSE_A_REMPLACER;;"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les caractères <code>; , : \" \\</code> du nom de réseau ou du mot de passe doivent être échappés par un <code>\\</code>, sinon le téléphone lit de travers. Une bibliothèque dédiée (<code>wifi_qrcode_generator</code> sur l'affiche) fait la même chose; la fonction ci-dessus évite une dépendance pour dix lignes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Convertir des images par lot avec Pillow"
+   },
+   {
+    "type": "p",
+    "texte": "Pillow est la bibliothèque d'images de référence. Le cas classique : un dossier de photos à réduire en JPEG pour le web ou un courriel. Pour que l'exemple soit complet, on fabrique d'abord deux images de démonstration, puis on convertit :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from PIL import Image, ImageOps\n\nsource = Path(\"images-src\")\nsource.mkdir(exist_ok=True)\nImage.new(\"RGBA\", (1200, 800), (40, 110, 180, 128)).save(source / \"affiche.png\")\nImage.new(\"RGB\", (600, 900), (220, 140, 40)).save(source / \"photo.jpg\")\n\ndestination = Path(\"images-jpeg\")\ndestination.mkdir(exist_ok=True)\nfor chemin in sorted(source.iterdir()):\n    with Image.open(chemin) as im:\n        im = ImageOps.exif_transpose(im)  # respecte l'orientation EXIF\n        if im.mode in (\"RGBA\", \"LA\", \"P\"):\n            im = im.convert(\"RGBA\")\n            fond = Image.new(\"RGB\", im.size, \"white\")\n            fond.paste(im, mask=im.split()[-1])  # transparence sur fond blanc\n            im = fond\n        else:\n            im = im.convert(\"RGB\")\n        im.thumbnail((800, 800))  # réduit sans déformer, jamais agrandir\n        sortie = destination / (chemin.stem + \".jpg\")\n        im.save(sortie, quality=85, optimize=True)\n        print(sortie, \"->\", im.size)\n# images-jpeg/affiche.jpg -> (800, 533)\n# images-jpeg/photo.jpg -> (533, 800)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les trois pièges classiques sont traités : l'orientation EXIF (les photos de téléphone « de travers » une fois converties), la transparence (un PNG transparent converti brutalement en JPEG donne un fond noir; ici on pose sur blanc), et <code>thumbnail</code> qui garde les proportions. Notez aussi qu'on écrit dans un autre dossier : les originaux restent intacts, on peut recommencer avec d'autres réglages.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Extraire une palette de couleurs, sans artillerie lourde"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une affiche utilisait l'algorithme KMeans de scikit-learn pour trouver les couleurs dominantes d'une image. Ça marche, mais c'est installer une grosse bibliothèque d'apprentissage automatique pour une palette. Pillow a déjà <code>quantize</code>, qui réduit l'image à N couleurs représentatives :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from PIL import Image, ImageDraw\n\nim = Image.new(\"RGB\", (400, 200), \"white\")\ndessin = ImageDraw.Draw(im)\nfor i, couleur in enumerate([(26, 58, 92), (220, 140, 40),\n                             (70, 150, 90), (200, 60, 60)]):\n    dessin.rectangle([i * 100, 0, (i + 1) * 100 - 1, 199], fill=couleur)\n\nreduite = im.quantize(colors=4, method=Image.MEDIANCUT)\npalette = reduite.getpalette()\nfor nombre, index in sorted(reduite.getcolors(), reverse=True):\n    r, g, b = palette[index * 3:index * 3 + 3]\n    print(f\"#{r:02x}{g:02x}{b:02x}\", nombre, \"pixels\")\n# #1a3a5c 20000 pixels\n# #c83c3c 20000 pixels\n# #46965a 20000 pixels\n# #dc8c28 20000 pixels"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur une vraie photo, réduisez d'abord l'image (par exemple à 200 × 200) : la palette sera la même et le calcul instantané. KMeans reste intéressant si vous voulez des groupes de couleurs « moyens » plutôt que des couleurs présentes, mais pour choisir les couleurs d'un site ou d'une affiche, <code>quantize</code> suffit.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Vidéo vers GIF : petit, court, ou énorme"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux affiches identiques montraient <code>moviepy</code> pour transformer un MP4 en GIF. Attention à l'import : <code>from moviepy.editor import ...</code> date de la version 1; MoviePy 2 s'importe directement. Extrait en syntaxe vérifiée seulement — MoviePy (et son ffmpeg) ne sont pas installés ici :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from moviepy import VideoFileClip\n\nclip = VideoFileClip(\"video.mp4\")\nextrait = clip.subclipped(2, 7)          # de 2 s à 7 s\nextrait = extrait.resized(width=480)     # réduire la largeur\nextrait.write_gif(\"extrait.gif\", fps=12)\nclip.close()"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un GIF n'a ni compression moderne ni son : sa taille explose avec la durée, la résolution et le nombre d'images par seconde. Cinq secondes en 480 px à 12 fps, c'est raisonnable; trente secondes en pleine largeur, c'est un fichier de dizaines de mégaoctets que personne ne veut télécharger. Pour un usage sérieux, <code>ffmpeg</code> en ligne de commande fait la même chose avec une palette optimisée en deux passes — et souvent, un petit MP4 muet en boucle remplace avantageusement le GIF.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Créer un PDF : ReportLab. Le lire, le fusionner, le profiler : pypdf (PyPDF2 est l'ancien nom). Le rendre en image : PyMuPDF, licence AGPL.</li><li>PDF → Word reconstruit une approximation; texte seul propre vaut souvent mieux qu'une mise en page presque juste. PDF numérisé = OCR d'abord.</li><li>OCR = Tesseract installé sur le système + langue <code>fra</code> + prétraitement. Jamais de chemin codé en dur.</li><li>Un QR Wi-Fi contient le mot de passe en clair : pratique à la maison, à ne pas publier.</li><li>Pillow par lot : orientation EXIF, transparence posée sur un fond, <code>thumbnail</code>, originaux intacts.</li><li>Palette de couleurs : <code>quantize</code> de Pillow avant de sortir scikit-learn.</li><li>GIF : court, petit, peu d'images par seconde — sinon, MP4.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-sqlite-sql",
   "titre": "Python : SQLite et SQL, une vraie base de données dans un seul fichier",
   "resume": "Le module `sqlite3` de la bibliothèque standard : connexion, CREATE/INSERT/SELECT/UPDATE/DELETE, requêtes paramétrées contre l'injection SQL, transactions, `row_factory`, et retrouver puis supprimer les doublons avec GROUP BY, HAVING et ROW_NUMBER.",
@@ -12332,6 +13284,166 @@
    {
     "type": "html",
     "html": "<ul><li><code>sqlite3</code> est déjà dans Python : <code>connect</code>, <code>execute</code>, <code>commit</code>, <code>close</code>.</li><li><strong>Toujours des <code>?</code></strong> pour les valeurs extérieures; jamais de f-string dans du SQL.</li><li><code>row_factory = sqlite3.Row</code> pour lire les colonnes par leur nom.</li><li><code>with conn:</code> pour les écritures qui doivent réussir ensemble — et il ne ferme pas la connexion.</li><li>Doublons : <code>GROUP BY</code> + <code>HAVING COUNT(*) &gt; 1</code> pour les voir, <code>ROW_NUMBER()</code> pour les nettoyer, <code>UNIQUE</code> pour les empêcher.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-audio-voix-tts-stt",
+  "titre": "Python : texte, voix et audio — TTS, transcription et enregistrement",
+  "resume": "Faire lire un texte ou un PDF par Python (pyttsx3 hors ligne contre gTTS en ligne), transcrire de l'audio en texte sans envoyer sa voix n'importe où, enregistrer au micro avec sounddevice, et les réflexes qui évitent d'écraser ses fichiers.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "audio",
+   "tts",
+   "pyttsx3",
+   "gtts",
+   "transcription",
+   "speechrecognition",
+   "wav"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Python peut lire un texte à voix haute, transformer un PDF en livre audio, transcrire un enregistrement et capter le micro. Mais derrière chaque affiche « en 5 lignes », il y a une question à se poser avant le code : <strong>le traitement se fait-il sur ma machine, ou chez quelqu'un d'autre?</strong> La réponse change tout — vie privée, besoin d'Internet, limites d'usage.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Tâche</th><th>Hors ligne (sur votre machine)</th><th>En ligne (service externe)</th></tr></thead><tbody><tr><td>Texte → voix (TTS)</td><td><code>pyttsx3</code> (voix du système)</td><td><code>gTTS</code> (voix de Google)</td></tr><tr><td>Voix → texte (STT)</td><td>Vosk, Whisper (modèles locaux)</td><td><code>SpeechRecognition</code> + <code>recognize_google</code></td></tr><tr><td>Enregistrement</td><td><code>sounddevice</code></td><td>—</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord, découper le texte en morceaux"
+   },
+   {
+    "type": "p",
+    "texte": "Les voix de synthèse n'aiment ni les très longs textes (limites de longueur, surtout en ligne) ni les coupures en plein mot. On découpe donc en morceaux courts, aux frontières de phrases quand c'est possible. Ce bloc n'utilise que la bibliothèque standard :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import re\nimport textwrap\n\n\ndef decouper(texte, max_caracteres=180):\n    phrases = re.split(r\"(?<=[.!?…])\\s+\", \" \".join(texte.split()))\n    morceaux = []\n    courant = \"\"\n    for phrase in phrases:\n        for bout in textwrap.wrap(phrase, width=max_caracteres) or [\"\"]:\n            if len(courant) + len(bout) + 1 <= max_caracteres:\n                courant = f\"{courant} {bout}\".strip()\n            else:\n                if courant:\n                    morceaux.append(courant)\n                courant = bout\n    if courant:\n        morceaux.append(courant)\n    return morceaux\n\n\ntexte = (\"Bienvenue à La Sarre. Aujourd'hui, nous préparons un livre audio, \"\n         \"chapitre par chapitre, sans envoyer le texte sur Internet. \"\n         \"Chaque morceau reste court pour la voix de synthèse.\")\nfor i, morceau in enumerate(decouper(texte, 70), 1):\n    print(i, len(morceau), morceau)\n# 1 21 Bienvenue à La Sarre.\n# 2 66 Aujourd'hui, nous préparons un livre audio, chapitre par chapitre,\n# 3 35 sans envoyer le texte sur Internet.\n# 4 52 Chaque morceau reste court pour la voix de synthèse."
+   },
+   {
+    "type": "p",
+    "texte": "Limites honnêtes : les abréviations (« M. Tremblay ») coupent une phrase trop tôt, et les nombres (« 85,00 $ ») sont lus selon la voix, pas toujours comme on voudrait. Pour un livre audio, un nettoyage préalable (remplacer « $ » par « dollars », développer les abréviations) vaut de l'or."
+   },
+   {
+    "type": "h2",
+    "texte": "D'un PDF au texte, avec pypdf moderne"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « PDF vers audio » utilisait l'ancienne API de PyPDF2 : <code>getPage()</code> et <code>extractText()</code>, disparues depuis longtemps. Avec pypdf, c'est <code>pages[...]</code> et <code>extract_text()</code>. Pour que l'exemple soit complet, on fabrique un mini PDF, puis on en extrait le texte et on le découpe :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pypdf import PdfReader\nfrom reportlab.pdfgen import canvas\n\nc = canvas.Canvas(\"chapitre.pdf\")\nc.setFont(\"Helvetica\", 12)\nc.drawString(72, 720, \"Chapitre 1. Le départ se fait à La Sarre.\")\nc.drawString(72, 698, \"La route est longue, mais le café est chaud.\")\nc.save()\n\nlecteur = PdfReader(\"chapitre.pdf\")\ntexte_pdf = \"\\n\".join((page.extract_text() or \"\") for page in lecteur.pages)\nprint(repr(texte_pdf))\n# 'Chapitre 1. Le départ se fait à La Sarre.\\nLa route est longue, mais le café est chaud.'\nprint(\"morceaux :\", len(decouper(texte_pdf, 60)))\n# morceaux : 2"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si <code>extract_text()</code> retourne du vide, le PDF est probablement numérisé : il faut passer par l'OCR avant la voix. Et le texte extrait garde les sauts de ligne de la mise en page, parfois des mots coupés par un trait d'union en fin de ligne — à nettoyer avant de faire lire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Texte → voix hors ligne : pyttsx3"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>pyttsx3</code> pilote la synthèse vocale du système d'exploitation (SAPI sous Windows, NSSpeechSynthesizer sous macOS, eSpeak sous Linux). Aucun réseau, aucune limite de longueur, le texte ne quitte pas la machine. En échange, la voix est celle du système — correcte, rarement belle, et la voix française dépend de ce qui est installé. Extrait en syntaxe vérifiée seulement : pas de haut-parleur ni de voix système sur cette machine de test.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import pyttsx3\n\nmoteur = pyttsx3.init()\nmoteur.setProperty(\"rate\", 165)  # mots par minute; 200 par défaut, souvent trop vite\nfor voix in moteur.getProperty(\"voices\"):\n    print(voix.id, voix.name)  # cherchez une voix française\n# moteur.setProperty(\"voice\", voix_francaise.id)\n\nfor morceau in decouper(texte):\n    moteur.say(morceau)\nmoteur.runAndWait()"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour enregistrer plutôt qu'écouter tout de suite, <code>moteur.save_to_file(texte, \"chapitre-01.wav\")</code> suivi de <code>runAndWait()</code> fonctionne sur plusieurs pilotes, mais pas tous — à tester sur votre machine. C'est la bonne approche pour un livre audio : un fichier par chapitre, numérotés <code>01-</code>, <code>02-</code>…, pour que le lecteur les trie dans l'ordre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Texte → voix en ligne : gTTS, en connaissance de cause"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>gTTS</code> envoie le texte aux serveurs de Google et récupère un MP3 lu par une voix naturelle, en français avec <code>lang=\"fr\"</code>. C'est joli, et c'est un service en ligne : pas d'Internet, pas de voix; le texte part chez Google; des limites de longueur et d'usage s'appliquent (d'où le découpage en morceaux, puis la concaténation ou un fichier par morceau). Extrait en syntaxe vérifiée seulement — pas d'appel réseau ici :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from gtts import gTTS\n\nfor i, morceau in enumerate(decouper(texte), 1):\n    voix = gTTS(morceau, lang=\"fr\", slow=False)\n    voix.save(f\"morceau-{i:02d}.mp3\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « livre audio » enchaînait avec <code>os.system(\"start livre.mp3\")</code> pour ouvrir le fichier : c'est du Windows seulement, et <code>os.system</code> avec un nom de fichier construit à la main est une mauvaise habitude (espaces, caractères spéciaux, injection de commande). Mieux : ne rien ouvrir automatiquement, ou utiliser <code>webbrowser.open(chemin.as_uri())</code> qui délègue au système sur toutes les plateformes. Et pour un vrai livre : découper par chapitre, sauter les fichiers déjà produits si on relance, et accepter que des centaines d'appels d'affilée peuvent se faire limiter.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Voix → texte : où part votre voix?"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>SpeechRecognition</code> est une façade : elle enregistre ou lit un fichier, puis envoie l'audio au moteur choisi. Sur l'affiche, c'était <code>recognize_google</code> — donc <strong>votre enregistrement part chez Google</strong>, avec des quotas d'usage pensés pour des essais, pas pour transcrire des heures. Extrait en syntaxe vérifiée seulement — ni micro ni service en ligne ici :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import speech_recognition as sr\n\nreconnaisseur = sr.Recognizer()\nwith sr.AudioFile(\"entrevue.wav\") as source:\n    audio = reconnaisseur.record(source)\ntry:\n    texte = reconnaisseur.recognize_google(audio, language=\"fr-CA\")\n    print(texte)\nexcept sr.UnknownValueError:\n    print(\"Audio incompréhensible.\")\nexcept sr.RequestError as e:\n    print(\"Service injoignable :\", e)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux détails des affiches à corriger. D'abord, <code>SpeechRecognition</code> lit du WAV (et quelques formats); pour convertir un MP3, l'affiche passait par <code>pydub</code>, qui exige ffmpeg installé — et réécrivait le fichier sous le même nom de base, au risque d'écraser la source ou de confondre les deux. Gardez la source intacte et écrivez la conversion dans un dossier de sortie, avec son extension <code>.wav</code>. Ensuite, <code>language=\"fr-CA\"</code> compte : sans lui, le service devine, et devine mal.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour transcrire sans rien envoyer : <strong>Vosk</strong> (modèles légers, temps réel, français disponible) ou <strong>Whisper</strong> d'OpenAI en local (excellente qualité, mais modèle lourd et calcul plus lent sur un petit processeur). Le choix dépend de la machine et de la sensibilité de l'audio — une entrevue personnelle n'a pas à partir sur un serveur pour être transcrite.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Enregistrer au micro avec sounddevice"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>sounddevice</code> capte le micro; on précise la fréquence, le nombre de canaux et la durée. Extrait en syntaxe vérifiée seulement — pas de micro sur cette machine :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import sounddevice as sd\nfrom scipy.io.wavfile import write\n\nprint(sd.query_devices())  # choisir le bon micro avant d'enregistrer\nfrequence = 44100\nduree = 10  # secondes\nenregistrement = sd.rec(int(duree * frequence), samplerate=frequence,\n                        channels=1, dtype=\"int16\")\nsd.wait()  # attendre la fin de la capture\nwrite(\"note-vocale.wav\", frequence, enregistrement)"
+   },
+   {
+    "type": "p",
+    "texte": "Avant le code, le consentement : enregistrer quelqu'un sans le lui dire est une mauvaise idée, et possiblement illégal selon le contexte. Côté technique : un seul canal suffit pour la voix, surveillez le niveau (trop faible = souffle, trop fort = saturation irrécupérable), et le WAV non compressé est le bon format de travail — on compresse en MP3/OGG seulement à la fin, pour partager."
+   },
+   {
+    "type": "h2",
+    "texte": "Écrire un WAV et ne jamais écraser, avec la bibliothèque standard"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pas besoin de bibliothèque pour manipuler du WAV : le module <code>wave</code> suffit. Ici, on génère un bip de 440 Hz d'une seconde — et surtout, on choisit un nom de fichier libre au lieu d'écraser ce qui existe :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import math\nimport struct\nimport wave\nfrom pathlib import Path\n\n\ndef nom_libre(chemin):\n    chemin = Path(chemin)\n    if not chemin.exists():\n        return chemin\n    i = 2\n    while True:\n        candidat = chemin.with_name(f\"{chemin.stem}-{i}{chemin.suffix}\")\n        if not candidat.exists():\n            return candidat\n        i += 1\n\n\nsortie = nom_libre(\"bip.wav\")\nfrequence = 44100\nwith wave.open(str(sortie), \"wb\") as wav:\n    wav.setnchannels(1)      # mono\n    wav.setsampwidth(2)      # 16 bits\n    wav.setframerate(frequence)\n    echantillons = b\"\".join(\n        struct.pack(\"<h\", int(12000 * math.sin(2 * math.pi * 440 * t / frequence)))\n        for t in range(frequence)  # 1 seconde\n    )\n    wav.writeframes(echantillons)\n\nwith wave.open(str(sortie), \"rb\") as wav:\n    print(sortie, wav.getnchannels(), \"canal\", wav.getframerate(), \"Hz\",\n          wav.getnframes(), \"échantillons\")\n# bip.wav 1 canal 44100 Hz 44100 échantillons\nprint(\"prochain nom libre :\", nom_libre(\"bip.wav\"))\n# prochain nom libre : bip-2.wav"
+   },
+   {
+    "type": "p",
+    "texte": "Ce réflexe — source intacte, sortie dans un autre dossier ou sous un nom libre, jamais d'écrasement silencieux — vaut pour toutes les conversions de cet article : MP3 vers WAV, PDF vers MP3, chapitres de livre audio relancés après un plantage. Un fichier écrasé ne se dé-écrase pas."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Avant le code, la question : hors ligne ou en ligne? <code>pyttsx3</code> et Vosk/Whisper gardent tout sur la machine; <code>gTTS</code> et <code>recognize_google</code> envoient texte ou voix chez Google, avec limites.</li><li>Découper le texte en morceaux courts, aux phrases, avant toute voix de synthèse; nettoyer nombres et abréviations.</li><li>PDF → voix : <code>pypdf</code> moderne (<code>pages</code>, <code>extract_text()</code>), pas l'ancienne API PyPDF2; PDF numérisé = OCR d'abord.</li><li>Livre audio : un fichier par chapitre, numérotés, relançable sans tout refaire; pas de <code>os.system(\"start …\")</code>.</li><li>Transcription : <code>language=\"fr-CA\"</code>, erreurs <code>UnknownValueError</code>/<code>RequestError</code> attrapées, conversion MP3 → WAV sans écraser la source.</li><li>Micro : consentement d'abord, mono 44 100 Hz, niveau surveillé, WAV comme format de travail.</li><li>Ne jamais écraser : noms libres, dossiers de sortie, originaux intacts.</li></ul>"
    }
   ],
   "source": "mon-blog"
