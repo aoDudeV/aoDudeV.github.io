@@ -8706,6 +8706,349 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-config-persistance",
+  "titre": "Python : configuration et persistance, garder ses données entre deux lancements",
+  "resume": "Fichiers INI avec configparser, JSON typé, valeurs par défaut et variables d'environnement, puis les façons de conserver des données : texte, pickle (avec son avertissement de sécurité), shelve et SQLite — et comment choisir selon le besoin.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "configparser",
+   "ini",
+   "json",
+   "pickle",
+   "shelve",
+   "sqlite",
+   "persistance"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Un programme qui oublie tout à chaque fermeture ne sert pas à grand-chose. Il lui faut deux choses distinctes : une <strong>configuration</strong> (les réglages : port, délai, ville, thème — modifiables sans toucher au code) et une <strong>persistance</strong> (les données produites : visites comptées, état, historique). Python offre plusieurs outils pour chacune, du fichier INI lisible par un humain à la base SQLite. Le bon choix dépend de qui lit le fichier et de ce qu'on en fait ensuite.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La configuration en INI avec configparser"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le format INI — des sections entre crochets, des <code>clé = valeur</code> — est fait pour être édité à la main. Le module <code>configparser</code> de la bibliothèque standard le lit et l'écrit :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import configparser\nfrom pathlib import Path\n\ncfg = configparser.ConfigParser()\ncfg[\"DEFAULT\"] = {\"delai\": \"30\"}\ncfg[\"app\"] = {\"debug\": \"true\", \"port\": \"8000\", \"ville\": \"La Sarre\"}\nwith open(\"config.ini\", \"w\", encoding=\"utf-8\") as f:\n    cfg.write(f)\nprint(Path(\"config.ini\").read_text(encoding=\"utf-8\"))\n# [DEFAULT]\n# delai = 30\n#\n# [app]\n# debug = true\n# port = 8000\n# ville = La Sarre\n\nrelu = configparser.ConfigParser()\nrelu.read(\"config.ini\", encoding=\"utf-8\")\nprint(relu[\"app\"][\"PORT\"])                       # clés insensibles à la casse\nprint(relu.getint(\"app\", \"port\"))\nprint(relu.getboolean(\"app\", \"debug\"))\nprint(relu.getint(\"app\", \"delai\"))               # hérité de DEFAULT\nprint(relu.get(\"app\", \"theme\", fallback=\"clair\"))\n# 8000\n# 8000\n# True\n# 30\n# clair"
+   },
+   {
+    "type": "p",
+    "texte": "Ce qu'il faut savoir :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Tout est chaîne de caractères</strong> dans un INI. <code>getint</code>, <code>getfloat</code> et <code>getboolean</code> convertissent pour vous — <code>getboolean</code> accepte <code>true/false</code>, <code>yes/no</code>, <code>on/off</code>, <code>1/0</code>. Sans conversion, <code>\"8000\"</code> comparé à un nombre ou additionné donnera des surprises.</li><li><strong>Les clés sont insensibles à la casse</strong> (elles sont rangées en minuscules) ; les noms de sections, eux, respectent la casse.</li><li>La section <strong><code>DEFAULT</code></strong> fournit des valeurs héritées par toutes les autres sections, et <code>fallback=</code> couvre une clé absente sans lever d'erreur.</li><li><code>read()</code> ne se plaint pas si le fichier n'existe pas : il retourne simplement la liste des fichiers lus. Vérifiez cette liste, sinon un chemin mal tapé donne une configuration vide et des erreurs bizarres plus loin.</li><li>L'<strong>interpolation</strong> : une valeur peut référencer une autre clé avec <code>%(nom)s</code>. Conséquence : un <code>%</code> littéral (un rabais de <code>10%</code>, un mot de passe) doit s'écrire <code>%%</code>, sinon la lecture lève <code>InterpolationSyntaxError</code>. Si vos valeurs contiennent des <code>%</code> imprévisibles, <code>ConfigParser(interpolation=None)</code> désactive le mécanisme.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "La configuration en JSON : des types, mais pas de commentaires"
+   },
+   {
+    "type": "html",
+    "html": "<p>JSON conserve les types (nombres, booléens, listes, <code>null</code>) et se prête aux structures imbriquées. En échange, il ne tolère ni commentaires ni virgule finale, et il est un peu moins agréable à éditer à la main qu'un INI :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import json\nfrom pathlib import Path\n\nconfig = {\"ville\": \"La Sarre\", \"delai\": 30, \"debug\": True,\n          \"routes\": [\"Nord\", \"Taschereau\"], \"seuil\": None}\nwith open(\"config.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, ensure_ascii=False, indent=2)\nprint(Path(\"config.json\").read_text(encoding=\"utf-8\"))\n# {\n#   \"ville\": \"La Sarre\",\n#   \"delai\": 30,\n#   \"debug\": true,\n#   \"routes\": [\"Nord\", \"Taschereau\"],\n#   \"seuil\": null\n# }\n\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    relu = json.load(f)\nprint(relu[\"delai\"], type(relu[\"delai\"]).__name__, relu[\"routes\"])\nprint(json.loads(json.dumps({\"point\": (1, 2)})))   # tuple -> liste\n# 30 int ['Nord', 'Taschereau']\n# {'point': [1, 2]}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>ensure_ascii=False</code> garde les accents lisibles dans le fichier (avec l'encodage UTF-8 déclaré), et <code>indent=2</code> rend le fichier diffable dans Git. Les limites à connaître : les clés de dictionnaire deviennent toujours des chaînes, les tuples reviennent en listes, et les ensembles (<code>set</code>), les dates et les objets maison font échouer <code>json.dump</code> — il faut les convertir avant. Pour réécrire un fichier de configuration sans risquer de le laisser à moitié écrit si le programme plante au mauvais moment, écrivez dans un fichier temporaire puis remplacez l'original d'un coup avec <code>os.replace</code>, qui est atomique sur le même disque :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import json\nimport os\nfrom pathlib import Path\n\ntmp = Path(\"config.json.tmp\")\ntmp.write_text(json.dumps({\"delai\": 45}, ensure_ascii=False), encoding=\"utf-8\")\nos.replace(tmp, \"config.json\")\nprint(Path(\"config.json\").read_text(encoding=\"utf-8\"))\n# {\"delai\": 45}"
+   },
+   {
+    "type": "h2",
+    "texte": "Défauts, surcharges et variables d'environnement"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le patron le plus utile en configuration : des <strong>valeurs par défaut</strong> dans le code, <strong>surchargées</strong> par le fichier, elles-mêmes surchargées par les <strong>variables d'environnement</strong> au déploiement. La fusion de dictionnaires se fait en une ligne — attention, elle est superficielle : un sous-dictionnaire de la surcharge remplace entièrement celui des défauts, il ne le complète pas.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\n\ndefauts = {\"delai\": 10, \"theme\": \"clair\", \"reseau\": {\"port\": 8000}}\nsurcharge = {\"delai\": 30}\nconfig = {**defauts, **surcharge}\nprint(config[\"delai\"], config[\"theme\"])\n# 30 clair\n\nport = int(os.getenv(\"APP_PORT\", \"8000\"))        # variable d'environnement ou défaut\nif not 1 <= port <= 65535:\n    raise ValueError(f\"Port invalide : {port}\")\nprint(\"Port :\", port)\n# Port : 8000   (ou la valeur de APP_PORT si elle est définie)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux habitudes : <strong>convertir et valider tôt</strong> (une variable d'environnement est toujours une chaîne ; un port hors limites doit faire échouer le démarrage avec un message clair, pas planter au premier usage), et réserver l'environnement à ce qui change selon la machine — et aux <strong>secrets</strong>. Un mot de passe ou un jeton n'a sa place ni dans un INI ni dans un JSON versionné avec Git ; les fichiers <code>.env</code> du même genre doivent rester hors du dépôt. Pour un petit programme personnel, des constantes dans un module <code>config.py</code> importé par le reste du code font aussi très bien l'affaire — c'est de la configuration, simplement écrite en Python.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Persistance simple : texte et journal en ajout"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour un historique ou un journal, le fichier texte en mode ajout (<code>\"a\"</code>) suffit : on écrit à la fin sans relire ni réécrire le reste.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pathlib import Path\n\nwith open(\"journal.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Démarrage à La Sarre\\n\")\nwith open(\"journal.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Arrêt propre\\n\")\nprint(Path(\"journal.txt\").read_text(encoding=\"utf-8\"))\n# Démarrage à La Sarre\n# Arrêt propre"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>with</code> n'est pas décoratif : il ferme le fichier, donc vide les tampons sur le disque. Les exemples qui enchaînent <code>open(...).write(...)</code> sans fermer comptent sur le ramasse-miettes pour fermer à leur place — ça marche souvent sous CPython, et ça perd des données le jour où ça ne marche pas. Même remarque pour JSON, CSV et pickle ci-dessous : toujours <code>with</code>, toujours un <code>encoding</code> explicite pour le texte. Pour un vrai journal d'application avec niveaux et rotation, c'est le module <code>logging</code> qu'il faut, pas des <code>write</code> à la main.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "pickle : l'objet Python tel quel, à vos risques"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>pickle</code> sérialise presque n'importe quel objet Python — y compris ce que JSON refuse, comme un ensemble — et le relit à l'identique :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import pickle\n\netat = {\"visites\": 3, \"villes\": {\"La Sarre\", \"Amos\"}}   # un ensemble : JSON refuserait\nwith open(\"etat.pkl\", \"wb\") as f:\n    pickle.dump(etat, f)\nwith open(\"etat.pkl\", \"rb\") as f:\n    relu = pickle.load(f)\nprint(sorted(relu[\"villes\"]), relu[\"visites\"])\n# ['Amos', 'La Sarre'] 3"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Avertissement de sécurité, sans nuance : ne chargez jamais un pickle dont vous ne contrôlez pas la source.</strong> Le format peut exécuter du code arbitraire pendant la lecture ; un fichier <code>.pkl</code> reçu par courriel ou téléchargé est un programme, pas une donnée. Réservez pickle à vos propres fichiers, sur votre machine (cache, état interne), et préférez JSON dès que le fichier voyage ou doit être relu dans quelques années — le format pickle dépend aussi de vos classes : si la classe change de nom ou de module, les anciens fichiers deviennent illisibles.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "shelve : un dictionnaire persistant"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>shelve</code> combine un dictionnaire et pickle : des clés (chaînes) associées à des objets Python, conservées dans un fichier. Pratique pour un petit état clé-valeur sans schéma :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import shelve\n\nwith shelve.open(\"compteurs\") as s:\n    s[\"visites\"] = {\"La Sarre\": 3}\n\nwith shelve.open(\"compteurs\") as s:\n    s[\"visites\"][\"Amos\"] = 2        # modification en place : NON sauvegardée\nwith shelve.open(\"compteurs\") as s:\n    print(s[\"visites\"])\n# {'La Sarre': 3}\n\nwith shelve.open(\"compteurs\") as s:\n    visites = s[\"visites\"]\n    visites[\"Amos\"] = 2\n    s[\"visites\"] = visites           # réassignation : sauvegardée\nwith shelve.open(\"compteurs\") as s:\n    print(s[\"visites\"])\n# {'La Sarre': 3, 'Amos': 2}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège est dans l'exemple : modifier en place un objet mutable rangé dans le shelve <strong>n'est pas détecté</strong> — il faut réassigner la clé (ou ouvrir avec <code>writeback=True</code>, qui garde tout en mémoire et resynchronise à la fermeture, au prix de la performance). Comme shelve repose sur pickle, le même avertissement de sécurité s'applique, et le nom réel du fichier créé dépend du moteur de base de données de la plateforme (<code>compteurs.db</code> ici, parfois <code>.dat</code>/<code>.bak</code>/<code>.dir</code> ailleurs) : ne supposez pas un nom précis dans votre code.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "SQLite : quand les données deviennent une vraie base"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dès qu'il faut chercher, filtrer, trier, relier des tables ou écrire depuis plusieurs endroits, la réponse de la bibliothèque standard est <strong>SQLite</strong> : une vraie base relationnelle dans un seul fichier, sans serveur.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import sqlite3\nfrom contextlib import closing\n\nwith closing(sqlite3.connect(\"visites.db\")) as conn, conn:\n    conn.execute(\"\"\"CREATE TABLE IF NOT EXISTS visites\n                    (id INTEGER PRIMARY KEY, ville TEXT NOT NULL, nombre INTEGER NOT NULL)\"\"\")\n    conn.executemany(\"INSERT INTO visites (ville, nombre) VALUES (?, ?)\",\n                     [(\"La Sarre\", 3), (\"Amos\", 2), (\"Rouyn-Noranda\", 1)])\n\nwith closing(sqlite3.connect(\"visites.db\")) as conn:\n    for ville, nombre in conn.execute(\n            \"SELECT ville, nombre FROM visites WHERE nombre >= ? ORDER BY nombre DESC\", (2,)):\n        print(ville, nombre)\n# La Sarre 3\n# Amos 2"
+   },
+   {
+    "type": "p",
+    "texte": "Trois points qui distinguent cet exemple d'un brouillon dangereux :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Les paramètres <code>?</code></strong> : les valeurs ne sont jamais collées dans le texte SQL. C'est la protection contre l'injection SQL, et ça règle aussi les apostrophes dans les noms.</li><li><strong>La transaction</strong> : le <code>with conn</code> valide (<code>commit</code>) à la sortie normale et annule (<code>rollback</code>) en cas d'erreur. Sans validation, un <code>INSERT</code> visible dans la même connexion disparaît à la fermeture du programme — le classique « ça marchait dans le carnet, les données ne sont pas là ». Notez que <code>with sqlite3.connect(...)</code> seul ne ferme pas la connexion ; d'où le <code>closing(...)</code> autour.</li><li><strong>Un schéma typé</strong> dès le départ (clé primaire, <code>NOT NULL</code>) plutôt qu'une colonne fourre-tout : la base rejette les données incohérentes à votre place.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour des données tabulaires simples à échanger, le CSV reste le bon outil — c'est le sujet de l'article précédent sur CSV et Excel."
+   },
+   {
+    "type": "h2",
+    "texte": "Fichiers temporaires : l'inverse de la persistance"
+   },
+   {
+    "type": "html",
+    "html": "<p>Parfois on veut un fichier qui <strong>ne</strong> survit pas : un brouillon de traitement, un échange avec un autre programme. Le module <code>tempfile</code> crée ces fichiers au bon endroit, avec un nom unique :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\nimport tempfile\nfrom pathlib import Path\n\nf = tempfile.NamedTemporaryFile(mode=\"w\", encoding=\"utf-8\", delete=False, suffix=\".txt\")\ntry:\n    f.write(\"données temporaires\")\n    f.close()\n    print(Path(f.name).read_text(encoding=\"utf-8\"))\nfinally:\n    f.close()\n    os.unlink(f.name)                # delete=False : le ménage nous appartient\nprint(Path(f.name).exists())\n# données temporaires\n# False"
+   },
+   {
+    "type": "html",
+    "html": "<p>Par défaut, un fichier temporaire est supprimé à la fermeture — le comportement à préférer. <code>delete=False</code> ne sert que lorsqu'un autre programme doit rouvrir le fichier par son nom (fréquent sous Windows) ; en échange, <strong>le nettoyage devient votre responsabilité</strong>, d'où le <code>try/finally</code> avec <code>os.unlink</code>. Un <code>delete=False</code> sans ménage laisse des fichiers orphelins s'accumuler dans le dossier temporaire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir selon le besoin"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Besoin</th><th>Choix</th></tr></thead><tbody><tr><td>Réglages édités à la main, avec commentaires</td><td>INI (<code>configparser</code>)</td></tr><tr><td>Réglages ou données typées, structures imbriquées, échange</td><td>JSON</td></tr><tr><td>Ce qui change selon la machine, secrets</td><td>Variables d'environnement</td></tr><tr><td>Historique, journal simple</td><td>Texte en mode ajout (ou <code>logging</code>)</td></tr><tr><td>Tableau de lignes et colonnes à échanger</td><td>CSV</td></tr><tr><td>Objet Python interne, fichier qui ne voyage pas</td><td>pickle — source de confiance seulement</td></tr><tr><td>Petit état clé-valeur sans schéma</td><td>shelve (même prudence que pickle)</td></tr><tr><td>Recherches, filtres, relations, écritures concurrentes</td><td>SQLite</td></tr><tr><td>Brouillon qui ne doit pas survivre</td><td><code>tempfile</code></td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Configuration et données sont deux problèmes : INI/JSON/environnement pour l'une, le tableau ci-dessus pour l'autre.</li><li>Toujours <code>with</code> et un <code>encoding</code> explicite ; un fichier non fermé est une donnée peut-être perdue.</li><li>Convertir et valider la configuration au démarrage, avec des messages clairs.</li><li>pickle et shelve : jamais sur un fichier d'origine inconnue.</li><li>SQLite : paramètres <code>?</code>, transaction validée, schéma typé dès le départ.</li><li>Écriture atomique (<code>os.replace</code>) pour les fichiers qu'on réécrit souvent.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-csv-excel",
+  "titre": "Python : CSV et Excel, du fichier texte au classeur",
+  "resume": "Lire et écrire des CSV avec le module `csv` (reader, DictReader, writer, DictWriter), gérer le point-virgule et la virgule décimale des fichiers québécois, puis créer, lire, modifier et formater un classeur Excel avec openpyxl — et savoir quand choisir l'un ou l'autre.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "csv",
+   "excel",
+   "openpyxl",
+   "données",
+   "utf-8-sig"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Un tableau de dépenses, une liste de visites, un export de banque : tôt ou tard, un programme doit échanger des données en lignes et en colonnes. Deux formats dominent : le <strong>CSV</strong>, un simple fichier texte, et le <strong>classeur Excel</strong> (<code>.xlsx</code>), plus riche mais plus lourd. Python lit et écrit le premier avec le module <code>csv</code> de la bibliothèque standard, et le second avec la bibliothèque <strong>openpyxl</strong> (<code>pip install openpyxl</code>).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le CSV à la québécoise : point-virgule et virgule décimale"
+   },
+   {
+    "type": "html",
+    "html": "<p>CSV veut dire <em>Comma-Separated Values</em>, mais chez nous, Excel en français sépare les colonnes par des <strong>points-virgules</strong>, parce que la virgule sert déjà de séparateur décimal : <code>12,50</code> est un montant, pas deux colonnes. Si vous produisez un fichier destiné à Excel en français, écrivez donc avec <code>delimiter=\";\"</code>, des montants à virgule, et l'encodage <code>utf-8-sig</code> — le petit marqueur (BOM) en début de fichier qui dit à Excel « ceci est de l'UTF-8 », pour que les accents de <em>Café</em> ne deviennent pas des caractères bizarres.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import csv\nfrom pathlib import Path\n\ndepenses = [\n    [\"2026-12-01\", \"Café; croissant\", 12.50],\n    [\"2026-12-02\", \"Essence\", 68.40],\n    [\"2026-12-03\", 'Livre \"Python\"', 39.99],\n]\n\nwith open(\"depenses.csv\", \"w\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    writer = csv.writer(f, delimiter=\";\")\n    writer.writerow([\"date\", \"description\", \"montant\"])\n    for date, description, montant in depenses:\n        writer.writerow([date, description, f\"{montant:.2f}\".replace(\".\", \",\")])\n\nprint(Path(\"depenses.csv\").read_text(encoding=\"utf-8-sig\"))\nprint(Path(\"depenses.csv\").read_bytes()[:3])\n# date;description;montant\n# 2026-12-01;\"Café; croissant\";12,50\n# 2026-12-02;Essence;68,40\n# 2026-12-03;\"Livre \"\"Python\"\"\";39,99\n#\n# b'\\xef\\xbb\\xbf'"
+   },
+   {
+    "type": "p",
+    "texte": "Trois détails qui comptent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>newline=\"\"</code></strong> à l'ouverture, en lecture comme en écriture : c'est le module <code>csv</code> qui gère les fins de ligne (y compris les champs entre guillemets qui contiennent un saut de ligne). Sans ça, sous Windows, on obtient des lignes vides entre chaque rangée.</li><li><strong>Les guillemets sont automatiques</strong> : une description qui contient le délimiteur (<code>Café; croissant</code>) ou des guillemets est protégée par le writer. C'est exactement pour ça qu'on ne découpe jamais un CSV à la main avec <code>split(\";\")</code>.</li><li><strong>Le BOM</strong> (<code>b'\\xef\\xbb\\xbf'</code>) est invisible dans un éditeur, mais c'est lui qui rend le fichier lisible dans Excel. En lecture, <code>utf-8-sig</code> l'avale proprement ; en <code>utf-8</code> ordinaire, il se collerait au premier nom de colonne (<code>\\ufeffdate</code>).</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire : listes de chaînes, ou dictionnaires"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>csv.reader</code> donne chaque ligne comme une <strong>liste de chaînes</strong> — tout est du texte, même les nombres. <code>csv.DictReader</code> utilise la première ligne comme en-tête et donne des <strong>dictionnaires</strong>, bien plus lisibles dès qu'il y a plus de deux colonnes :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import csv\n\nwith open(\"depenses.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    lignes = list(csv.reader(f, delimiter=\";\"))\nprint(lignes[0])\nprint(lignes[1])\n# ['date', 'description', 'montant']\n# ['2026-12-01', 'Café; croissant', '12,50']\n\ntotal = 0.0\nwith open(\"depenses.csv\", newline=\"\", encoding=\"utf-8-sig\") as f:\n    for ligne in csv.DictReader(f, delimiter=\";\"):\n        total += float(ligne[\"montant\"].replace(\",\", \".\"))\n        print(ligne[\"date\"], ligne[\"description\"], ligne[\"montant\"])\nprint(f\"Total : {total:.2f} $\".replace(\".\", \",\"))\n# 2026-12-01 Café; croissant 12,50\n# 2026-12-02 Essence 68,40\n# 2026-12-03 Livre \"Python\" 39,99\n# Total : 120,89 $"
+   },
+   {
+    "type": "html",
+    "html": "<p>La conversion est votre responsabilité : <code>float(\"12,50\")</code> échoue, d'où le <code>replace(\",\", \".\")</code>. Attention aussi aux montants copiés d'un relevé avec espace des milliers (<code>1 234,56</code>) : il faut retirer les espaces — y compris l'espace insécable étroite que produisent certains logiciels — avant de convertir. Et si le fichier vient d'un système anglophone, ce sera l'inverse : virgule comme délimiteur, point décimal. Le format CSV n'a pas de norme unique ; le <strong>dialecte</strong> (délimiteur, guillemets, fin de ligne) fait partie du contrat avec celui qui produit le fichier.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Écrire avec des dictionnaires"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>DictWriter</code> fait le chemin inverse : on déclare les colonnes une fois, on écrit l'en-tête, puis des dictionnaires — dans n'importe quel ordre de clés :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import csv\nfrom pathlib import Path\n\nchamps = [\"ville\", \"visites\"]\nwith open(\"visites.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.DictWriter(f, fieldnames=champs)\n    writer.writeheader()\n    writer.writerow({\"visites\": 3, \"ville\": \"La Sarre\"})   # ordre du dict sans importance\n    writer.writerow({\"ville\": \"Amos\", \"visites\": 2})\n\nprint(Path(\"visites.csv\").read_text(encoding=\"utf-8\"))\n# ville,visites\n# La Sarre,3\n# Amos,2"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ici, pas de point-virgule ni de BOM : ce fichier est destiné à un autre programme, pas à Excel en français — le délimiteur virgule par défaut convient. Deux pièges à connaître : une clé en trop dans le dictionnaire lève une erreur (c'est une protection, gardez-la), et rouvrir le fichier en mode <code>\"w\"</code> <strong>écrase</strong> l'ancien contenu. Pour ajouter des lignes à un fichier existant, c'est le mode <code>\"a\"</code>, sans réécrire l'en-tête.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Une fonction de lecture réutilisable"
+   },
+   {
+    "type": "p",
+    "texte": "Quand on lit souvent des CSV, un petit générateur qui ouvre, vérifie l'en-tête et produit les lignes une à une rend le code appelant très simple — et ne charge pas tout le fichier en mémoire :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import csv\nfrom pathlib import Path\n\ndef lire_csv(chemin, delimiteur=\";\"):\n    with Path(chemin).open(newline=\"\", encoding=\"utf-8-sig\") as f:\n        lecteur = csv.DictReader(f, delimiter=delimiteur)\n        if not lecteur.fieldnames:\n            raise ValueError(\"Fichier CSV sans en-tête\")\n        yield from lecteur\n\nfor ligne in lire_csv(\"depenses.csv\"):\n    print(ligne)\n# {'date': '2026-12-01', 'description': 'Café; croissant', 'montant': '12,50'}\n# {'date': '2026-12-02', 'description': 'Essence', 'montant': '68,40'}\n# {'date': '2026-12-03', 'description': 'Livre \"Python\"', 'montant': '39,99'}\n\nechantillon = Path(\"depenses.csv\").read_text(encoding=\"utf-8-sig\")[:200]\nprint(repr(csv.Sniffer().sniff(echantillon, delimiters=\",;\\t\").delimiter))\n# ';'"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>csv.Sniffer</code> peut deviner le délimiteur sur un échantillon — pratique pour un fichier reçu sans documentation, mais à confirmer avant de faire confiance au résultat sur des données importantes. Autres réalités des fichiers reçus : une ligne avec une colonne en trop range le surplus sous la clé <code>None</code>, une colonne manquante donne <code>None</code> comme valeur, et les lignes vides sont ignorées par <code>DictReader</code>. Vérifiez les en-têtes attendus plutôt que de découvrir le problème trois cents lignes plus loin.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Excel avec openpyxl : créer un classeur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <code>.xlsx</code> n'est pas du texte : c'est une archive contenant du XML. On ne l'écrit pas à la main, on utilise <strong>openpyxl</strong>. L'avantage sur le CSV : de vrais types (dates, nombres), plusieurs feuilles, des formules, de la mise en forme.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from datetime import date\nfrom openpyxl import Workbook\nfrom openpyxl.styles import Font, PatternFill\n\nwb = Workbook()\nws = wb.active\nws.title = \"Dépenses\"\nws.append([\"Date\", \"Description\", \"Montant\"])\nws.append([date(2026, 12, 1), \"Café; croissant\", 12.50])\nws.append([date(2026, 12, 2), \"Essence\", 68.40])\nws.append([date(2026, 12, 3), 'Livre \"Python\"', 39.99])\nws[\"A5\"] = \"Total\"\nws[\"C5\"] = \"=SUM(C2:C4)\"\n\nfor cellule in ws[1]:\n    cellule.font = Font(bold=True)\n    cellule.fill = PatternFill(start_color=\"FFFFFF00\", fill_type=\"solid\")\nfor ligne in ws.iter_rows(min_row=2, max_row=5, min_col=3, max_col=3):\n    ligne[0].number_format = '0.00'\nws.column_dimensions[\"B\"].width = 22\nws.freeze_panes = \"A2\"\nws.auto_filter.ref = \"A1:C4\"\n\nresume = wb.create_sheet(\"Résumé\")\nresume[\"A1\"] = \"Mois\"\nresume[\"B1\"] = \"2026-12\"\n\nwb.save(\"depenses.xlsx\")\nprint(wb.sheetnames)\n# ['Dépenses', 'Résumé']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Points à retenir : <code>wb.active</code> est la première feuille — renommez-la (<code>ws.title</code>) plutôt que de laisser « Sheet ». <code>ws.append</code> ajoute après la dernière ligne utilisée. Une cellule qui commence par <code>=</code> est une <strong>formule</strong>, stockée telle quelle ; c'est Excel (ou LibreOffice) qui la calculera à l'ouverture. Les couleurs d'openpyxl sont en <strong>ARGB</strong> à huit chiffres : <code>\"FFFFFF00\"</code> pour un jaune opaque — avec seulement six chiffres (<code>\"FFFF00\"</code>), le canal alpha vaut <code>00</code>, donc transparent selon le lecteur. Et <code>number_format</code> décrit l'affichage, pas la valeur : la cellule garde <code>12.5</code>, l'écran montrera <code>12,50</code> dans un Excel en français.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire et modifier un classeur existant"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from openpyxl import load_workbook\n\nwb = load_workbook(\"depenses.xlsx\")\nws = wb[\"Dépenses\"]\nfor ligne in ws.iter_rows(min_row=1, max_row=3, values_only=True):\n    print(ligne)\nprint(\"Formule :\", ws[\"C5\"].value)\n# ('Date', 'Description', 'Montant')\n# (datetime.datetime(2026, 12, 1, 0, 0), 'Café; croissant', 12.5)\n# (datetime.datetime(2026, 12, 2, 0, 0), 'Essence', 68.4)\n# Formule : =SUM(C2:C4)\n\nws[\"C3\"] = 70.00          # correction de l'essence\nwb.save(\"depenses-corrige.xlsx\")\n\nwb2 = load_workbook(\"depenses.xlsx\", data_only=True)\nprint(\"Valeur calculée lue :\", wb2[\"Dépenses\"][\"C5\"].value)\n# Valeur calculée lue : None"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>iter_rows(values_only=True)</code> donne des tuples de valeurs typées : les dates reviennent en <code>datetime</code>, les montants en nombres — rien à reconvertir, contrairement au CSV. On accède à une feuille par son nom (<code>wb[\"Dépenses\"]</code>) plutôt que de supposer que la feuille active est la bonne.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le dernier résultat surprend toujours : <code>data_only=True</code> demande la <strong>dernière valeur calculée</strong> de la formule, celle qu'Excel a enregistrée dans le fichier. Notre classeur n'a jamais été ouvert dans Excel, donc aucune valeur calculée n'existe : <code>None</code>. openpyxl ne calcule pas les formules. Si votre programme a besoin du total, calculez-le en Python à partir des cellules sources.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Enfin, prudence en modifiant un classeur reçu : openpyxl relit et réécrit le fichier à sa façon — les macros d'un <code>.xlsm</code> et certains éléments (graphiques, objets) peuvent ne pas survivre à l'aller-retour, et l'ancien format <code>.xls</code> n'est pas pris en charge du tout. Travaillez sur une copie, comme ci-dessus avec <code>depenses-corrige.xlsx</code>, et gardez l'original intact. Pour de très gros fichiers en lecture seule, <code>load_workbook(..., read_only=True)</code> évite de tout charger en mémoire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "CSV ou Excel ?"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Besoin</th><th>Choix</th></tr></thead><tbody><tr><td>Échanger des données entre programmes</td><td>CSV (ou JSON)</td></tr><tr><td>Fichier lu et modifié à la main, formules, mise en forme</td><td>Excel</td></tr><tr><td>Plusieurs tableaux liés dans un même fichier</td><td>Excel (une feuille par tableau)</td></tr><tr><td>Types à préserver (dates, nombres) sans conversion</td><td>Excel</td></tr><tr><td>Versionnement avec Git, comparaison ligne par ligne</td><td>CSV</td></tr><tr><td>Très gros volume, traitement en continu</td><td>CSV</td></tr><tr><td>Rapport destiné à une personne</td><td>Excel, ou CSV <code>;</code> + <code>utf-8-sig</code> si c'est juste un tableau</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>CSV : toujours <code>newline=\"\"</code> et un <code>encoding</code> explicite ; <code>utf-8-sig</code> et <code>;</code> pour Excel en français, virgule décimale convertie à la lecture.</li><li>Jamais de <code>split</code> pour découper un CSV : les guillemets existent, le module <code>csv</code> les gère.</li><li>Tout ce qui sort d'un CSV est une chaîne ; la conversion des nombres et des dates est à vous.</li><li>Excel : types réels et formules, mais openpyxl ne calcule rien — <code>data_only=True</code> ne lit que ce qu'Excel a déjà calculé.</li><li>Modifier un classeur reçu : sur une copie, jamais sur l'original.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-datetime-fuseaux",
   "titre": "Python : dates, heures et fuseaux avec datetime",
   "resume": "date, datetime et timedelta, formater avec strftime, lire avec strptime, et la distinction naive/aware avec zoneinfo America/Toronto pour ne plus se tromper d'heure.",
@@ -8788,6 +9131,187 @@
    {
     "type": "html",
     "html": "<p>Sans <code>tz=</code>, <code>fromtimestamp</code> convertit dans le fuseau de la machine : le même timestamp donne des heures différentes selon l'ordinateur. C'est exactement le genre de surprise à éviter.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-duckdb-analytique",
+  "titre": "Python : DuckDB, du SQL analytique directement sur vos fichiers CSV et Parquet",
+  "resume": "DuckDB interroge des fichiers CSV et Parquet en SQL sans import préalable : agrégations, motifs de fichiers, jointures entre formats, fonctions fenêtre, export Parquet, pont avec pandas, et la différence avec SQLite.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "duckdb",
+   "sql",
+   "csv",
+   "parquet",
+   "pandas",
+   "analyse de données"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>SQLite gère des enregistrements un par un dans un fichier de base de données. DuckDB fait l'inverse : il prend des <strong>fichiers de données</strong> — CSV, Parquet — et les interroge en SQL, sans les importer d'abord, sans serveur à installer. C'est un moteur d'analyse qui vit dans votre programme Python, pensé pour les questions du genre « total par ville », « moyenne par mois », « les 10 plus gros jours ».</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Installation : <code>pip install duckdb</code>. Exemple fil rouge : des fichiers de livraisons mensuels, <code>livraisons_2026-12.csv</code> avec les colonnes <code>date, ville, colis, montant</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Du SQL directement sur un CSV"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le nom du fichier va dans le <code>FROM</code>, entre apostrophes. Pas de <code>read_csv</code>, pas de création de table :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import duckdb\n\nresultat = duckdb.sql(\"\"\"\n    SELECT ville, SUM(colis) AS total_colis, SUM(montant) AS total_montant\n    FROM 'livraisons_2026-12.csv'\n    GROUP BY ville\n    ORDER BY total_montant DESC\n\"\"\")\nprint(resultat)\n# ┌───────────────┬─────────────┬───────────────┐\n# │     ville     │ total_colis │ total_montant │\n# │    varchar    │   int128    │    double     │\n# ├───────────────┼─────────────┼───────────────┤\n# │ La Sarre      │         140 │       4130.25 │\n# │ Rouyn-Noranda │          65 │       2010.25 │\n# │ Amos          │          58 │        1650.4 │\n# └───────────────┴─────────────┴───────────────┘"
+   },
+   {
+    "type": "html",
+    "html": "<p>DuckDB déduit les types des colonnes tout seul (dates, nombres, texte) et affiche le résultat en tableau quand on imprime la relation. Pour récupérer les lignes en Python, <code>.fetchall()</code> donne une liste de tuples.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Plusieurs fichiers, une seule requête"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un motif avec <code>*</code> lit tous les fichiers correspondants comme une seule table — fini la boucle qui charge chaque CSV mensuel pour les recoller :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(duckdb.sql(\"\"\"\n    SELECT ville, SUM(colis) AS total_colis\n    FROM 'livraisons_*.csv'\n    GROUP BY ville\n    ORDER BY total_colis DESC\n\"\"\").fetchall())\n# [('La Sarre', 179), ('Amos', 91), ('Rouyn-Noranda', 65)]"
+   },
+   {
+    "type": "p",
+    "texte": "Ici, novembre et décembre sont combinés. Ça fonctionne aussi avec des dossiers entiers de fichiers Parquet, le format colonnaire compact dont on parle juste après."
+   },
+   {
+    "type": "h2",
+    "texte": "Exporter en Parquet, joindre les formats"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>COPY (...) TO 'fichier.parquet'</code> écrit le résultat d'une requête dans un fichier. Parquet conserve les types, se compresse très bien et se relit beaucoup plus vite qu'un CSV de même taille — c'est le format d'échange préféré dès que les données grossissent :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "duckdb.sql(\"\"\"\n    COPY (SELECT * FROM 'livraisons_2026-12.csv' WHERE ville = 'La Sarre')\n    TO 'la_sarre.parquet'\n\"\"\")\nprint(duckdb.sql(\"SELECT COUNT(*) FROM 'la_sarre.parquet'\").fetchall()[0])\n# (3,)"
+   },
+   {
+    "type": "p",
+    "texte": "Et les formats se mélangent dans une même requête : un CSV de clients joint au Parquet des livraisons, sans conversion préalable :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(duckdb.sql(\"\"\"\n    SELECT c.nom, l.date, l.colis\n    FROM 'clients.csv' c\n    JOIN 'la_sarre.parquet' l ON l.ville = c.ville\n    ORDER BY l.date\n\"\"\").fetchall())\n# [('Marie Tremblay', datetime.date(2026, 12, 1), 42),\n#  ('Marie Tremblay', datetime.date(2026, 12, 2), 51),\n#  ('Marie Tremblay', datetime.date(2026, 12, 3), 47)]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Petite honnêteté sur Excel : contrairement à ce que les affiches promettent, un fichier <code>.xlsx</code> dans le <code>FROM</code> exige l'extension <code>excel</code> de DuckDB, téléchargée au premier usage (<code>INSTALL excel; LOAD excel;</code>). CSV et Parquet, eux, fonctionnent vraiment sans rien installer de plus.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les fonctions fenêtre : cumuls et rangs"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>SUM(...) OVER (PARTITION BY ... ORDER BY ...)</code> calcule un total cumulatif sans écraser les lignes, et <code>ROW_NUMBER()</code> classe les lignes dans chaque groupe — deux calculs pénibles à écrire à la main, triviaux en SQL :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(duckdb.sql(\"\"\"\n    SELECT date, ville, montant,\n           SUM(montant) OVER (PARTITION BY ville ORDER BY date) AS cumul,\n           ROW_NUMBER() OVER (PARTITION BY ville ORDER BY montant DESC) AS rang\n    FROM 'livraisons_2026-12.csv'\n    ORDER BY ville, date\n\"\"\").fetchall())\n# [(2026-12-01, 'Amos', 890.0, 890.0, 1), (2026-12-03, 'Amos', 760.4, 1650.4, 2),\n#  (2026-12-01, 'La Sarre', 1250.5, 1250.5, 3), (2026-12-02, 'La Sarre', 1499.75, 2750.25, 1),\n#  (2026-12-03, 'La Sarre', 1380.0, 4130.25, 2), (2026-12-02, 'Rouyn-Noranda', 2010.25, 2010.25, 1)]"
+   },
+   {
+    "type": "html",
+    "html": "<p>(dates affichées en format court ici; Python reçoit des objets <code>datetime.date</code>.)</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les paramètres `?`, ici aussi"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dès qu'une valeur vient de l'extérieur, même règle qu'avec SQLite : un <code>?</code>, jamais une f-string collée dans la requête.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "ville = \"Amos\"\nprint(duckdb.execute(\n    \"SELECT SUM(colis) FROM 'livraisons_2026-12.csv' WHERE ville = ?\",\n    [ville]).fetchall()[0])\n# (58,)"
+   },
+   {
+    "type": "h2",
+    "texte": "Garder les données : une base DuckDB et les relations"
+   },
+   {
+    "type": "html",
+    "html": "<p>DuckDB sait aussi vivre dans un fichier de base (<code>duckdb.connect(\"analyse.duckdb\")</code>), un peu comme SQLite. On peut lire un Parquet comme une <em>relation</em> Python, l'utiliser dans du SQL par son nom de variable, puis la matérialiser en table :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "conn = duckdb.connect(\"analyse.duckdb\")\nrelation = conn.read_parquet(\"la_sarre.parquet\")\nprint(conn.sql(\"SELECT date, colis FROM relation ORDER BY date\").fetchall())\n# [(datetime.date(2026, 12, 1), 42), (datetime.date(2026, 12, 2), 51),\n#  (datetime.date(2026, 12, 3), 47)]\nrelation.to_table(\"la_sarre\")\nprint(conn.sql(\"SELECT COUNT(*) FROM la_sarre\").fetchall()[0])\n# (3,)\nconn.close()"
+   },
+   {
+    "type": "h2",
+    "texte": "Le pont avec pandas"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si vos données sont déjà dans un DataFrame pandas, DuckDB peut l'interroger directement par son nom de variable, et <code>.df()</code> renvoie le résultat en DataFrame (pandas doit être installé) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import pandas as pd\n\ndf = pd.read_csv(\"livraisons_2026-12.csv\", parse_dates=[\"date\"])\npar_mois = duckdb.sql(\"\"\"\n    SELECT DATE_TRUNC('month', date) AS mois,\n           COUNT(*) AS jours,\n           AVG(montant) AS montant_moyen\n    FROM df\n    GROUP BY mois\n\"\"\").df()\nprint(par_mois.to_string(index=False))\n#       mois  jours  montant_moyen\n# 2026-12-01      6    1298.483333"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est souvent le meilleur des deux mondes : pandas pour les transformations tordues ligne par ligne, SQL pour les agrégations et les jointures — là où la syntaxe pandas (<code>groupby</code>, <code>merge</code>, <code>pivot_table</code>) devient vite illisible. Attention en passant aux vieilles affiches pandas : <code>df.append(...)</code> n'existe plus depuis pandas 2.0, c'est <code>pd.concat([df1, df2])</code> maintenant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Nettoyer les doublons avec QUALIFY"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même problème que dans l'article SQLite, solution plus courte : <code>QUALIFY</code> filtre sur le résultat d'une fonction fenêtre, sans sous-requête.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# avec_doublons.csv : 8 lignes, dont 2 répétées\nprint(\"lignes brutes :\", duckdb.sql(\n    \"SELECT COUNT(*) FROM 'avec_doublons.csv'\").fetchall()[0][0])\n# lignes brutes : 8\nprint(\"sans doublons :\", duckdb.sql(\"\"\"\n    SELECT COUNT(*) FROM (\n        SELECT * FROM 'avec_doublons.csv'\n        QUALIFY ROW_NUMBER() OVER (PARTITION BY date, ville) = 1)\n\"\"\").fetchall()[0][0])\n# sans doublons : 6"
+   },
+   {
+    "type": "h2",
+    "texte": "DuckDB, SQLite ou pandas ?"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>SQLite</strong> : l'application qui enregistre et modifie des données au fil de l'eau (colis, clients, réglages), un fichier, des transactions, plusieurs petits accès. C'est un carnet de bord.</li><li><strong>DuckDB</strong> : l'analyse de fichiers existants, souvent gros, en lecture surtout : totaux, moyennes, jointures, exports. C'est une calculatrice SQL très rapide, qui ne charge que les colonnes nécessaires et peut dépasser la mémoire vive en débordant sur disque plutôt qu'en plantant.</li><li><strong>pandas</strong> : les manipulations fines en Python, quand le SQL ne suffit plus ou que les données tiennent confortablement en mémoire.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Les affiches annoncent « 10 à 100 fois plus rapide » : sur de gros fichiers et des agrégations, l'écart avec pandas est réel, mais il dépend des données et de la requête — retenez l'idée (moteur colonnaire, parallélisme, lecture sélective), pas le chiffre marketing."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>pip install duckdb</code>, puis du SQL avec le fichier dans le <code>FROM</code> : <code>'livraisons.csv'</code>, <code>'dossier/*.parquet'</code>.</li><li><code>COPY (...) TO 'sortie.parquet'</code> pour exporter proprement; CSV et Parquet sans extension, Excel avec l'extension <code>excel</code>.</li><li>Fonctions fenêtre (<code>OVER</code>, <code>ROW_NUMBER</code>) et <code>QUALIFY</code> pour les cumuls, rangs et dédoublonnages.</li><li>Paramètres <code>?</code> pour toute valeur extérieure, comme partout en SQL.</li><li>SQLite pour enregistrer, DuckDB pour analyser, pandas pour bricoler finement — les trois cohabitent très bien.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -8889,6 +9413,173 @@
     "type": "code",
     "lang": "python",
     "texte": "motif = re.compile(r\"(\\d+) km\")\nprint(motif.findall(\"Amos 65 km, Rouyn 110 km\"))   # ['65', '110']"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-fichiers-texte-pathlib",
+  "titre": "Python : fichiers texte et `pathlib`, lire et écrire sans perdre de données",
+  "resume": "`open` et `with`, modes `r`/`w`/`a`/`x`, encodage UTF-8, lecture ligne par ligne, `seek`/`tell`, puis `pathlib` pour les chemins, dossiers, `glob`, renommage et tri de fichiers.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "fichiers",
+   "pathlib",
+   "texte",
+   "utf-8"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Presque tout programme finit par lire ou écrire un fichier : une liste de routes, des notes, un rapport. En Python, trois réflexes évitent la majorité des ennuis : ouvrir avec <code>with</code>, préciser <code>encoding=\"utf-8\"</code>, et manipuler les chemins avec <code>pathlib</code> plutôt qu'avec des chaînes recollées à la main. Les exemples ci-dessous se suivent dans le même dossier de travail.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Écrire : `with`, le mode `w` et l'encodage"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "routes = [\"La Sarre\", \"Dupuy\", \"Clerval\"]\n\nwith open(\"routes.txt\", \"w\", encoding=\"utf-8\") as f:\n    for ville in routes:\n        f.write(ville + \"\\n\")\n\nprint(\"Écrit :\", len(routes), \"lignes\")\n# Écrit : 3 lignes"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>with</code></strong> ferme le fichier automatiquement à la sortie du bloc, même si une erreur survient au milieu. Sans lui, il faut appeler <code>close()</code> soi-même — et penser à le faire aussi quand le code plante, sinon les données en mémoire tampon peuvent ne jamais atteindre le disque.</li><li><strong><code>\"w\"</code> tronque</strong> : si le fichier existe déjà, son contenu est effacé dès l'ouverture, avant même le premier <code>write</code>. C'est le mode le plus dangereux des quatre, et les affiches qui le décrivent comme « crée le fichier s'il n'existe pas » oublient justement ce point.</li><li><strong><code>encoding=\"utf-8\"</code></strong> : sans lui, Python utilise l'encodage du système, qui varie d'une machine à l'autre. Un fichier écrit avec des accents à La Sarre peut devenir illisible ailleurs. On précise toujours l'encodage, à l'écriture comme à la lecture.</li><li><code>write()</code> n'ajoute <strong>aucun</strong> retour à la ligne : le <code>\"\\n\"</code> fait partie du texte. Même chose pour <code>writelines(liste)</code> : chaque élément doit déjà contenir son <code>\"\\n\"</code>.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire : tout, une ligne, ou ligne par ligne"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "with open(\"routes.txt\", encoding=\"utf-8\") as f:\n    premiere = f.readline()\n    reste = f.readlines()\n\nprint(repr(premiere))   # 'La Sarre\\n'\nprint(reste)            # ['Dupuy\\n', 'Clerval\\n']\n\nwith open(\"routes.txt\", encoding=\"utf-8\") as f:\n    for ligne in f:\n        print(\"-\", ligne.strip())\n# - La Sarre\n# - Dupuy\n# - Clerval"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention au piège classique : après <code>readline()</code>, <code>readlines()</code> ne retourne que les lignes <strong>restantes</strong>, pas « toutes les lignes ». Le curseur de lecture avance et ne revient pas en arrière tout seul.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Choisir la bonne façon de lire :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>read()</code> : tout le fichier d'un coup, en une seule chaîne. Parfait pour un petit fichier.</li><li><code>readlines()</code> : toutes les lignes en liste. Pratique, mais charge tout en mémoire.</li><li><code>for ligne in f:</code> : une ligne à la fois. <strong>C'est le choix par défaut</strong>, surtout pour un gros journal : la mémoire reste constante, que le fichier fasse 10 lignes ou 10 millions.</li><li><code>ligne.strip()</code> enlève le <code>\"\\n\"</code> final (et les espaces) ; sans lui, <code>print(ligne)</code> ajoute son propre retour et produit une ligne vide entre chaque ligne.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les modes d'ouverture"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Mode</th><th>Effet</th><th>Si le fichier n'existe pas</th><th>S'il existe déjà</th></tr></thead><tbody><tr><td><code>\"r\"</code></td><td>lecture (défaut)</td><td><code>FileNotFoundError</code></td><td>lu tel quel</td></tr><tr><td><code>\"w\"</code></td><td>écriture</td><td>créé</td><td><strong>tronqué (effacé)</strong></td></tr><tr><td><code>\"a\"</code></td><td>ajout à la fin</td><td>créé</td><td>conservé, écriture à la fin</td></tr><tr><td><code>\"x\"</code></td><td>création exclusive</td><td>créé</td><td><code>FileExistsError</code></td></tr><tr><td><code>\"r+\"</code> / <code>\"w+\"</code></td><td>lecture et écriture</td><td>selon <code>r</code> ou <code>w</code></td><td>selon <code>r</code> ou <code>w</code></td></tr><tr><td><code>\"rb\"</code> / <code>\"wb\"</code></td><td>binaire (octets)</td><td>selon <code>r</code> ou <code>w</code></td><td>selon <code>r</code> ou <code>w</code></td></tr></tbody></table>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "with open(\"routes.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Normétal\\n\")          # ajout, sans toucher au reste\n\ntry:\n    with open(\"routes.txt\", \"x\", encoding=\"utf-8\") as f:\n        f.write(\"Ne doit pas passer\\n\")\nexcept FileExistsError:\n    print(\"routes.txt existe déjà : rien n'a été écrasé\")\n# routes.txt existe déjà : rien n'a été écrasé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le mode <code>\"x\"</code> est sous-utilisé : c'est lui qu'on veut pour un rapport daté ou une sauvegarde qu'on ne doit jamais écraser par accident. À l'inverse, <code>\"a\"</code> sert aux journaux qu'on prolonge. Petit détail : en mode <code>\"a\"</code>, chaque écriture va à la fin du fichier, même après un <code>seek(0)</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le curseur : `tell()` et `seek()`"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "with open(\"routes.txt\", encoding=\"utf-8\") as f:\n    print(f.readline().strip())   # La Sarre\n    position = f.tell()\n    print(f.readline().strip())   # Dupuy\n    f.seek(position)\n    print(f.readline().strip())   # Dupuy (relu)\n    f.seek(0)\n    print(f.readline().strip())   # La Sarre (reparti du début)"
+   },
+   {
+    "type": "html",
+    "html": "<p>En mode texte, la valeur de <code>tell()</code> est un <strong>repère opaque</strong>, pas un nombre de caractères ni d'octets : on peut la redonner à <code>seek()</code>, mais pas faire d'arithmétique dessus. Les seuls <code>seek</code> permis en texte sont <code>seek(0)</code>, <code>seek(tell())</code> et les déplacements relatifs à la fin. Pour naviguer librement en octets, il faut le mode binaire (<code>\"rb\"</code>), où positions et déplacements sont de vrais nombres d'octets — on y revient dans l'article suivant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "`pathlib` : des chemins qui se manipulent comme des objets"
+   },
+   {
+    "type": "html",
+    "html": "<p>Recoller des chemins avec des <code>\"/\"</code> ou des <code>\"\\\\\"</code> casse dès qu'on change de système. <code>pathlib</code> fait ça proprement, et regroupe au passage la plupart des fonctions qu'on cherchait avant dans <code>os.path</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pathlib import Path\n\nbase = Path(\"donnees\")\ndossier = base / \"rapports\" / \"2026\"\ndossier.mkdir(parents=True, exist_ok=True)\n\nrapport = dossier / \"routes-2026-12-20.txt\"\nrapport.write_text(\"La Sarre\\nDupuy\\n\", encoding=\"utf-8\")\n\nprint(rapport.name)        # routes-2026-12-20.txt\nprint(rapport.stem)        # routes-2026-12-20\nprint(rapport.suffix)      # .txt\nprint(rapport.parent)      # donnees/rapports/2026\nprint(rapport.exists(), rapport.is_file())   # True True\nprint(rapport.read_text(encoding=\"utf-8\").splitlines())\n# ['La Sarre', 'Dupuy']"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>L'opérateur <code>/</code> joint les morceaux, sur Windows comme sur Linux.</li><li><code>mkdir(parents=True, exist_ok=True)</code> crée les dossiers intermédiaires et ne plante pas si le dossier existe déjà — les deux causes d'échec les plus fréquentes de <code>os.mkdir</code>.</li><li><code>write_text</code> / <code>read_text</code> ouvrent, écrivent ou lisent, et ferment : idéal pour un petit fichier entier. Pour un gros fichier ou un ajout ligne par ligne, on reste avec <code>open</code> et <code>with</code> (un <code>Path</code> s'ouvre d'ailleurs directement : <code>with rapport.open(encoding=\"utf-8\") as f:</code>).</li><li><code>Path.home()</code> donne le dossier personnel, <code>Path.cwd()</code> le dossier courant — sans lire les variables d'environnement <code>HOME</code> ou <code>USERPROFILE</code> à la main. Un chemin relatif comme <code>\"routes.txt\"</code> est cherché dans le dossier courant, pas « là où le nom est unique » comme le prétend une affiche.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lister, filtrer, mesurer : `glob`, `rglob`, `stat`"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "(dossier / \"notes.md\").write_text(\"# Notes\\n\", encoding=\"utf-8\")\n(dossier / \"ancien.txt\").write_text(\"vieux\\n\", encoding=\"utf-8\")\n\ntextes = sorted(p.name for p in dossier.glob(\"*.txt\"))\nprint(textes)   # ['ancien.txt', 'routes-2026-12-20.txt']\n\ntous = sorted(p.name for p in base.rglob(\"*\") if p.is_file())\nprint(tous)     # ['ancien.txt', 'notes.md', 'routes-2026-12-20.txt']\n\ntaille = rapport.stat().st_size\nprint(\"Octets :\", taille)   # Octets : 15"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>glob(\"*.txt\")</code> cherche dans le dossier ; <code>rglob</code> descend dans les sous-dossiers (c'est l'équivalent moderne de <code>os.walk</code> pour la plupart des cas).</li><li>Les résultats arrivent <strong>dans le désordre</strong> du système de fichiers : on trie avec <code>sorted(...)</code> dès que l'ordre compte, ce que les exemples en <code>os.listdir()</code> oublient presque toujours.</li><li><code>stat().st_size</code> donne la taille en octets : c'est la brique de base d'un « trouve les gros fichiers » — on collecte <code>(taille, chemin)</code>, on trie en ordre décroissant, on affiche les premiers. Pas besoin d'interface graphique pour ça.</li><li>Compter fichiers et dossiers, comme le font les affiches en <code>os.walk</code>, tient en deux lignes : <code>sum(1 for p in base.rglob(\"*\") if p.is_file())</code> et la même chose avec <code>is_dir()</code>.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Renommer, supprimer, ranger"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "ancien = dossier / \"ancien.txt\"\nnouveau = dossier / \"archive.txt\"\nancien.rename(nouveau)\nprint(nouveau.exists(), ancien.exists())   # True False\n\nnouveau.unlink()                 # supprime le fichier\nnouveau.unlink(missing_ok=True)  # déjà parti : pas d'erreur\nprint(nouveau.exists())          # False"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux précisions que les affiches escamotent : <code>rename</code> écrase la destination sans prévenir sous Linux, mais échoue sous Windows si elle existe — quand écraser est voulu partout, <code>replace()</code> le fait de façon prévisible. Et tester <code>exists()</code> juste avant de supprimer ou d'ouvrir laisse une fenêtre où un autre programme peut changer la donne entre le test et l'action ; <code>missing_ok=True</code> et les exceptions (plus bas) sont plus fiables que ce va-et-vient.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le grand classique des affiches — ranger un dossier de téléchargements par type de fichier — devient alors très court. On commence toujours par un <strong>essai à blanc</strong> qui affiche sans déplacer :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "categories = {\n    \".jpg\": \"Images\", \".png\": \"Images\",\n    \".pdf\": \"Documents\", \".txt\": \"Documents\",\n    \".zip\": \"Archives\",\n}\n\na_ranger = Path(\"a-ranger\")\na_ranger.mkdir(exist_ok=True)\nfor nom in [\"photo.jpg\", \"rapport.PDF\", \"sauvegarde.zip\", \"mystere.xyz\"]:\n    (a_ranger / nom).write_text(\"contenu\\n\", encoding=\"utf-8\")\n\nfor fichier in sorted(a_ranger.iterdir()):\n    if not fichier.is_file():\n        continue\n    destination = a_ranger / categories.get(fichier.suffix.lower(), \"Autres\")\n    print(fichier.name, \"->\", destination.name)\n# mystere.xyz -> Autres\n# photo.jpg -> Images\n# rapport.PDF -> Documents\n# sauvegarde.zip -> Archives"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>suffix.lower()</code> fait que <code>rapport.PDF</code> et <code>rapport.pdf</code> tombent dans la même catégorie. Quand l'essai à blanc semble correct, on ajoute <code>destination.mkdir(exist_ok=True)</code> puis <code>fichier.rename(destination / fichier.name)</code> — en vérifiant d'abord que la destination n'existe pas déjà, pour ne pas écraser un fichier du même nom. Un script qui déplace sans essai à blanc et sans ce contrôle finit tôt ou tard par manger un fichier important.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les erreurs à prévoir"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def lire(chemin):\n    try:\n        return Path(chemin).read_text(encoding=\"utf-8\")\n    except FileNotFoundError:\n        return \"(fichier absent)\"\n    except IsADirectoryError:\n        return \"(c'est un dossier)\"\n    except PermissionError:\n        return \"(accès refusé)\"\n    except UnicodeDecodeError:\n        return \"(pas du texte UTF-8)\"\n\nprint(lire(\"routes.txt\").splitlines()[-1])   # Normétal\nprint(lire(\"introuvable.txt\"))               # (fichier absent)\nprint(lire(\"donnees\"))                       # (c'est un dossier)"
+   },
+   {
+    "type": "html",
+    "html": "<p>On attrape des exceptions <strong>précises</strong>, jamais un <code>except:</code> nu qui avale aussi les fautes de frappe et les <code>Ctrl+C</code>. <code>UnicodeDecodeError</code> mérite sa place : c'est elle qui signale un fichier binaire ouvert en mode texte, ou un vieux fichier en encodage Windows lu comme de l'UTF-8. Dans ce dernier cas, on relit avec le bon encodage (souvent <code>encoding=\"cp1252\"</code> pour de vieux fichiers français) plutôt qu'avec <code>errors=\"ignore\"</code>, qui supprime les caractères fautifs en silence.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>with open(..., encoding=\"utf-8\")</code> par défaut ; <code>close()</code> manuel seulement quand on sait pourquoi.</li><li><code>\"w\"</code> efface, <code>\"a\"</code> prolonge, <code>\"x\"</code> protège, <code>\"r\"</code> exige que le fichier existe.</li><li>Gros fichier : <code>for ligne in f:</code>, jamais <code>read()</code> ni <code>readlines()</code>.</li><li>Chemins avec <code>pathlib</code> : <code>/</code> pour joindre, <code>mkdir(parents=True, exist_ok=True)</code>, <code>glob</code>/<code>rglob</code> triés, <code>unlink(missing_ok=True)</code>.</li><li>Exceptions précises plutôt que tests <code>exists()</code> avant l'action.</li><li>Tout script qui déplace ou supprime commence par un essai à blanc.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Dans l'article suivant : le JSON, les fichiers binaires et les archives ZIP, les fichiers temporaires qui se nettoient tout seuls, et le verrouillage quand deux programmes veulent écrire en même temps."
    }
   ],
   "source": "mon-blog"
@@ -9526,6 +10217,183 @@
     "type": "code",
     "lang": "python",
     "texte": "from itertools import groupby\n\nquarts = [(\"Nord\", 191), (\"Taschereau\", 154), (\"Nord\", 191)]\nquarts.sort()\nfor route, groupe in groupby(quarts, key=lambda q: q[0]):\n    print(route, len(list(groupe)))\n# Nord 2\n# Taschereau 1"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-fichiers-json-binaire",
+  "titre": "Python : JSON, fichiers binaires, temporaires et verrous",
+  "resume": "Sauvegarder et relire du JSON avec les accents intacts, écrire de façon atomique, copier du binaire par blocs avec empreinte, créer des ZIP, utiliser `tempfile` sans laisser de déchets, et verrouiller un fichier entre processus avec `fcntl`.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "json",
+   "binaire",
+   "tempfile",
+   "verrouillage",
+   "zipfile"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Après les fichiers texte et <code>pathlib</code>, voici l'autre moitié du sujet : les données structurées en JSON, les fichiers binaires (images, PDF, archives), les fichiers temporaires qui se nettoient tout seuls, et le verrouillage quand deux programmes risquent d'écrire en même temps. Les exemples se suivent dans le même dossier de travail.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "JSON : sauvegarder et relire des données structurées"
+   },
+   {
+    "type": "p",
+    "texte": "Le JSON est le format d'échange par défaut : lisible par un humain, compris par presque tous les langages. Un dictionnaire Python s'y sauvegarde en quelques lignes :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import json\nfrom pathlib import Path\n\nconfig = {\n    \"ville\": \"La Sarre\",\n    \"routes\": [\"Nord\", \"Taschereau\"],\n    \"camions\": [191, 154],\n    \"actif\": True,\n    \"note\": None,\n}\n\nchemin = Path(\"config.json\")\nwith chemin.open(\"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, ensure_ascii=False, indent=2)\n\nprint(chemin.read_text(encoding=\"utf-8\"))\n# {\n#   \"ville\": \"La Sarre\",\n#   \"routes\": [\n#     \"Nord\",\n#     \"Taschereau\"\n#   ],\n#   \"camions\": [\n#     191,\n#     154\n#   ],\n#   \"actif\": true,\n#   \"note\": null\n# }\n\nwith chemin.open(encoding=\"utf-8\") as f:\n    relu = json.load(f)\nprint(relu == config, relu[\"camions\"])   # True [191, 154]"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>ensure_ascii=False</code></strong> : sans lui, les accents sont écrits en <code>\\u00e9</code>, valides mais illisibles. Avec lui, le fichier contient de vrais accents — d'où l'importance du <code>encoding=\"utf-8\"</code> des deux côtés. <strong><code>indent=2</code></strong> : un JSON indenté se relit, se compare et se versionne bien. Sans indentation, tout tient sur une ligne, plus compact pour une machine. <code>json.dump</code> écrit dans un fichier ouvert, <code>json.load</code> lit depuis un fichier ouvert. Leurs cousins <code>dumps</code>/<code>loads</code> travaillent sur des chaînes (le « s » de <em>string</em>). Correspondances à connaître : <code>True</code>/<code>False</code>/<code>None</code> deviennent <code>true</code>/<code>false</code>/<code>null</code>, et les clés de dictionnaire doivent être des chaînes.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce que le JSON ne sait pas faire"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(json.loads(json.dumps({\"point\": (1, 2)})))   # {'point': [1, 2]}\n\ntry:\n    json.dumps({\"quand\": Path(\"config.json\")})\nexcept TypeError as erreur:\n    print(\"TypeError :\", erreur)\n# TypeError : Object of type PosixPath is not JSON serializable\n\ntry:\n    json.loads(\"{pas du json}\")\nexcept json.JSONDecodeError as erreur:\n    print(\"JSONDecodeError ligne\", erreur.lineno, \"colonne\", erreur.colno)\n# JSONDecodeError ligne 1 colonne 2"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les tuples reviennent en listes, les ensembles et les dates ne passent pas du tout : il faut les convertir soi-même avant (une date en chaîne ISO, par exemple). Le paramètre <code>default=str</code> de <code>dumps</code> « règle » le problème en convertissant tout en chaîne, mais en silence et sans retour possible — à réserver au débogage. Et quand un fichier JSON est corrompu ou tronqué, <code>JSONDecodeError</code> dit où ; on l'attrape nommément, comme <code>FileNotFoundError</code>, plutôt que de laisser le programme planter sans explication.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Écrire sans jamais laisser un fichier à moitié écrit"
+   },
+   {
+    "type": "html",
+    "html": "<p>Écrire directement par-dessus <code>config.json</code> est risqué : si le programme plante ou si le courant coupe au milieu, il reste un fichier tronqué, illisible. Le remède tient en deux temps : écrire dans un fichier temporaire <strong>du même dossier</strong>, puis renommer par-dessus l'ancien avec <code>os.replace</code>, qui est atomique — à tout instant, le fichier est soit l'ancien, soit le nouveau, jamais un mélange.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\nimport tempfile\n\ndef ecrire_json_atomique(chemin, donnees):\n    chemin = Path(chemin)\n    fd, temporaire = tempfile.mkstemp(dir=chemin.parent, suffix=\".tmp\")\n    try:\n        with os.fdopen(fd, \"w\", encoding=\"utf-8\") as f:\n            json.dump(donnees, f, ensure_ascii=False, indent=2)\n        os.replace(temporaire, chemin)\n    except BaseException:\n        Path(temporaire).unlink(missing_ok=True)\n        raise\n\nconfig[\"camions\"].append(207)\necrire_json_atomique(chemin, config)\nprint(json.loads(chemin.read_text(encoding=\"utf-8\"))[\"camions\"])\n# [191, 154, 207]\nprint(list(Path(\".\").glob(\"*.tmp\")))   # [] (aucun déchet)"
+   },
+   {
+    "type": "p",
+    "texte": "Le temporaire doit être dans le même dossier (donc le même disque) que la destination, sinon le renommage atomique ne tient plus. C'est le même principe qu'utilisent les éditeurs et les bases de données pour ne pas corrompre leurs fichiers."
+   },
+   {
+    "type": "h2",
+    "texte": "Binaire : des octets, pas du texte"
+   },
+   {
+    "type": "html",
+    "html": "<p>Images, PDF, archives : on ouvre en <code>\"rb\"</code>/<code>\"wb\"</code>, on manipule des <code>bytes</code>, et il n'est plus question d'encodage. La signature d'un fichier se vérifie sur ses premiers octets :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "entete_png = bytes.fromhex(\"89504e470d0a1a0a\")\nPath(\"image.png\").write_bytes(entete_png + b\"suite des donnees\")\n\nwith open(\"image.png\", \"rb\") as f:\n    debut = f.read(8)\nprint(debut == entete_png)        # True\nprint(debut[:4].hex())            # 89504e47"
+   },
+   {
+    "type": "p",
+    "texte": "Pour copier un gros fichier sans le charger en mémoire, on lit par blocs — et on peut calculer une empreinte au passage, pour vérifier que la copie est fidèle :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import hashlib\n\nempreinte = hashlib.sha256()\nwith open(\"image.png\", \"rb\") as source, open(\"copie.png\", \"wb\") as dest:\n    while bloc := source.read(64 * 1024):\n        dest.write(bloc)\n        empreinte.update(bloc)\n\nprint(empreinte.hexdigest()[:16])   # 130227f0093b766d\nprint(Path(\"copie.png\").read_bytes() == Path(\"image.png\").read_bytes())\n# True"
+   },
+   {
+    "type": "html",
+    "html": "<p>La boucle <code>while bloc := source.read(...)</code> s'arrête quand <code>read</code> retourne <code>b\"\"</code>, la marque de fin de fichier. C'est l'équivalent binaire du <code>for ligne in f:</code> pour le texte : mémoire constante, quelle que soit la taille. En mode binaire, <code>seek</code> et <code>tell</code> comptent de vrais octets et se déplacent librement, contrairement au mode texte.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Archives ZIP avec `zipfile`"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import zipfile\n\nPath(\"routes.txt\").write_text(\"La Sarre\\nDupuy\\nClerval\\n\", encoding=\"utf-8\")\nwith zipfile.ZipFile(\"sauvegarde.zip\", \"w\", compression=zipfile.ZIP_DEFLATED) as z:\n    z.write(\"config.json\")\n    z.write(\"routes.txt\")\n\nwith zipfile.ZipFile(\"sauvegarde.zip\") as z:\n    print(z.namelist())                     # ['config.json', 'routes.txt']\n    texte = z.read(\"routes.txt\").decode(\"utf-8\")\nprint(texte.splitlines()[:2])               # ['La Sarre', 'Dupuy']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux précisions que les affiches oublient : sans <code>compression=zipfile.ZIP_DEFLATED</code>, le ZIP <strong>stocke</strong> les fichiers sans les compresser (le mode par défaut s'appelle <code>ZIP_STORED</code>) ; et <code>z.write</code> n'ajoute que les fichiers nommés, un par un — pour un dossier entier, on boucle sur <code>Path.rglob(\"*\")</code> en donnant à chaque fichier son nom relatif avec <code>arcname</code>. À l'extraction, méfiance : <code>extractall</code> sur une archive venue d'ailleurs peut contenir des chemins du genre <code>../../etc/...</code> ; Python récent nettoie ces chemins, mais on vérifie quand même la liste des noms avant d'extraire une archive inconnue. Même prudence, en plus fort, pour <code>pickle</code> : ne jamais charger un fichier pickle reçu de quelqu'un d'autre, il peut exécuter du code arbitraire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Fichiers temporaires : `tempfile` nettoie derrière lui"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour un résultat intermédiaire, un brouillon de rapport ou un échange avec un autre programme, <code>tempfile</code> crée un fichier au nom unique dans le dossier temporaire du système, et le supprime à la fermeture :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "with tempfile.NamedTemporaryFile(\n    mode=\"w+\", encoding=\"utf-8\", suffix=\".txt\", delete=True\n) as tmp:\n    tmp.write(\"Brouillon de rapport\\n\")\n    tmp.seek(0)\n    print(\"Relu :\", tmp.read().strip())\n    nom = tmp.name\nprint(\"Après le with, existe encore ?\", Path(nom).exists())\n# Relu : Brouillon de rapport\n# Après le with, existe encore ? False"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est exactement là qu'une affiche se trompe : sa fonction <strong>retourne le chemin du fichier temporaire après la fermeture</strong>, donc un chemin qui ne désigne plus rien — son propre commentaire l'admet (« valid only while open ») mais l'exemple l'utilise quand même après coup. Un chemin temporaire ne vaut que pendant que le fichier est ouvert ; si un autre programme doit le lire, on garde le bloc <code>with</code> ouvert pendant l'échange, ou on écrit dans un vrai dossier.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour plusieurs fichiers temporaires, <code>TemporaryDirectory</code> crée un dossier entier et l'efface à la sortie, contenu compris :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "with tempfile.TemporaryDirectory() as dossier_tmp:\n    brouillon = Path(dossier_tmp) / \"notes.txt\"\n    brouillon.write_text(\"temporaire\\n\", encoding=\"utf-8\")\n    print(brouillon.read_text(encoding=\"utf-8\").strip())\nprint(\"Dossier encore là ?\", Path(dossier_tmp).exists())\n# temporaire\n# Dossier encore là ? False"
+   },
+   {
+    "type": "html",
+    "html": "<p>Détails qui comptent : préciser <code>encoding</code> en mode texte comme partout ; sous Windows, un fichier temporaire ouvert ne peut pas être rouvert par son nom par un autre programme (il faut <code>delete=False</code> et supprimer soi-même, ou passer par un <code>TemporaryDirectory</code>) ; et ne jamais inventer soi-même un nom « temporaire » du genre <code>/tmp/monfichier.txt</code>, prévisible et donc exploitable — <code>tempfile</code> choisit des noms imprévisibles, c'est fait exprès.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Verrouiller : un seul processus à la fois"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand deux copies d'un programme (une tâche planifiée et un lancement manuel, par exemple) peuvent écrire dans le même fichier, il faut un verrou. Sous Linux et macOS, <code>fcntl.flock</code> pose un verrou <strong>consultatif</strong> sur un fichier ouvert :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import fcntl\n\nverrou = open(\"travail.lock\", \"w\")\nfcntl.flock(verrou, fcntl.LOCK_EX | fcntl.LOCK_NB)\nprint(\"Premier verrou obtenu\")\n\nautre = open(\"travail.lock\", \"w\")\ntry:\n    fcntl.flock(autre, fcntl.LOCK_EX | fcntl.LOCK_NB)\n    print(\"Deuxième verrou obtenu (ne devrait pas arriver)\")\nexcept BlockingIOError:\n    print(\"Deuxième tentative refusée : déjà verrouillé\")\nautre.close()\n\nfcntl.flock(verrou, fcntl.LOCK_UN)\nverrou.close()\nprint(\"Verrou relâché\")\n# Premier verrou obtenu\n# Deuxième tentative refusée : déjà verrouillé\n# Verrou relâché"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>LOCK_EX</code> demande l'exclusivité, <code>LOCK_NB</code> rend la demande non bloquante : au lieu d'attendre, on reçoit <code>BlockingIOError</code> et on peut décider quoi faire (partir proprement, réessayer plus tard). Sans <code>LOCK_NB</code>, l'appel attend que le verrou se libère — avec un risque d'attente infinie si l'autre processus est coincé, d'où les boucles avec délai maximal qu'on voit dans les affiches. Le verrou est <strong>consultatif</strong> : il ne bloque que les programmes qui demandent aussi le verrou. Un programme qui ignore le fichier <code>.lock</code> écrira quand même. Ce n'est pas une protection contre les malveillants, c'est une coordination entre programmes coopératifs. Le verrou tombe quand le fichier est fermé, y compris si le processus plante : pas de verrou orphelin à nettoyer à la main. Le fichier <code>.lock</code> lui-même reste sur le disque, vide, et c'est normal — le supprimer pendant qu'il sert casserait la coordination. <code>fcntl</code> n'existe pas sous Windows, où l'équivalent est <code>msvcrt.locking</code>, avec ses propres règles (verrou sur une plage d'octets, position du curseur importante). Une affiche propose une classe maison qui combine les deux ; elle a le mérite d'exister, mais son délai d'attente laisse le descripteur ouvert quand il expire, et l'appeler « prête pour la production » est généreux. Pour du code qui doit tourner partout, la bibliothèque <code>filelock</code> (à installer avec <code>pip</code>) fait ce travail et est éprouvée ; pour du Linux seulement, <code>fcntl</code> de la bibliothèque standard suffit.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Le schéma complet, pour protéger une lecture-modification-écriture :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def ajouter_camion(numero):\n    with open(\"config.lock\", \"w\") as verrou:\n        fcntl.flock(verrou, fcntl.LOCK_EX)   # attend son tour\n        donnees = json.loads(Path(\"config.json\").read_text(encoding=\"utf-8\"))\n        if numero not in donnees[\"camions\"]:\n            donnees[\"camions\"].append(numero)\n            ecrire_json_atomique(\"config.json\", donnees)\n        return donnees[\"camions\"]\n\nprint(ajouter_camion(154))   # déjà là, rien ne change\nprint(ajouter_camion(312))\n# [191, 154, 207]\n# [191, 154, 207, 312]"
+   },
+   {
+    "type": "p",
+    "texte": "Verrou pendant toute l'opération, écriture atomique à l'intérieur : les deux mécanismes se complètent, l'un empêche les écritures simultanées, l'autre empêche les fichiers tronqués."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>JSON : <code>ensure_ascii=False</code>, <code>indent=2</code>, <code>encoding=\"utf-8\"</code> des deux côtés ; tuples et dates à convertir soi-même. Fichier important : temporaire dans le même dossier, puis <code>os.replace</code> — jamais d'écrasement direct.</li><li>Binaire : <code>\"rb\"</code>/<code>\"wb\"</code>, lecture par blocs, empreinte <code>hashlib</code> pour vérifier une copie. ZIP : <code>ZIP_DEFLATED</code> si on veut vraiment compresser ; vérifier les noms avant d'extraire une archive inconnue ; jamais de <code>pickle</code> d'origine inconnue.</li><li>Temporaire : le chemin ne vaut que fichier ouvert ; <code>TemporaryDirectory</code> pour un dossier entier. Verrou : <code>fcntl.flock</code> sous Linux, consultatif, relâché à la fermeture ; <code>filelock</code> pour le multiplateforme.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -11281,6 +12149,189 @@
    {
     "type": "html",
     "html": "<ul><li>Bibliothèque standard, vue d'ensemble : <a href=\"https://docs.python.org/fr/3/library/\">https://docs.python.org/fr/3/library/</a></li><li>venv, création d'environnements virtuels : <a href=\"https://docs.python.org/fr/3/library/venv.html\">https://docs.python.org/fr/3/library/venv.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-sqlite-sql",
+  "titre": "Python : SQLite et SQL, une vraie base de données dans un seul fichier",
+  "resume": "Le module `sqlite3` de la bibliothèque standard : connexion, CREATE/INSERT/SELECT/UPDATE/DELETE, requêtes paramétrées contre l'injection SQL, transactions, `row_factory`, et retrouver puis supprimer les doublons avec GROUP BY, HAVING et ROW_NUMBER.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "sqlite",
+   "sql",
+   "base de données",
+   "crud",
+   "doublons"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Une liste de dictionnaires fait une « mini base de données » tant que le programme roule — mais dès qu'il se ferme, tout disparaît. SQLite règle ce problème sans serveur à installer : la base entière tient dans <strong>un seul fichier</strong>, et Python sait déjà lui parler grâce au module <code>sqlite3</code>, dans la bibliothèque standard. C'est la base derrière bien des applications de bureau, des téléphones et des petits outils maison.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Exemple fil rouge : un suivi de colis à livrer entre La Sarre, Amos et Rouyn-Noranda."
+   },
+   {
+    "type": "h2",
+    "texte": "Se connecter et créer une table"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>sqlite3.connect(\"colis.db\")</code> crée le fichier s'il n'existe pas. Ici, on utilise <code>\":memory:\"</code> pour travailler en mémoire vive le temps des exemples — remplacez par un nom de fichier pour conserver les données d'un lancement à l'autre.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")   # en mémoire; \"colis.db\" pour un fichier\nconn.row_factory = sqlite3.Row       # accès par nom de colonne\nconn.execute(\"\"\"\n    CREATE TABLE colis (\n        id INTEGER PRIMARY KEY,\n        destinataire TEXT NOT NULL,\n        ville TEXT NOT NULL,\n        poids_kg REAL NOT NULL,\n        statut TEXT NOT NULL DEFAULT 'en attente'\n    )\n\"\"\")\ncur = conn.execute(\n    \"INSERT INTO colis (destinataire, ville, poids_kg) VALUES (?, ?, ?)\",\n    (\"Marie Tremblay\", \"La Sarre\", 2.5))\nprint(\"id du colis inséré :\", cur.lastrowid)\n# id du colis inséré : 1\n\nautres = [\n    (\"Jean Côté\", \"Amos\", 0.8),\n    (\"Marie Tremblay\", \"La Sarre\", 4.1),\n    (\"Sylvie Roy\", \"Rouyn-Noranda\", 1.2),\n]\nconn.executemany(\n    \"INSERT INTO colis (destinataire, ville, poids_kg) VALUES (?, ?, ?)\", autres)\nconn.commit()  # sans commit, rien n'est écrit dans le fichier"
+   },
+   {
+    "type": "p",
+    "texte": "Trois détails qui comptent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>INTEGER PRIMARY KEY</code></strong> : SQLite attribue les id tout seul, en croissant, même après des suppressions — ce qu'un <code>max(id) + 1</code> maison ne garantit pas (supprimez la dernière ligne et l'id est réutilisé).</li><li><strong><code>executemany</code></strong> insère une liste de tuples en une fois, bien plus vite qu'une boucle d'<code>execute</code>.</li><li><strong><code>commit()</code></strong> valide la transaction. Oubliez-le, fermez le programme, et vos insertions n'ont jamais existé. C'est l'oubli numéro un des débutants.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire avec SELECT, et le rôle des `?`"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for ligne in conn.execute(\n        \"SELECT id, destinataire, poids_kg FROM colis \"\n        \"WHERE ville = ? ORDER BY id\", (\"La Sarre\",)):\n    print(ligne[\"id\"], ligne[\"destinataire\"], ligne[\"poids_kg\"], \"kg\")\n# 1 Marie Tremblay 2.5 kg\n# 3 Marie Tremblay 4.1 kg\n\nen_attente = conn.execute(\n    \"SELECT COUNT(*) FROM colis WHERE statut = ?\",\n    (\"en attente\",)).fetchone()[0]\nprint(\"colis en attente :\", en_attente)\n# colis en attente : 4"
+   },
+   {
+    "type": "html",
+    "html": "<p>Grâce à <code>row_factory = sqlite3.Row</code>, chaque ligne se lit par nom de colonne (<code>ligne[\"ville\"]</code>) plutôt que par position (<code>ligne[2]</code>) — beaucoup plus lisible quand la table grandit.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et remarquez les <strong><code>?</code></strong> : ce sont des paramètres. La valeur (<code>\"La Sarre\"</code>) voyage séparément de la requête, jamais collée dedans. La section sur l'injection SQL, plus bas, montre pourquoi c'est non négociable.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Modifier et supprimer : UPDATE, DELETE, rowcount"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "cur = conn.execute(\"UPDATE colis SET statut = ? WHERE id = ?\", (\"livré\", 2))\nprint(\"lignes modifiées :\", cur.rowcount)\n# lignes modifiées : 1\ncur = conn.execute(\"DELETE FROM colis WHERE id = ?\", (4,))\nprint(\"lignes supprimées :\", cur.rowcount)\n# lignes supprimées : 1\nconn.commit()"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>rowcount</code> dit combien de lignes ont été touchées : pratique pour vérifier qu'un <code>UPDATE</code> a bien trouvé sa cible. Et toujours un <code>WHERE</code> précis — un <code>DELETE</code> sans <code>WHERE</code> vide la table au complet, sans demander confirmation.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège à ne jamais commettre : concaténer dans le SQL"
+   },
+   {
+    "type": "p",
+    "texte": "Voici ce qui arrive quand on fabrique la requête avec une f-string et une saisie d'utilisateur :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "saisie = \"La Sarre' OR '1'='1\"   # ce qu'un utilisateur malveillant pourrait taper\nconcatenee = conn.execute(\n    f\"SELECT COUNT(*) FROM colis WHERE ville = '{saisie}'\").fetchone()[0]\nparametree = conn.execute(\n    \"SELECT COUNT(*) FROM colis WHERE ville = ?\", (saisie,)).fetchone()[0]\nprint(\"requête concaténée :\", concatenee, \"lignes (toutes !)\")\n# requête concaténée : 3 lignes (toutes !)\nprint(\"requête paramétrée :\", parametree, \"ligne (texte cherché tel quel)\")\n# requête paramétrée : 0 ligne (texte cherché tel quel)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec la concaténation, la saisie devient du SQL : <code>' OR '1'='1</code> rend la condition toujours vraie et la requête retourne <strong>toutes</strong> les lignes. C'est l'injection SQL, la faille classique qui vide des bases de données entières. Avec le <code>?</code>, la même saisie est cherchée comme du texte ordinaire — aucune ville ne s'appelle comme ça, zéro ligne. <strong>Règle simple : toute valeur qui vient de l'extérieur passe par un <code>?</code>, jamais par une f-string, un <code>%</code> ou un <code>+</code>.</strong></p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les transactions : tout ou rien"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un bloc <code>with conn:</code> regroupe des écritures : si tout réussit, <code>commit</code> automatique; si une exception survient, tout est annulé (<em>rollback</em>) comme si rien ne s'était passé.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "conn.execute(\"CREATE TABLE clients (id INTEGER PRIMARY KEY, courriel TEXT UNIQUE)\")\ntry:\n    with conn:  # commit automatique si OK, rollback si exception\n        conn.execute(\"INSERT INTO clients (courriel) VALUES (?)\",\n                     (\"marie@exemple.ca\",))\n        conn.execute(\"INSERT INTO clients (courriel) VALUES (?)\",\n                     (\"marie@exemple.ca\",))  # doublon : UNIQUE refuse\nexcept sqlite3.IntegrityError as e:\n    print(\"transaction annulée :\", e)\n# transaction annulée : UNIQUE constraint failed: clients.courriel\nprint(\"clients après rollback :\",\n      conn.execute(\"SELECT COUNT(*) FROM clients\").fetchone()[0])\n# clients après rollback : 0"
+   },
+   {
+    "type": "html",
+    "html": "<p>La première insertion, pourtant valide, a été annulée elle aussi : c'est le principe. Pensez à un virement — le débit et le crédit réussissent ensemble ou pas du tout. Notez aussi la contrainte <code>UNIQUE</code> : la base elle-même refuse les courriels en double, peu importe le code qui insère.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention à un détail : <code>with conn:</code> gère la transaction, mais <strong>ne ferme pas</strong> la connexion. Fermez-la explicitement avec <code>conn.close()</code> à la fin, ou entourez-la de <code>contextlib.closing(...)</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Retrouver les doublons : GROUP BY et HAVING"
+   },
+   {
+    "type": "p",
+    "texte": "Les doublons arrivent vite : un import rejoué, un formulaire envoyé deux fois. Pour les repérer, on regroupe par les colonnes qui devraient être uniques et on garde les groupes de plus d'une ligne :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "conn.execute(\"CREATE TABLE contacts_importes (id INTEGER PRIMARY KEY, \"\n             \"nom TEXT, courriel TEXT)\")\nconn.executemany(\"INSERT INTO contacts_importes (nom, courriel) VALUES (?, ?)\", [\n    (\"Marie Tremblay\", \"marie@exemple.ca\"),\n    (\"Jean Côté\", \"jean@exemple.ca\"),\n    (\"Marie Tremblay\", \"marie@exemple.ca\"),\n    (\"Sylvie Roy\", \"sylvie@exemple.ca\"),\n    (\"Marie Tremblay\", \"marie@exemple.ca\"),\n])\nconn.commit()\n\nfor nom, courriel, n in conn.execute(\"\"\"\n        SELECT nom, courriel, COUNT(*) AS occurrences\n        FROM contacts_importes\n        GROUP BY nom, courriel\n        HAVING COUNT(*) > 1\"\"\"):\n    print(\"doublon :\", nom, courriel, \"x\", n)\n# doublon : Marie Tremblay marie@exemple.ca x 3"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>WHERE</code> filtre les lignes <strong>avant</strong> le regroupement, <code>HAVING</code> filtre les groupes <strong>après</strong> — c'est pour ça que le <code>COUNT(*) &gt; 1</code> va dans <code>HAVING</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour voir les lignes complètes, avec leurs id, on réinjecte le résultat dans un <code>WHERE ... IN</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for ligne in conn.execute(\"\"\"\n        SELECT id, nom, courriel FROM contacts_importes\n        WHERE (nom, courriel) IN (\n            SELECT nom, courriel FROM contacts_importes\n            GROUP BY nom, courriel HAVING COUNT(*) > 1)\n        ORDER BY id\"\"\"):\n    print(\"ligne en double :\", tuple(ligne))\n# ligne en double : (1, 'Marie Tremblay', 'marie@exemple.ca')\n# ligne en double : (3, 'Marie Tremblay', 'marie@exemple.ca')\n# ligne en double : (5, 'Marie Tremblay', 'marie@exemple.ca')"
+   },
+   {
+    "type": "h2",
+    "texte": "Supprimer les doublons en gardant le premier"
+   },
+   {
+    "type": "html",
+    "html": "<p>La fonction fenêtre <code>ROW_NUMBER()</code> numérote les lignes à l'intérieur de chaque groupe de doublons; on supprime tous les rangs au-delà de 1 :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "cur = conn.execute(\"\"\"\n    DELETE FROM contacts_importes\n    WHERE id IN (\n        SELECT id FROM (\n            SELECT id, ROW_NUMBER() OVER (\n                PARTITION BY nom, courriel ORDER BY id) AS rang\n            FROM contacts_importes)\n        WHERE rang > 1)\"\"\")\nprint(\"doublons supprimés :\", cur.rowcount)\n# doublons supprimés : 2\nconn.commit()\nprint(\"contacts restants :\",\n      conn.execute(\"SELECT COUNT(*) FROM contacts_importes\").fetchone()[0])\n# contacts restants : 3"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>PARTITION BY nom, courriel</code> redémarre la numérotation pour chaque contact distinct, <code>ORDER BY id</code> fait du plus ancien le rang 1 — celui qu'on garde. Après le nettoyage, ajoutez une contrainte <code>UNIQUE</code> sur le courriel pour que le problème ne revienne pas : détecter, c'est bien; empêcher, c'est mieux.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand SQLite suffit, et quand passer à autre chose"
+   },
+   {
+    "type": "p",
+    "texte": "SQLite est le bon choix quand :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>un seul programme (ou quelques-uns, surtout en lecture) accède aux données;</li><li>on veut zéro installation : un fichier, qu'on copie pour sauvegarder;</li><li>l'application est locale : outil de bureau, suivi personnel, prototype, tests.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "On regarde ailleurs (PostgreSQL, MariaDB…) quand plusieurs utilisateurs écrivent en même temps depuis plusieurs machines, ou quand il faut des comptes, des permissions et un serveur toujours allumé. Et pour analyser de gros fichiers CSV ou Parquet plutôt que gérer des enregistrements un par un, c'est DuckDB qui prend le relais — sujet d'un prochain article."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>sqlite3</code> est déjà dans Python : <code>connect</code>, <code>execute</code>, <code>commit</code>, <code>close</code>.</li><li><strong>Toujours des <code>?</code></strong> pour les valeurs extérieures; jamais de f-string dans du SQL.</li><li><code>row_factory = sqlite3.Row</code> pour lire les colonnes par leur nom.</li><li><code>with conn:</code> pour les écritures qui doivent réussir ensemble — et il ne ferme pas la connexion.</li><li>Doublons : <code>GROUP BY</code> + <code>HAVING COUNT(*) &gt; 1</code> pour les voir, <code>ROW_NUMBER()</code> pour les nettoyer, <code>UNIQUE</code> pour les empêcher.</li></ul>"
    }
   ],
   "source": "mon-blog"
