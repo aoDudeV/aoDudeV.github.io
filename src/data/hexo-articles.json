@@ -9728,6 +9728,176 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-bibliotheques-externes-choisir",
+  "titre": "Python : choisir une bibliothèque externe sans installer tout le catalogue",
+  "resume": "Les affiches « Top 24 modules », « Top 10 bibliothèques » et « 16 bibliothèques IA essentielles » sont des cartes, pas des listes d'épicerie : d'abord la bibliothèque standard (secrets plutôt que random pour les mots de passe, Decimal pour l'argent), puis une carte par besoin (web, scraping, données, image, GUI, jeux, IA), le piège du nom d'installation différent du nom d'import (beautifulsoup4 → bs4, Pillow → PIL), et les critères de choix — maintenance, licence, poids, plateforme — avant d'installer quoi que ce soit dans son environnement virtuel.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "bibliotheques",
+   "pip",
+   "pypi",
+   "beautifulsoup",
+   "pillow",
+   "secrets",
+   "choix"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Mes images Python accumulent les palmarès : « Top 24 modules », « Top 10 bibliothèques », « 16 bibliothèques IA essentielles pour 2026 », aide-mémoire en neuf lignes… Pris au pied de la lettre, ça donne un environnement virtuel obèse, des conflits de versions et trois bibliothèques de graphiques pour un seul graphique. La bonne façon de lire ces affiches : comme une <strong>carte par besoin</strong>. On n'installe pas un palmarès ; on choisit un outil pour un problème précis, après avoir vérifié que Python ne le fait pas déjà.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 1 : la bibliothèque standard d'abord"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche des « 5 projets » commence par un générateur de mot de passe basé sur <code>random</code>. C'est exactement le mauvais réflexe : <code>random</code> est fait pour les simulations et les jeux, son générateur est prévisible si on connaît son état. Pour les mots de passe et les jetons, Python fournit <code>secrets</code>, conçu pour ça. Et 10 caractères, c'est court ; visons 16 et plus :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import secrets\nimport string\n\nalphabet = string.ascii_letters + string.digits\nmot_de_passe = \"\".join(secrets.choice(alphabet) for _ in range(16))\nprint(\"longueur :\", len(mot_de_passe), \"| caractères valides :\",\n      all(c in alphabet for c in mot_de_passe))\n# longueur : 16 | caractères valides : True\n# (on n'imprime pas le mot de passe généré)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même affiche, deuxième projet : un convertisseur de devises qui appelle un service externe et affiche un résultat avec quinze décimales. Deux problèmes : le taux vient d'un service dont on ne connaît ni la fraîcheur ni les conditions, et l'argent ne se calcule pas en <code>float</code>. Pour l'arithmétique monétaire, la bibliothèque standard a <code>Decimal</code> ; le taux, lui, doit venir d'une source qu'on a choisie et datée. Ici, taux inventé et étiqueté comme tel :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from decimal import Decimal, ROUND_HALF_UP\n\ntaux_fictif = Decimal(\"0.73\")  # inventé pour l'exemple, pas un taux du jour\nmontant_cad = Decimal(\"100.00\")\nconverti = (montant_cad * taux_fictif).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\nprint(f\"{montant_cad} $ CA x taux fictif {taux_fictif} = {converti} $ US (fictif)\")\n# 100.00 $ CA x taux fictif 0.73 = 73.00 $ US (fictif)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le réflexe général : avant d'installer, chercher dans la bibliothèque standard. Fichiers (<code>pathlib</code>), JSON, CSV, SQLite, dates, expressions régulières, journaux, interface graphique de base (<code>tkinter</code> — livré avec Python, même si certaines distributions Linux le mettent dans un paquet système séparé, <code>python3-tk</code>) : beaucoup de « bibliothèques essentielles » des affiches doublent ce qui est déjà là.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 2 : la carte par besoin"
+   },
+   {
+    "type": "html",
+    "html": "<p>Voici ce que les palmarès de ce lot contiennent réellement, regroupé par problème plutôt que par rang. Plusieurs catégories ont déjà leur article dans cette série ; l'idée ici est de savoir <strong>où regarder</strong>, pas de tout apprendre.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Besoin</th><th>Noms des affiches</th><th>À retenir</th></tr></thead><tbody><tr><td>Web et API</td><td>Django, Flask, Bottle, CherryPy</td><td>Django tout-en-un, Flask minimaliste. Bottle et CherryPy existent encore mais sont des choix de niche aujourd'hui ; FastAPI, absent des affiches, est devenu le troisième nom habituel.</td></tr><tr><td>Récupérer des pages web</td><td>Requests, BeautifulSoup, lxml, Scrapy</td><td>Requests télécharge, BeautifulSoup/lxml analysent, Scrapy est un cadre complet de collecte. Préférer une API officielle quand elle existe.</td></tr><tr><td>Données et graphiques</td><td>NumPy, pandas, Matplotlib, Seaborn, Plotly, Bokeh</td><td>NumPy/pandas pour manipuler, Matplotlib pour le graphique statique, Seaborn par-dessus pour les statistiques, Plotly/Bokeh pour l'interactif web. Un seul suffit presque toujours.</td></tr><tr><td>Images</td><td>Pillow, OpenCV, scikit-image, Mahotas</td><td>Pillow pour ouvrir/convertir/redimensionner ; OpenCV pour la vision (détection, vidéo) ; scikit-image pour le traitement scientifique ; Mahotas est très spécialisé.</td></tr><tr><td>Interface graphique</td><td>Tkinter, Kivy, wxPython, PyQt</td><td>Tkinter est déjà là ; Kivy vise le tactile ; wxPython donne l'aspect natif ; PyQt est puissant mais sa licence mérite lecture (voir plus bas).</td></tr><tr><td>Jeux</td><td>Pygame, Pyglet, Panda3D, PyKyra</td><td>Pygame pour la 2D, Pyglet pour OpenGL, Panda3D pour la 3D. PyKyra est obscur : avant d'adopter un nom inconnu, vérifier qu'il est encore maintenu.</td></tr><tr><td>IA et apprentissage</td><td>scikit-learn, XGBoost, PyTorch, TensorFlow, Keras, JAX, Transformers, LangChain…</td><td>Voir la section suivante : c'est là que les listes font le plus de dégâts.</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Deux avertissements sur les affiches elles-mêmes. Le « Top 24 » ne contient presque que des bibliothèques externes, aucune catégorie données/IA et un seul module standard (Tkinter) : ce n'est pas un portrait de Python, c'est un portrait de ce qui s'installe. Et le « Top 10 » de ce lot n'en montre que huit — les numéros 9 et 10 sont hors image. Un palmarès se lit avec le même scepticisme qu'un titre de journal."
+   },
+   {
+    "type": "h2",
+    "texte": "Le cas IA : seize « essentielles », zéro à installer par défaut"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « 16 Essential Python Libraries &amp; Tools for AI and Machine Learning (2026) » aligne scikit-learn, PyTorch, TensorFlow, Keras, JAX, XGBoost, Transformers, PEFT, vLLM, LangChain, LangGraph, LlamaIndex, Sentence Transformers, FAISS, MLflow et Optuna, avec une flèche « construire → applications LLM → production ». En réalité, ce sont des <strong>alternatives et des couches différentes</strong>, pas une pile à installer :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>pour des données en tableau (le cas le plus fréquent), scikit-learn ou XGBoost suffisent ; l'apprentissage profond n'est pas un passage obligé ;</li><li>PyTorch, TensorFlow et JAX sont trois cadres concurrents, lourds (plusieurs centaines de mégaoctets, pilotes GPU, versions de Python supportées parfois en retard) : on en choisit <strong>un</strong>, selon le projet et la machine ;</li><li>Transformers, PEFT, vLLM, FAISS, LangChain et compagnie répondent à des besoins précis autour des modèles de langage ; sans modèle à servir ni documents à indexer, ils ne servent à rien ;</li><li>MLflow et Optuna outillent des expériences qu'il faut d'abord avoir.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "« Essentiel » sur une affiche veut dire « connu », pas « requis ». La question n'est jamais « qu'est-ce qui manque à ma liste ? » mais « quel problème je résous cette semaine ? »."
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 3 : le nom à installer n'est pas le nom à importer"
+   },
+   {
+    "type": "p",
+    "texte": "C'est le piège numéro un des débutants, et aucune affiche ne le mentionne : le nom sur PyPI (ce que pip installe) diffère souvent du nom dans le code."
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>À installer (<code>python -m pip install …</code>)</th><th>À importer</th></tr></thead><tbody><tr><td><code>beautifulsoup4</code></td><td><code>from bs4 import BeautifulSoup</code></td></tr><tr><td><code>Pillow</code></td><td><code>from PIL import Image</code></td></tr><tr><td><code>scikit-learn</code></td><td><code>import sklearn</code></td></tr><tr><td><code>opencv-python</code></td><td><code>import cv2</code></td></tr><tr><td><code>PyYAML</code></td><td><code>import yaml</code></td></tr><tr><td><code>python-dateutil</code></td><td><code>from dateutil import parser</code></td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Avant d'installer, on peut vérifier ce qui est déjà présent dans l'environnement, et sous quelle version :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from importlib import metadata, util\n\nfor nom_import, nom_pip in [(\"bs4\", \"beautifulsoup4\"), (\"PIL\", \"Pillow\"),\n                            (\"yaml\", \"PyYAML\"), (\"cv2\", \"opencv-python\")]:\n    present = util.find_spec(nom_import) is not None\n    version = metadata.version(nom_pip) if present else \"-\"\n    print(f\"import {nom_import:4} (pip : {nom_pip:15}) présent : {present}  version : {version}\")\n# import bs4  (pip : beautifulsoup4 ) présent : True  version : 4.15.0\n# import PIL  (pip : Pillow         ) présent : True  version : 13.0.0\n# import yaml (pip : PyYAML         ) présent : False  version : -\n# import cv2  (pip : opencv-python  ) présent : False  version : -"
+   },
+   {
+    "type": "p",
+    "texte": "(Sortie obtenue dans un environnement virtuel neuf où seuls BeautifulSoup et Pillow venaient d'être installés ; chez vous, les versions et les « présent » différeront — c'est justement l'intérêt de vérifier.)"
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 4 : les critères avant d'installer"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une bibliothèque externe, c'est du code qu'on adopte : il faudra le mettre à jour, et il peut casser au prochain changement de version. Avant <code>pip install</code>, cinq vérifications rapides sur la page PyPI et le dépôt du projet :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Maintenance</strong> : dernière version récente ? Compatible avec votre version de Python ? Un projet abandonné (le cas PyKyra des affiches, à vérifier avant tout usage) devient un risque de sécurité et un mur le jour où Python évolue.</li><li><strong>Licence</strong> : la plupart sont permissives (MIT, BSD, Apache), mais PyQt est sous GPL ou licence commerciale, là où PySide6, l'autre liaison Qt, est sous LGPL. Pour un outil personnel ça change peu ; pour distribuer un logiciel, ça change tout.</li><li><strong>Poids et dépendances</strong> : installer Seaborn tire pandas, NumPy et Matplotlib ; un cadre d'apprentissage profond tire des centaines de mégaoctets. Sur un petit serveur ou un Raspberry Pi, ça compte.</li><li><strong>Plateforme</strong> : des roues (<code>wheels</code>) précompilées pour votre système et votre Python ? Sinon, l'installation compile du C et peut échouer faute d'outils.</li><li><strong>Nom exact</strong> : les fautes de frappe sont exploitées par des paquets malveillants au nom presque identique. On copie le nom depuis la documentation officielle, jamais depuis une affiche.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ensuite, installation dans l'environnement virtuel du projet (voir l'article modules/pip/venv), avec <code>python -m pip</code> pour être sûr de viser le bon Python, et versions notées dans <code>requirements.txt</code> pour pouvoir recréer l'environnement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Deux exemples sobres : analyser du HTML, traiter une image"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche de scraping télécharge une page et imprime tous les <code>href</code>, y compris les <code>None</code> et les doublons, sans délai maximal ni vérification du statut. Version corrigée, sur du HTML local pour ne dépendre d'aucun site — dans un vrai script, on récupérerait la page avec un délai maximal (<code>timeout=…</code>), on vérifierait le code de statut, et on respecterait les conditions du site et son <code>robots.txt</code> ; une API officielle, quand elle existe, vaut toujours mieux que du scraping :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from urllib.parse import urljoin\nfrom bs4 import BeautifulSoup\n\nhtml = \"\"\"\n<html><body>\n  <a href=\"/routes/nord\">Route Nord</a>\n  <a>Sans lien</a>\n  <a href=\"https://example.org/amos\">Amos (exemple)</a>\n  <a href=\"/routes/nord\">Doublon</a>\n</body></html>\n\"\"\"\nsoup = BeautifulSoup(html, \"html.parser\")\nbase = \"https://example.org/\"\nliens = []\nfor a in soup.find_all(\"a\"):\n    href = a.get(\"href\")\n    if href:  # l'affiche imprimait aussi les None\n        url = urljoin(base, href)\n        if url not in liens:\n            liens.append(url)\nprint(liens)\n# ['https://example.org/routes/nord', 'https://example.org/amos']"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>urljoin</code> transforme les liens relatifs en adresses complètes, le test <code>if href</code> écarte les ancres sans lien, et la liste sans doublon remplace le déluge de l'affiche.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour les images, l'affiche ouvre un fichier et enchaîne les <code>img.show()</code>, qui ouvrent des fenêtres — inutilisable sur un serveur et pénible à tester. On enregistre plutôt le résultat, et on vérifie ce qu'on a produit :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pathlib import Path\nfrom PIL import Image, ImageFilter\n\nimage = Image.new(\"RGB\", (320, 200), color=(30, 90, 160))\ngrise = image.convert(\"L\")\nfloue = image.filter(ImageFilter.BLUR)\nmini = image.copy()\nmini.thumbnail((160, 160))\nchemin = Path(\"miniature-fictive.png\")\nmini.save(chemin)\nwith Image.open(chemin) as relue:\n    print(\"original\", image.size, image.mode, \"| grise\", grise.mode,\n          \"| floue\", floue.size, \"| miniature relue\", relue.size, relue.format)\n# original (320, 200) RGB | grise L | floue (320, 200) | miniature relue (160, 100) PNG"
+   },
+   {
+    "type": "p",
+    "texte": "C'est le bon niveau d'outil pour renommer, convertir ou redimensionner des photos en lot. OpenCV n'entre en scène que si le problème devient « détecter quelque chose dans l'image », pas « changer sa taille »."
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir, en quatre situations d'ici"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Redimensionner les photos d'un dossier</strong> : Pillow. Pas OpenCV, pas scikit-image.</li><li><strong>Un graphique pour un rapport</strong> : Matplotlib. Plotly ou Bokeh si le graphique doit être interactif dans une page web ; Seaborn si c'est de la statistique sur un DataFrame pandas.</li><li><strong>Un petit site ou une API</strong> : Flask, FastAPI ou Django selon la taille (article dédié dans la série). Bottle/CherryPy seulement en connaissance de cause.</li><li><strong>Prédire à partir d'un tableau de chiffres</strong> : scikit-learn d'abord. PyTorch/TensorFlow quand le problème l'exige vraiment — images, texte, très gros volumes — et un seul des deux.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Les palmarès sont des cartes par besoin, pas des listes d'installation ; « essentiel » veut dire « connu ».</li><li>Bibliothèque standard d'abord : <code>secrets</code> pour les mots de passe (jamais <code>random</code>), <code>Decimal</code> pour l'argent, <code>tkinter</code> déjà livré.</li><li>Nom PyPI ≠ nom d'import : <code>beautifulsoup4</code> → <code>bs4</code>, <code>Pillow</code> → <code>PIL</code>, <code>scikit-learn</code> → <code>sklearn</code>, <code>opencv-python</code> → <code>cv2</code>.</li><li>Vérifier avant d'installer : présence et version avec <code>importlib</code>, puis maintenance, licence (PyQt vs PySide6), poids, plateforme, nom exact.</li><li>En IA, choisir une couche et un cadre, pas seize bibliothèques ; les données tabulaires relèvent de scikit-learn/XGBoost avant l'apprentissage profond.</li><li>Scraping : API d'abord, sinon délai maximal, statut vérifié, <code>robots.txt</code> et conditions respectés, liens nettoyés (<code>None</code>, doublons, relatifs).</li><li>Installer dans le venv du projet avec <code>python -m pip</code>, et noter les versions dans <code>requirements.txt</code>.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-classes-objets-poo",
   "titre": "Python : classes et objets, la POO de base",
   "resume": "Série Python, volet POO : créer une classe, instancier des objets avec __init__ et self, attributs d'instance et de classe, méthodes, __str__ et __repr__, encapsulation par convention, @property, @classmethod et @staticmethod.",
@@ -10865,6 +11035,169 @@
    {
     "type": "html",
     "html": "<p>Sans <code>tz=</code>, <code>fromtimestamp</code> convertit dans le fuseau de la machine : le même timestamp donne des heures différentes selon l'ordinateur. C'est exactement le genre de surprise à éviter.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-couleurs-terminal-colorama",
+  "titre": "Python : des couleurs au terminal qui servent à quelque chose (ANSI, colorama, RGB et HEX)",
+  "resume": "Colorer la sortie d'un script Python sans la rendre illisible : codes ANSI et convention NO_COLOR, colorama avec réinitialisation automatique, seuils de santé et vérification de sites en vert/jaune/rouge doublés de symboles, force d'un mot de passe mieux jugée qu'à la longueur, conversions RGB ↔ HEX (et nom de couleur CSS) jusqu'à la couleur vraie au terminal, et une bannière pyfiglet pour le plaisir.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "terminal",
+   "colorama",
+   "ansi",
+   "couleurs",
+   "rgb",
+   "hex",
+   "webcolors",
+   "pyfiglet",
+   "accessibilité"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Un script qui affiche tout en blanc, on finit par ne plus le lire. La couleur au terminal sert d'abord à <strong>repérer</strong> : ce qui est fini, ce qui demande attention, ce qui a échoué. Les affiches de ce lot montrent cinq petits projets colorama (tâches, quiz, état de sites, santé du système, force d'un mot de passe), des bannières en grosses lettres et des conversions de couleurs. On reprend les idées, en corrigeant ce que les affiches oublient : réinitialiser la couleur, ne jamais coder l'information par la couleur seule, et respecter les gens qui n'en veulent pas.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Installation selon les sections : <code>pip install colorama webcolors pyfiglet termcolor requests</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord, ce qu'est une couleur au terminal : un code ANSI"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le terminal ne reçoit pas « du vert » : il reçoit du texte, plus des <strong>séquences d'échappement ANSI</strong> qui lui disent de changer de style. <code>\\033[32m</code> passe en vert, <code>\\033[0m</code> réinitialise. On peut les écrire à la main, à condition de prévoir l'interrupteur : pas de couleur si la sortie est redirigée vers un fichier ou un tuyau (<code>sys.stdout.isatty()</code> faux), ni si la variable d'environnement <strong><code>NO_COLOR</code></strong> est présente — c'est la convention reconnue pour « pas de couleur, merci » (accessibilité, journaux, préférence personnelle) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\nimport sys\n\ndef coloriser(texte, code, *, actif=None):\n    if actif is None:\n        actif = sys.stdout.isatty() and \"NO_COLOR\" not in os.environ\n    return f\"\\033[{code}m{texte}\\033[0m\" if actif else texte\n\nprint(repr(coloriser(\"OK\", 32, actif=True)))\nprint(repr(coloriser(\"OK\", 32, actif=False)))\n# '\\x1b[32mOK\\x1b[0m'\n# 'OK'"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>repr()</code> rend visible ce qui est normalement invisible : c'est comme ça qu'on débogue une couleur « qui ne marche pas » ou qui déborde sur les lignes suivantes. Codes de base : 30-37 pour le texte (31 rouge, 32 vert, 33 jaune, 36 cyan…), 40-47 pour le fond, 1 pour le gras, 0 pour tout réinitialiser.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "colorama : les mêmes codes, avec des noms lisibles"
+   },
+   {
+    "type": "html",
+    "html": "<p>colorama donne des constantes (<code>Fore.GREEN</code>, <code>Back.RED</code>, <code>Style.BRIGHT</code>) et, sur Windows, traduit les codes pour les anciennes consoles. Le point que les affiches ratent presque toutes : sans réinitialisation, la couleur <strong>reste active</strong> pour tout ce qui s'affiche ensuite, y compris l'invite de commande. <code>init(autoreset=True)</code> remet à zéro après chaque <code>print</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from colorama import Fore, Style, init\n\ninit(autoreset=True)\n\ntaches = [(\"✓\", Fore.GREEN, \"Sauvegarde terminée\"),\n          (\"~\", Fore.YELLOW, \"Colis à préparer pour Amos\"),\n          (\"✗\", Fore.RED, \"Facture en retard\")]\nfor symbole, couleur, texte in taches:\n    print(f\"{couleur}[{symbole}] {texte}\")\n# [✓] Sauvegarde terminée      (en vert au terminal)\n# [~] Colis à préparer pour Amos   (en jaune)\n# [✗] Facture en retard        (en rouge)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Notez le <strong>symbole en plus de la couleur</strong> (<code>✓</code>, <code>~</code>, <code>✗</code>) : une personne daltonienne, un terminal monochrome ou une sortie copiée en texte brut gardent l'information. La couleur renforce, elle ne porte jamais le message toute seule. C'est aussi valable pour le quiz de l'affiche (vert = bonne réponse) : écrivez « ✓ Correct » et « ✗ Mauvaise réponse », pas seulement un changement de couleur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Des seuils lisibles : santé du système"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le moniteur de l'affiche colore l'usage du processeur selon des seuils. En séparant la décision (une fonction qui renvoie étiquette <strong>et</strong> couleur) de l'affichage, ça se teste sans dépendre de la machine :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def niveau(pourcent):\n    if pourcent < 50:\n        return (\"normal\", Fore.GREEN)\n    if pourcent < 80:\n        return (\"à surveiller\", Fore.YELLOW)\n    return (\"critique\", Fore.RED)\n\nfor p in (18.7, 65.0, 92.0):\n    etiquette, couleur = niveau(p)\n    print(f\"{couleur}CPU : {p:.1f} % ({etiquette})\")\n# CPU : 18.7 % (normal)        (vert)\n# CPU : 65.0 % (à surveiller)  (jaune)\n# CPU : 92.0 % (critique)      (rouge)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec <code>psutil</code> (<code>pip install psutil</code>), <code>psutil.cpu_percent(interval=1)</code> mesure sur une seconde; sans <code>interval</code>, le <strong>premier</strong> appel renvoie presque toujours 0,0 (il n'a pas de mesure précédente à comparer) — l'affiche affiche 18,7 % sans le dire, mais un premier lancement chez vous donnerait un beau 0 % trompeur. Même principe pour la mémoire (<code>psutil.virtual_memory().percent</code>) et le disque (<code>psutil.disk_usage(\"/\").percent</code>) : un seuil, une étiquette, une couleur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Vérifier des sites : « répond » ne veut pas dire « va bien »"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche de vérification réseau a deux défauts : un <code>except:</code> nu qui avale toutes les erreurs (y compris vos fautes de frappe), et aucun regard sur le code de statut — un site qui répond 404 ou 500 s'afficherait en vert « Online ». Version corrigée, testable sans réseau grâce au client injectable :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import requests\n\ndef verifier(url, client=requests):\n    try:\n        reponse = client.get(url, timeout=3)\n    except requests.RequestException:\n        return (Fore.RED, f\"✗ {url} : injoignable\")\n    if reponse.status_code < 400:\n        return (Fore.GREEN, f\"✓ {url} : répond ({reponse.status_code})\")\n    return (Fore.YELLOW, f\"~ {url} : répond, mais erreur {reponse.status_code}\")\n\nfor url in (\"https://exemple.local/ok\", \"https://exemple.local/absent\"):\n    couleur, message = verifier(url)   # vrais appels si vous lancez ce bloc\n    print(couleur + message)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois états plutôt que deux : injoignable (rouge), répond en erreur (jaune), répond bien (vert). Et toujours un <code>timeout</code>, sinon un site qui ne répond jamais bloque votre script pour toujours.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Force d'un mot de passe : la longueur ne suffit pas"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche juge un mot de passe à sa seule longueur (moins de 6 = faible, moins de 10 = moyen, sinon fort) et le saisit avec <code>input()</code>, donc <strong>en clair à l'écran</strong>. Deux corrections : <code>getpass.getpass()</code> pour ne pas l'afficher pendant la frappe, et plusieurs critères plutôt qu'un seul :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def force_mot_de_passe(mdp):\n    criteres = [len(mdp) >= 12,\n                any(c.islower() for c in mdp),\n                any(c.isupper() for c in mdp),\n                any(c.isdigit() for c in mdp),\n                any(not c.isalnum() for c in mdp)]\n    score = sum(criteres)\n    return \"faible\" if score <= 2 else \"moyen\" if score <= 4 else \"fort\"\n\nfor exemple in (\"abc\", \"RouteNord2026\", \"Route-Nord-2026!\"):\n    print(exemple, \"->\", force_mot_de_passe(exemple))\n# abc -> faible\n# RouteNord2026 -> moyen\n# Route-Nord-2026! -> fort"
+   },
+   {
+    "type": "p",
+    "texte": "(Ce sont des exemples inventés pour la démonstration, pas des mots de passe à utiliser.) Même ainsi, ça reste un indicateur pédagogique : un vrai jugement tient compte des mots de passe déjà divulgués et des motifs prévisibles, et la vraie protection, c'est un gestionnaire de mots de passe plus l'authentification à deux facteurs."
+   },
+   {
+    "type": "h2",
+    "texte": "RGB, HEX et noms de couleurs : les conversions, pour vrai"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches intitulées « Convert RGB to Hex » ne convertissent en fait aucun RGB : elles traduisent un <strong>nom</strong> de couleur CSS en code hexadécimal avec <code>webcolors</code>. Utile, mais faisons les trois conversions au complet. Un code HEX <code>#rrggbb</code>, ce sont trois nombres de 0 à 255 écrits en base 16 :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def rgb_vers_hex(r, g, b):\n    if not all(isinstance(v, int) and 0 <= v <= 255 for v in (r, g, b)):\n        raise ValueError(\"chaque composante doit être un entier de 0 à 255\")\n    return f\"#{r:02x}{g:02x}{b:02x}\"\n\ndef hex_vers_rgb(code):\n    code = code.lstrip(\"#\")\n    if len(code) != 6:\n        raise ValueError(\"format attendu : #rrggbb\")\n    return tuple(int(code[i:i+2], 16) for i in (0, 2, 4))\n\nprint(rgb_vers_hex(255, 192, 203), hex_vers_rgb(\"#87ceeb\"))\n# #ffc0cb (135, 206, 235)\n\nfrom webcolors import name_to_hex\n\nfor nom in (\"pink\", \"skyblue\", \"red\", \"yellow\"):\n    print(nom, name_to_hex(nom))\n# pink #ffc0cb\n# skyblue #87ceeb\n# red #ff0000\n# yellow #ffff00"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>name_to_hex</code> ne connaît que les noms CSS en anglais (<code>pink</code>, <code>skyblue</code>…); un nom inconnu lève <code>ValueError</code>, à attraper pour afficher un message clair plutôt qu'un traceback. Et le lien avec le terminal : les terminaux modernes acceptent la <strong>couleur vraie</strong> (24 bits) avec la séquence <code>38;2;r;g;b</code>, ce qui permet d'utiliser n'importe quel code HEX de votre palette :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "r, g, b = hex_vers_rgb(\"#2e7d32\")\nprint(f\"\\033[38;2;{r};{g};{b}mVert forêt\\033[0m\")\n# Vert forêt, dans exactement ce vert-là au terminal"
+   },
+   {
+    "type": "h2",
+    "texte": "La bannière pour le plaisir : pyfiglet + termcolor"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches de fête combinent pyfiglet (texte en grosses lettres ASCII) et termcolor (<code>colored(texte, \"cyan\")</code>). Ça sert pour l'écran d'accueil d'un outil maison :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import pyfiglet\nfrom termcolor import colored\n\nbanniere = pyfiglet.figlet_format(\"La Sarre\", font=\"small\")\nfor ligne in banniere.splitlines():\n    if ligne.strip():\n        print(colored(ligne, \"cyan\"))\n#  _           ___                   \n# | |   __ _  / __| __ _ _ _ _ _ ___ \n# | |__/ _` | \\__ \\/ _` | '_| '_/ -_)\n# |____\\__,_| |___/\\__,_|_| |_| \\___|"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux pièges des affiches : un émoji passé à <code>figlet_format</code> ne se dessine pas en grosses lettres (pyfiglet ne connaît que les caractères ASCII de ses polices), et colorer chaque ligne d'une couleur <strong>aléatoire</strong> rend la bannière illisible une fois sur deux. Une couleur, ou un dégradé réfléchi, vaut mieux. Et gardez ça pour l'interactif : une bannière dans un journal ou un tuyau, c'est du bruit.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Une couleur au terminal = une séquence ANSI (<code>\\033[32m</code> … <code>\\033[0m</code>); <code>repr()</code> la rend visible pour déboguer.</li><li>Respectez <code>NO_COLOR</code> et la redirection (<code>isatty()</code>) : pas de codes dans les fichiers et les journaux.</li><li>colorama : <code>init(autoreset=True)</code>, sinon la couleur déborde sur tout ce qui suit.</li><li>Jamais la couleur seule : symbole + étiquette en texte (✓/~/✗, « normal/à surveiller/critique »).</li><li><code>psutil.cpu_percent()</code> sans <code>interval</code> renvoie 0 au premier appel; mesurez sur une seconde.</li><li>Réseau : <code>timeout</code> toujours, exception précise (<code>RequestException</code>), et le code de statut compte (404 ≠ en ligne).</li><li>Mot de passe : <code>getpass</code> pour la saisie, plusieurs critères, et ça reste un indicateur — gestionnaire + 2FA pour la vraie protection.</li><li>RGB ↔ HEX : trois nombres 0-255 en base 16, validés; <code>webcolors.name_to_hex</code> pour les noms CSS (anglais seulement, <code>ValueError</code> sinon).</li><li>Couleur vraie au terminal : <code>\\033[38;2;r;g;bm</code> pour appliquer n'importe quelle palette HEX.</li><li>Bannière pyfiglet : ASCII seulement, une couleur lisible, interactif seulement.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -14781,6 +15114,191 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-organiser-package-imports",
+  "titre": "Python : organiser son code en package, imports absolus et relatifs sans se piéger",
+  "resume": "Quand un script Python devient trop gros pour un seul fichier : créer son propre package (exemple fictif de livraisons en Abitibi), décider ce que `__init__.py` expose, choisir entre imports absolus et relatifs, lancer avec `python -m`, et éviter les pièges classiques — fichier `random.py` qui masque la bibliothèque standard, imports circulaires et structure copiée d'une affiche d'entreprise pour un petit outil.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "package",
+   "module",
+   "imports",
+   "organisation",
+   "__init__",
+   "sys.path"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>L'article précédent sur les modules, pip et les environnements virtuels couvrait les bases : importer, installer, isoler. Il reste la question qui arrive dès qu'un script grossit : comment découper <strong>son propre code</strong> en plusieurs fichiers sans que les imports deviennent un casse-tête ? Les affiches de ce lot répètent la même formule — « les modules organisent la logique, les packages organisent les modules » — et c'est vrai. Voici comment l'appliquer à un petit projet réel, avec les pièges que les affiches ne montrent pas.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "D'abord, trois mots qu'on mélange souvent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>un <strong>module</strong> : un fichier <code>.py</code> (par exemple <code>routes.py</code>) ;</li><li>un <strong>package</strong> : un dossier qui contient des modules, importable comme un tout (par exemple <code>livraisons/</code>) ;</li><li>une <strong>distribution</strong> : ce que pip installe depuis PyPI (par exemple <code>beautifulsoup4</code>, qu'on importe sous le nom <code>bs4</code> — on y reviendra dans l'article sur le choix des bibliothèques).</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un exemple : un package « livraisons » fictif"
+   },
+   {
+    "type": "p",
+    "texte": "Imaginons un outil qui résume des routes de livraison (données entièrement fictives). Au lieu d'un seul gros fichier, on sépare les calculs de la présentation :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "projet/\n├── main.py\n└── livraisons/\n    ├── __init__.py\n    ├── __main__.py\n    ├── calculs.py\n    └── routes.py"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>livraisons/calculs.py</code> ne fait qu'une chose, calculer :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def total_colis(colis_par_arret):\n    \"\"\"Additionne des nombres de colis fictifs, en refusant les négatifs.\"\"\"\n    if any(nombre < 0 for nombre in colis_par_arret):\n        raise ValueError(\"Un nombre de colis ne peut pas être négatif\")\n    return sum(colis_par_arret)"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>livraisons/routes.py</code> utilise ce calcul. Remarquez le point devant <code>calculs</code> : c'est un <strong>import relatif</strong>, qui signifie « le module voisin, dans le même package » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from .calculs import total_colis  # import relatif : à l'intérieur du package\n\n\ndef resume_route(nom_route, arrets):\n    total = total_colis(arrets.values())\n    villes = \", \".join(arrets)\n    return f\"Route {nom_route} ({villes}) : {total} colis fictifs\""
+   },
+   {
+    "type": "html",
+    "html": "<p><code>livraisons/<strong>init</strong>.py</code> définit la « façade » du package : ce qu'on veut offrir à l'extérieur, rien de plus :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "\"\"\"Outils fictifs de suivi de livraisons en Abitibi.\"\"\"\n\nfrom .routes import resume_route\n\n__all__ = [\"resume_route\"]\n__version__ = \"1.0.0\""
+   },
+   {
+    "type": "html",
+    "html": "<p>Et <code>main.py</code>, à l'extérieur du package, utilise un <strong>import absolu</strong>, qui part de la racine du projet :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from livraisons import resume_route  # import absolu : depuis l'extérieur\n\nprint(resume_route(\"Nord\", {\"La Sarre\": 12, \"Normétal\": 5, \"Dupuy\": 3}))\nprint(resume_route(\"Taschereau\", {\"Amos\": 8, \"La Sarre\": 6}))\n# Route Nord (La Sarre, Normétal, Dupuy) : 20 colis fictifs\n# Route Taschereau (Amos, La Sarre) : 14 colis fictifs"
+   },
+   {
+    "type": "html",
+    "html": "<p>Grâce à la réexportation dans <code><strong>init</strong>.py</code>, l'utilisateur du package écrit <code>from livraisons import resume_route</code> sans avoir à savoir que la fonction vit dans <code>routes.py</code>. Le jour où on réorganise l'intérieur, le code extérieur ne change pas. C'est exactement le mécanisme que les affiches montrent avec leur calculatrice, mais sans l'expliquer : leur <code>from calculator import add</code> ne fonctionne que parce que le <code><strong>init</strong>.py</code> réexporte <code>add</code> — sinon, il faut écrire <code>from calculator.add import add</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le rôle de `__init__.py` (et ce qu'il ne faut pas y mettre)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ce fichier s'exécute à l'import du package. Il sert à exposer l'API publique et, au besoin, à définir <code><strong>version</strong></code>. Deux règles :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Pas d'effet de bord</strong> : une affiche propose d'y mettre un <code>print(\"Initializing...\")</code>. Mauvaise idée : ce message s'afficherait à chaque import, y compris dans les tests et les scripts qui importent le package en silence. Un import doit être discret.</li><li><strong>Léger</strong> : si <code><strong>init</strong>.py</code> importe tout le package, importer un petit module charge tout le reste — lenteur et imports circulaires à la clé. Réexportez le nécessaire, pas l'inventaire complet.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Petite correction aux affiches, qui affirment que <code><strong>init</strong>.py</code> est obligatoire : depuis Python 3.3, un dossier sans <code><strong>init</strong>.py</code> peut quand même être importé comme « namespace package » (utile pour répartir un package sur plusieurs dossiers). Pour son propre projet, on garde quand même le fichier : il rend l'intention explicite et donne un endroit pour l'API publique.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Absolu ou relatif ? Et pourquoi `python livraisons/routes.py` échoue"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle pratique : <strong>absolu depuis l'extérieur du package, relatif (avec le point) à l'intérieur</strong>. Les imports relatifs rendent le package déplaçable : si on renomme <code>livraisons</code> en <code>suivi</code>, les <code>from .calculs import ...</code> internes continuent de fonctionner.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le piège classique : lancer directement un module du package."
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "python livraisons/routes.py\n# ImportError: attempted relative import with no known parent package"
+   },
+   {
+    "type": "html",
+    "html": "<p>Lancé comme un simple fichier, <code>routes.py</code> ne fait plus partie d'un package aux yeux de Python : le point de l'import relatif ne mène nulle part. La bonne façon de lancer le package, c'est l'option <code>-m</code>, qui l'exécute en tant que package grâce à un fichier <code><strong>main</strong>.py</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# livraisons/__main__.py\nfrom .routes import resume_route\n\nif __name__ == \"__main__\":\n    print(resume_route(\"Nord\", {\"La Sarre\": 12, \"Normétal\": 5}))"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "python -m livraisons\n# Route Nord (La Sarre, Normétal) : 17 colis fictifs"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège du nom qui masque la bibliothèque standard"
+   },
+   {
+    "type": "html",
+    "html": "<p>Python cherche les modules d'abord dans le dossier du script lancé, puis dans les dossiers de <code>PYTHONPATH</code>, puis dans la bibliothèque standard et les paquets installés (<code>site-packages</code>). Conséquence amusante et dangereuse : si votre projet contient un fichier <code>random.py</code>, alors <code>import random</code> chargera <strong>votre</strong> fichier, pas celui de Python. Même chose avec <code>json.py</code>, <code>email.py</code>… et avec les noms de bibliothèques installées : l'affiche qui crée des modules <code>stripe.py</code> et <code>paypal.py</code> dans son package e-commerce se prépare de belles confusions le jour où elle voudra importer les vraies bibliothèques de paiement.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Quand un import se comporte bizarrement, vérifiez d'où vient le module :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import random\nprint(random.__file__)   # le chemin réellement chargé"
+   },
+   {
+    "type": "p",
+    "texte": "Si le chemin pointe dans votre projet alors que vous vouliez la bibliothèque standard, renommez votre fichier."
+   },
+   {
+    "type": "h2",
+    "texte": "Imports circulaires : le symptôme d'un découpage à revoir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si <code>routes.py</code> importe <code>calculs.py</code> et que <code>calculs.py</code> importe <code>routes.py</code>, Python tourne en rond et lève une erreur d'import partiel. Les affiches disent « évitez les imports circulaires » sans dire comment. En pratique, trois sorties, par ordre de préférence :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Extraire le point commun</strong> dans un troisième module que les deux importent (souvent le vrai problème : une fonction ou une constante partagée mal placée).</li><li><strong>Inverser la dépendance</strong> : le module de bas niveau (les calculs) ne doit jamais connaître le module de haut niveau (la présentation). Si les calculs ont besoin d'une information, passez-la en paramètre.</li><li><strong>Importer localement</strong>, dans la fonction plutôt qu'en haut du fichier : ça dépanne, mais c'est un pansement, pas une architecture.</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quelle structure pour quelle taille ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une affiche montre une structure « production » avec <code>models.py</code>, <code>services.py</code>, <code>controllers.py</code> et un dossier <code>tests/</code>. C'est un vocabulaire d'application web d'entreprise ; pour un outil personnel de quelques centaines de lignes, c'est du théâtre. Découpez par <strong>domaine</strong> (routes, calculs, rapports) plutôt que par couche technique, un module par responsabilité, avec des noms qui disent ce qu'ils contiennent. Le reproche fait au fichier <code>utils.py</code> (« trop vague ») est juste quand il devient le tiroir fourre-tout du projet ; un petit <code>outils_texte.py</code> bien nommé ne pose aucun problème.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Et surtout : si le script tient en un fichier lisible, laissez-le en un fichier. On crée un package quand le découpage rend le code plus clair, pas pour faire semblant d'être un gros projet."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Module = un fichier, package = un dossier de modules, distribution = ce que pip installe ; les trois noms ne coïncident pas toujours.</li><li><code><strong>init</strong>.py</code> expose l'API publique (<code><strong>all</strong></code>, réexportations) et reste léger, sans <code>print</code> ni effet de bord.</li><li>Imports absolus depuis l'extérieur, relatifs (avec le point) à l'intérieur du package.</li><li>On lance un package avec <code>python -m mon_package</code> (fichier <code><strong>main</strong>.py</code>), pas en exécutant un de ses modules directement.</li><li>Jamais de fichier nommé comme un module standard ou une bibliothèque (<code>random.py</code>, <code>stripe.py</code>) ; en cas de doute, <code>module.<strong>file</strong></code> dit la vérité.</li><li>Un import circulaire signale un découpage à corriger : extraire le commun ou inverser la dépendance.</li><li>Structure proportionnée au projet : par domaine, noms descriptifs, et un seul fichier tant que ça reste lisible.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-totp-otp-double-authentification",
   "titre": "Python : OTP et TOTP, la double authentification expliquée",
   "resume": "Deux cousins souvent confondus : l'OTP envoyé par courriel ou SMS (génération avec `secrets`, expiration, tentatives limitées, stockage haché) et le TOTP des applications d'authentification (`pyotp`, enrôlement par QR, fenêtre de 30 secondes), plus une implémentation TOTP en bibliothèque standard vérifiée avec un vecteur de test de la RFC 6238.",
@@ -15466,6 +15984,159 @@
    {
     "type": "html",
     "html": "<ul><li>Logique séparée de l'affichage : chaque jeu se teste avec des entrées fournies, sans clavier.</li><li>Graine fixe (<code>random.Random(42)</code>) pour des parties reproductibles ; hasard libre en vrai jeu.</li><li>L'état d'une partie mérite une structure claire : dictionnaire de score, ensemble de lettres essayées, petite classe.</li><li>Valider chaque saisie sans planter ni pénaliser une erreur de frappe.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-rich-terminal-panneaux-progression",
+  "titre": "Python : Rich au-delà des tableaux — panneaux, progression, Markdown et journaux lisibles",
+  "resume": "Après les tableaux Rich, le reste de la boîte à outils : texte stylé avec balisage et émojis, panneaux encadrés, code et JSON mis en évidence, Markdown rendu au terminal, barre de progression et indicateur d'attente, erreurs sur stderr et journalisation propre avec RichHandler — avec le piège des crochets à échapper.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "rich",
+   "terminal",
+   "panneau",
+   "barre de progression",
+   "markdown",
+   "json",
+   "journalisation",
+   "syntaxe"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "On a déjà vu les tableaux Rich dans l'article sur les tableaux au terminal. Mais Rich, c'est toute la présentation d'un outil en ligne de commande : messages stylés, panneaux, progression pendant un long traitement, rendu Markdown, journaux. Les affiches de ce lot en montrent huit petits exemples; on les assemble en un tour d'horizon cohérent, avec les pièges que les affiches ne mentionnent pas."
+   },
+   {
+    "type": "html",
+    "html": "<p>Installation : <code>pip install rich</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le balisage : du style entre crochets"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>from rich import print</code> remplace le <code>print</code> habituel par une version qui comprend un balisage proche du HTML : <code>[bold green]…[/bold green]</code>, et des émojis par nom (<code>:rocket:</code>) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from rich.console import Console\nfrom rich.markup import escape\n\nconsole = Console(width=60)\nconsole.print(\"[bold green]✓ Sauvegarde terminée[/bold green]\")\nconsole.print(\":rocket: [cyan]Démarrage de l'outil[/cyan]\")\nconsole.print(escape(\"[important] texte littéral, pas du balisage\"))\n# ✓ Sauvegarde terminée\n# 🚀 Démarrage de l'outil\n# [important] texte littéral, pas du balisage"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège est dans la troisième ligne : dès que votre texte contient des crochets — un nom de fichier, un message venu d'ailleurs, du JSON — Rich essaie de l'interpréter comme du balisage, et un crochet mal formé lève une erreur. <code>rich.markup.escape()</code> neutralise le texte qui ne doit pas être interprété. Réflexe : <strong>tout texte qui ne vient pas de vous passe par <code>escape()</code></strong> avant d'entrer dans un <code>console.print</code> stylé.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autre réflexe, déjà vu avec colorama : le symbole ou le mot en plus de la couleur (« ✓ Sauvegarde terminée », pas juste du vert), pour les terminaux sans couleur et les personnes qui ne distinguent pas le vert du rouge. Rich détecte tout seul si la sortie est un vrai terminal et retire les codes ANSI quand on redirige vers un fichier; il respecte aussi la variable <code>NO_COLOR</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les panneaux : encadrer un résumé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <code>Panel</code> dessine une boîte avec titre, parfaite pour le résumé de fin d'exécution qu'on veut retrouver d'un coup d'œil :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from rich.panel import Panel\n\nconsole.print(Panel(\"Sauvegarde du labo terminée.\\n3 machines, 0 erreur.\",\n                    title=\"Rapport\", border_style=\"green\"))\n# ╭──────────────────────── Rapport ─────────────────────────╮\n# │ Sauvegarde du labo terminée.                             │\n# │ 3 machines, 0 erreur.                                    │\n# ╰──────────────────────────────────────────────────────────╯"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le panneau prend la largeur de la console; <code>expand=False</code> le resserre autour du contenu, et <code>subtitle=</code> ajoute un pied de boîte. Pour un message d'erreur important, même panneau en <code>border_style=\"red\"</code> — mais voir plus bas : les erreurs vont sur stderr.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Code et JSON mis en évidence"
+   },
+   {
+    "type": "html",
+    "html": "<p>Rich colore du code source (<code>Syntax</code>, avec les thèmes de Pygments) et du JSON (<code>rich.json.JSON</code>, qui reformate proprement) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from rich.syntax import Syntax\nfrom rich.json import JSON\n\nconsole.print(Syntax(\"print('Bonjour, Abitibi')\", \"python\", theme=\"monokai\"))\nconsole.print(JSON('{\"ville\": \"La Sarre\", \"colis\": 42, \"route\": \"Nord\"}'))\n# print('Bonjour, Abitibi')        (coloré au terminal)\n# {\n#   \"ville\": \"La Sarre\",\n#   \"colis\": 42,\n#   \"route\": \"Nord\"\n# }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Petite précision par rapport à l'affiche « Highlighted Json Data » : elle imprime un <strong>dictionnaire Python</strong>, pas du JSON — Rich le met en évidence aussi, mais les guillemets simples et les <code>True</code>/<code>None</code> restent du Python. Si la donnée doit repartir vers un autre programme, c'est du vrai JSON qu'il faut (<code>json.dumps</code>), et <code>JSON(...)</code> ci-dessus attend d'ailleurs une chaîne JSON valide. Utile dans l'autre sens : <code>console.print_json(data=...)</code> sérialise et affiche en une étape pour le débogage.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Du Markdown rendu au terminal"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>rich.markdown.Markdown</code> rend titres, listes, gras et code en ligne — pratique pour afficher une aide ou un rapport écrit en Markdown sans quitter le terminal :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from rich.markdown import Markdown\n\nconsole.print(Markdown(\"# Tournée du matin\\n\\n- **La Sarre** : 42 colis\\n- `route Nord`\"))\n#                       Tournée du matin\n#\n#  • La Sarre : 42 colis\n#  • route Nord"
+   },
+   {
+    "type": "html",
+    "html": "<p>En vrai, on lit le fichier : <code>Markdown(Path(\"rapport.md\").read_text(encoding=\"utf-8\"))</code>. Les tableaux Markdown sont rendus aussi; les liens deviennent cliquables dans les terminaux qui le supportent.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Progression et attente : dire que ça travaille"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux outils selon qu'on connaît le total ou non. <code>track</code> enveloppe une boucle et dessine une barre avec pourcentage; <code>console.status</code> affiche un indicateur animé pendant une opération de durée inconnue :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import time\nfrom rich.progress import track\n\nfor _ in track(range(3), description=\"Traitement\", console=console):\n    time.sleep(0.01)   # votre vrai travail ici\n\nwith console.status(\"Vérification…\"):\n    time.sleep(0.05)   # opération sans total connu\nconsole.print(\"[green]Terminé[/green]\")\n# Traitement ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100%\n# Terminé"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche fait dormir le programme 8 secondes pour la démonstration; dans un vrai outil, l'indicateur entoure le travail réel, il ne le remplace pas. Et si la sortie est redirigée vers un fichier, Rich éteint l'animation tout seul — pas de codes de contrôle dans vos journaux. Pour plusieurs tâches en parallèle ou des colonnes personnalisées (vitesse, temps restant), c'est la classe <code>Progress</code> complète, dont <code>track</code> est le raccourci.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Erreurs et journaux : stderr et RichHandler"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un message d'erreur joli mais imprimé sur la sortie normale pollue les tuyaux : si quelqu'un fait <code>outil &gt; resultat.txt</code>, l'erreur se retrouve dans le fichier de résultats. Les erreurs vont sur <strong>stderr</strong>, avec une console dédiée :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "console_err = Console(stderr=True, width=60)\nconsole_err.print(\"[bold red]Erreur :[/bold red] fichier introuvable\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et pour la journalisation, <code>RichHandler</code> branche le module <code>logging</code> standard sur Rich : niveaux colorés, alignés, lisibles, sans changer le reste du code :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import logging\nfrom rich.logging import RichHandler\n\nlogger = logging.getLogger(\"labo\")\nlogger.handlers = [RichHandler(console=console, show_time=False, show_path=False)]\nlogger.setLevel(logging.INFO)\nlogger.propagate = False\n\nlogger.info(\"Sauvegarde terminée\")\nlogger.warning(\"Disque presque plein\")\n# INFO     Sauvegarde terminée\n# WARNING  Disque presque plein"
+   },
+   {
+    "type": "html",
+    "html": "<p>Par défaut, <code>RichHandler</code> ajoute l'heure et le fichier source; on les a retirés ici pour un affichage sobre, à réactiver selon le besoin. Dernier cadeau de la boîte : <code>from rich.traceback import install; install()</code> rend les tracebacks d'exception beaucoup plus lisibles pendant le développement (variables locales incluses avec <code>show_locals=True</code> — à ne pas laisser en production, ça peut exposer des valeurs sensibles à l'écran).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lequel pour quoi"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Message ponctuel stylé : balisage <code>[bold green]…[/]</code>, texte externe échappé avec <code>escape()</code>.</li><li>Résumé de fin : <code>Panel</code> avec titre; erreur importante : panneau rouge, mais sur stderr.</li><li>Débogage : <code>Syntax</code> pour du code, <code>JSON</code>/<code>print_json</code> pour des données — en sachant si c'est du Python ou du vrai JSON.</li><li>Aide ou rapport : <code>Markdown</code> lu depuis un fichier.</li><li>Boucle longue : <code>track</code>; durée inconnue : <code>console.status</code>.</li><li>Journalisation : <code>RichHandler</code> sur le <code>logging</code> standard; tracebacks : <code>rich.traceback.install()</code> en développement seulement.</li><li>Partout : symbole + mot en plus de la couleur, et Rich gère seul <code>NO_COLOR</code> et la redirection.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -16311,6 +16982,135 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-evenements-pipeline-reglages-can",
+  "titre": "Python : événements, pipeline ETL, réglages typés et message CAN virtuel — faire communiquer sans souder",
+  "resume": "Quatre affiches de ce lot qui parlent toutes de communication entre morceaux de programme : un bus d'événements en mémoire (avec isolation des erreurs et idempotence), la structure d'un pipeline ETL ramenée à l'essentiel et rejouable, des réglages typés Pydantic mis à jour pour la v2 (pydantic-settings, secret masqué, hôtes non ouverts à tous), et un message CAN sur bus virtuel avec python-can — sans matériel et sans toucher à un vrai véhicule.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "événements",
+   "architecture",
+   "etl",
+   "pipeline",
+   "pydantic",
+   "réglages",
+   "can",
+   "python-can",
+   "stratégie"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Quand un programme grossit, le problème n'est plus d'écrire des fonctions, c'est de les faire communiquer sans les souder les unes aux autres. Les affiches de ce lot montrent quatre réponses à quatre échelles : des <strong>événements</strong> dans un même processus, un <strong>pipeline</strong> de données en étapes, des <strong>réglages</strong> typés lus de l'environnement, et des <strong>messages CAN</strong> entre équipements — ce dernier sur bus virtuel, sans matériel. Le fil commun : chaque morceau connaît un format de message, pas l'intérieur des autres.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Événements : publier un fait, laisser les autres réagir"
+   },
+   {
+    "type": "p",
+    "texte": "L'idée de l'architecture événementielle : au lieu d'appeler directement « envoie le courriel, crée le profil, écris l'audit », on publie un fait — « livraison terminée » — et chaque abonné réagit de son côté. Ajouter une réaction ne touche pas à l'émetteur. Le répartiteur minimal de l'affiche tient en quelques lignes, mais il a deux trous : si un gestionnaire plante, les suivants ne sont jamais appelés; et si l'événement est rejoué (ça arrive dès qu'il y a des réessais), tout se refait en double. Version corrigée :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import defaultdict\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Evenement:\n    nom: str\n    identifiant: str\n    donnees: dict\n\nclass BusEvenements:\n    def __init__(self):\n        self._abonnes = defaultdict(list)\n\n    def abonner(self, nom, gestionnaire):\n        self._abonnes[nom].append(gestionnaire)\n\n    def publier(self, evenement):\n        erreurs = []\n        for gestionnaire in list(self._abonnes.get(evenement.nom, [])):\n            try:\n                gestionnaire(evenement)\n            except Exception as exc:  # isoler : les autres continuent\n                erreurs.append((gestionnaire.__name__, type(exc).__name__))\n        return erreurs\n\njournal, vus = [], set()\n\ndef audit(ev):\n    if ev.identifiant in vus:  # idempotent : un doublon ne refait rien\n        return\n    vus.add(ev.identifiant)\n    journal.append(f\"audit {ev.donnees['ville']}\")\n\ndef casse(ev):\n    raise RuntimeError(\"panne fictive\")\n\ndef accueil(ev):\n    journal.append(f\"accueil {ev.donnees['ville']}\")\n\nbus = BusEvenements()\nfor gestionnaire in (audit, casse, accueil):\n    bus.abonner(\"livraison.terminee.v1\", gestionnaire)\n\nev = Evenement(\"livraison.terminee.v1\", \"evt-001\",\n               {\"ville\": \"La Sarre\", \"colis\": 42})\nprint(\"erreurs :\", bus.publier(ev))\n# erreurs : [('casse', 'RuntimeError')]\nprint(\"rejeu   :\", bus.publier(ev))\nprint(journal)\n# ['audit La Sarre', 'accueil La Sarre', 'accueil La Sarre']"
+   },
+   {
+    "type": "p",
+    "texte": "Ce que montre l'exécution : le gestionnaire qui plante n'empêche ni l'audit ni l'accueil, et l'erreur est rapportée au lieu d'être avalée; au rejeu, l'audit idempotent ne se refait pas, mais l'accueil, lui, se refait — c'est exactement le genre de doublon (deux courriels de bienvenue) que l'idempotence évite, gestionnaire par gestionnaire."
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois précisions honnêtes. D'abord, ce bus en mémoire est <strong>synchrone et éphémère</strong> : il ne survit pas à un redémarrage et ne traverse pas le réseau. Les courtiers de l'affiche (RabbitMQ, Kafka, Redis) ajoutent durabilité et distribution, au prix d'un service à opérer; Celery, cité dans la même liste, est une file de tâches, pas un bus d'événements. Ensuite, nommez les événements comme des faits au passé, versionnés (<code>livraison.terminee.v1</code>) — l'affiche mélangeait deux noms pour le même événement, et ce genre d'incohérence casse les abonnements en silence. Enfin, gardez la charge utile minimale : un identifiant et ce qu'il faut pour réagir, pas le courriel et le dossier complet de la personne, qui se retrouveraient copiés dans chaque journal. Et pour une opération simple et étroitement liée, un appel direct reste plus lisible : les événements servent quand les réactions doivent rester indépendantes.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Au passage, l'affiche « Strategy Pattern » du lot (interchanger des algorithmes de tri) illustre le même découplage à plus petite échelle — mais en Python, une stratégie est souvent une simple fonction, sans hiérarchie de classes :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def par_journal(msg): return f\"journal: {msg}\"\ndef par_courriel_fictif(msg): return f\"courriel fictif: {msg}\"\n\nstrategies = {\"journal\": par_journal, \"courriel\": par_courriel_fictif}\nprint(strategies[\"journal\"](\"tournée terminée\"))\nprint(strategies[\"courriel\"](\"tournée terminée\"))"
+   },
+   {
+    "type": "p",
+    "texte": "(Les tris eux-mêmes ont déjà leurs articles sur le blog; pas besoin d'y revenir.)"
+   },
+   {
+    "type": "h2",
+    "texte": "Pipeline ETL : trois étapes, des données brutes intouchables, rejouable"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Data Engineering Project Structure » propose une arborescence complète : config, données brutes et traitées, extraction/transformation/chargement séparés, tests. L'intention est bonne; l'arborescence, elle, duplique la logique (<code>etl/</code> et <code>src/</code> en parallèle), écrit <code>init.py</code> là où Python attend <code><strong>init</strong>.py</code>, et noie un premier pipeline sous les dossiers. L'essentiel à garder :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "mon_pipeline/\n├── pyproject.toml\n├── .gitignore            # .env, data/, __pycache__/\n├── src/mon_pipeline/\n│   ├── __init__.py\n│   ├── extraction.py\n│   ├── transformation.py\n│   └── chargement.py\n├── data/\n│   ├── brut/             # jamais modifié, jamais versionné\n│   └── traite/\n└── tests/\n    └── test_transformation.py"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et le cœur du pipeline, en miniature : transformer en validant, compter les rejets au lieu de planter ou de laisser passer, charger de façon <strong>rejouable</strong> (relancer donne le même résultat, pas des doublons) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import json\nimport tempfile\nfrom pathlib import Path\n\nbrutes = [\n    {\"ville\": \" La Sarre \", \"colis\": \"42\"},\n    {\"ville\": \"Amos\", \"colis\": \"35\"},\n    {\"ville\": \"\", \"colis\": \"10\"},\n    {\"ville\": \"Rouyn-Noranda\", \"colis\": \"abc\"},\n]\n\ndef transformer(lignes):\n    propres, rejetees = [], 0\n    for ligne in lignes:\n        ville = ligne[\"ville\"].strip()\n        try:\n            colis = int(ligne[\"colis\"])\n        except ValueError:\n            rejetees += 1\n            continue\n        if not ville or colis < 0:\n            rejetees += 1\n            continue\n        propres.append({\"ville\": ville, \"colis\": colis})\n    return propres, rejetees\n\npropres, rejetees = transformer(brutes)\nwith tempfile.TemporaryDirectory() as dossier:\n    sortie = Path(dossier) / \"livraisons.json\"\n    for _ in range(2):  # rejouable : même résultat, pas de doublon\n        sortie.write_text(json.dumps(propres, ensure_ascii=False),\n                          encoding=\"utf-8\")\n    print(\"chargées :\", json.loads(sortie.read_text(encoding=\"utf-8\")))\n# chargées : [{'ville': 'La Sarre', 'colis': 42}, {'ville': 'Amos', 'colis': 35}]\nprint(\"rejetées :\", rejetees, \"| total colis :\", sum(p[\"colis\"] for p in propres))\n# rejetées : 2 | total colis : 77"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les règles qui font la fiabilité, plus que les dossiers : les données <strong>brutes ne sont jamais modifiées</strong> (on peut toujours repartir d'elles), chaque étape est une fonction testable séparément, les lignes invalides sont <strong>comptées et rapportées</strong> plutôt qu'ignorées en silence, et le chargement écrase ou fusionne par clé au lieu d'ajouter en aveugle. La configuration et les secrets vivent hors du code (section suivante), et <code>.gitignore</code> exclut <code>.env</code> et <code>data/</code> du dépôt — c'est là, concrètement, que Git protège un pipeline. Planifiez (cron, ordonnanceur) seulement quand le pipeline rejoué à la main donne deux fois le même résultat.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Réglages typés : Pydantic v2, pas le code de l'affiche"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Typed Settings with Pydantic » montre l'ancienne API : <code>from pydantic import BaseSettings</code>, <code>Field(..., env=...)</code>, classe <code>Config</code>, <code>.dict()</code>. Avec Pydantic v2, ce code ne démarre même plus : <code>BaseSettings</code> a déménagé dans le paquet <code>pydantic-settings</code> (l'import lève <code>PydanticImportError</code>), la configuration passe par <code>model_config</code>, et <code>.dict()</code> devient <code>model_dump()</code>. Deux autres défauts à corriger : <code>allowed_hosts = [\"*\"]</code> ouvre l'application à n'importe quel hôte, et aucun secret n'est masqué. Version actuelle (<code>pip install pydantic-settings</code>) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\nfrom pydantic import Field, SecretStr, ValidationError\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\nclass Reglages(BaseSettings):\n    model_config = SettingsConfigDict(env_prefix=\"ABITIBI_\",\n                                      env_file=None, extra=\"ignore\")\n    nom_app: str = \"livraisons-abitibi\"\n    port: int = Field(default=8000, ge=1, le=65535)\n    debug: bool = False\n    hotes_autorises: list[str] = Field(default_factory=lambda: [\"localhost\"])\n    jeton: SecretStr | None = None\n\nos.environ[\"ABITIBI_PORT\"] = \"8765\"\nos.environ[\"ABITIBI_DEBUG\"] = \"true\"\nos.environ[\"ABITIBI_JETON\"] = \"valeur-fictive-de-test\"\n\nr = Reglages()\nprint(r.nom_app, r.port, r.debug, r.hotes_autorises)\n# livraisons-abitibi 8765 True ['localhost']\nprint(\"jeton masqué :\", r.jeton)\n# jeton masqué : **********\nprint(\"dump sans secret :\",\n      {k: v for k, v in r.model_dump().items() if k != \"jeton\"})\n\nos.environ[\"ABITIBI_PORT\"] = \"99999\"\ntry:\n    Reglages()\nexcept ValidationError as e:\n    print(\"port invalide rejeté :\", e.errors()[0][\"type\"])\n# port invalide rejeté : less_than_equal"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ce qu'on y gagne : les variables d'environnement sont <strong>converties et validées</strong> au démarrage (<code>\"8765\"</code> devient l'entier 8765, <code>\"true\"</code> le booléen, un port impossible fait échouer le lancement tout de suite plutôt qu'au premier appel); les listes se passent en JSON dans l'environnement (<code>ABITIBI_HOTES_AUTORISES='[\"localhost\",\"127.0.0.1\"]'</code>); et <code>SecretStr</code> empêche le jeton de fuiter dans un <code>print</code> ou un journal — la valeur réelle ne se récupère qu'au moment de l'utiliser, avec <code>get_secret_value()</code>. Pour lire aussi un fichier <code>.env</code> en développement, remplacez <code>env_file=None</code> par <code>env_file=\".env\"</code> (ici, <code>None</code> garde l'exemple déterministe), et mettez ce fichier dans <code>.gitignore</code> : un <code>.env</code> versionné, c'est un secret publié. En production, les variables viennent de l'environnement ou du gestionnaire de secrets, pas d'un fichier dans le dépôt. Le préfixe (<code>ABITIBI_</code>) évite les collisions avec les variables des autres outils.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Message CAN sur bus virtuel : apprendre sans matériel, sans véhicule"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le dossier « message » cache en fait le bus <strong>CAN</strong> (Controller Area Network), celui des véhicules et de l'industriel : des trames courtes, un identifiant d'arbitrage (11 bits en CAN classique, charge utile de 0 à 8 octets; le CAN FD, plus récent, va plus loin), et en cas d'émission simultanée, l'identifiant le plus bas gagne. La bibliothèque <code>python-can</code> offre une interface <strong>virtuelle</strong> : deux « bus » dans le même processus, aucun matériel, parfait pour apprendre le format. Exemple réécrit, avec une charge utile structurée plutôt que des octets magiques (<code>pip install python-can</code>) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import can\nimport struct\n\ntx = can.Bus(interface=\"virtual\", channel=\"abitibi-test\",\n             receive_own_messages=False)\nrx = can.Bus(interface=\"virtual\", channel=\"abitibi-test\",\n             receive_own_messages=False)\ntry:\n    # -12,5 °C (x10, signé) et 42 colis : données fictives, format explicite\n    charge = struct.pack(\">hH\", -125, 42)\n    tx.send(can.Message(arbitration_id=0x321, data=charge,\n                        is_extended_id=False))\n    recu = rx.recv(timeout=2)\n    print(\"reçu :\", recu is not None, hex(recu.arbitration_id),\n          recu.data.hex(\" \"))\n    # reçu : True 0x321 ff 83 00 2a\n    temperature, colis = struct.unpack(\">hH\", recu.data)\n    print(f\"température fictive : {temperature / 10:.1f} °C, colis : {colis}\")\n    # température fictive : -12.5 °C, colis : 42\n    print(\"rien ensuite :\", rx.recv(timeout=0.2) is None)\n    # rien ensuite : True\nfinally:\n    tx.shutdown()\n    rx.shutdown()"
+   },
+   {
+    "type": "html",
+    "html": "<p>Points de vigilance : <code>recv(timeout=...)</code> renvoie <code>None</code> quand rien n'arrive — toujours tester avant de lire <code>.data</code>; les bus se ferment en <code>finally</code>, même en cas d'erreur; et le format de la charge utile (ordre des octets, échelles, signes) est une convention entre émetteur et récepteur, à documenter comme un contrat — sur un vrai bus, ce contrat s'appelle souvent un fichier DBC. Le bus virtuel ne simule ni l'arbitrage réel, ni les temps, ni les erreurs électriques : il valide votre logique, pas le câblage. Et la limite à ne pas franchir sans expertise ni cadre : ne branchez pas un montage maison sur le bus d'un véhicule en service. Pour apprendre, le virtuel suffit; pour du matériel, banc d'essai dédié et documentation du constructeur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Événements : faits au passé et versionnés, charge utile minimale, erreurs isolées et rapportées, gestionnaires idempotents; appel direct quand c'est simple et lié.</li><li>Un bus en mémoire n'est pas un courtier : durabilité et réseau coûtent un service à opérer.</li><li>Stratégie en Python : souvent une simple fonction dans un dictionnaire, pas une hiérarchie de classes.</li><li>Pipeline : brutes intouchables et non versionnées, étapes testables, rejets comptés, chargement rejouable, <code>.env</code> et <code>data/</code> dans <code>.gitignore</code>.</li><li>Réglages : <code>pydantic-settings</code> (v2), validation au démarrage, <code>SecretStr</code> pour les secrets, hôtes autorisés explicites — jamais <code>[\"*\"]</code> par défaut.</li><li>CAN : virtuel pour apprendre, <code>recv</code> testé contre <code>None</code>, fermeture en <code>finally</code>, format de charge documenté; jamais de bricolage sur un véhicule en service.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-ia-panorama-openai-outils-structure",
   "titre": "Python et IA : panorama, réponses structurées, outils et streaming",
   "resume": "Pourquoi Python est devenu le langage de l'IA, puis le tour pratique de l'API OpenAI : prompts et choix du modèle, réponses JSON structurées avec Pydantic, appels d'outils que votre code exécute, streaming, images et fichiers en entrée, embeddings pour la recherche par le sens, et erreurs à ne pas réessayer.",
@@ -16494,6 +17294,130 @@
    {
     "type": "html",
     "html": "<ul><li>Python domine l'IA par sa lisibilité et son écosystème; il pilote des bibliothèques natives rapides. Apprendre les bases et les données avant les gros modèles reste le bon ordre.</li><li>Nouveau code OpenAI : Responses API. Modèle choisi selon la tâche, vérifié dans la documentation du jour, jamais figé d'après une affiche.</li><li>JSON fiable = schéma strict (<code>responses.parse</code> + Pydantic), pas seulement « réponds en JSON ». Structuré ne veut pas dire vrai : valider le sens quand même.</li><li>Outils : le modèle demande, votre code exécute. Liste blanche, arguments validés, confirmation humaine pour les actions qui changent quelque chose.</li><li>Streaming pour l'expérience, pas pour le coût; prévoir l'erreur en plein flux.</li><li>Images et fichiers en base64 (<code>image_url</code> / <code>file_data</code>), pas en octets bruts; taille, format et contenu vérifiés avant l'envoi.</li><li>Embeddings pour chercher par le sens, avec la même question de confidentialité que pour tout envoi.</li><li>Erreurs : le SDK réessaie le temporaire; 400 et 401 se corrigent, ils ne se réessaient pas. Distinguer limite de débit et quota épuisé.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-robustesse-performance-ram-timeouts-cython",
+  "titre": "Python robuste et rapide : surveiller la RAM, imposer des délais, et Cython quand ça ne suffit plus",
+  "resume": "Quatre réflexes des affiches de ce lot, réécrits et vérifiés : lire la mémoire avec psutil (en Gio, pas en « GB »), lancer une commande externe avec un délai maximal via subprocess, attendre sans bloquer avec asyncio (en parallèle pour de vrai, avec asyncio.timeout), et compiler une boucle chaude avec Cython — mesuré ici à environ 32× sur l'exemple, pas les « 100× » promis par l'affiche.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "psutil",
+   "ram",
+   "mémoire",
+   "subprocess",
+   "timeout",
+   "asyncio",
+   "cython",
+   "performance",
+   "robustesse"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Un script qui marche sur votre machine peut quand même manger toute la mémoire du petit serveur, attendre indéfiniment une commande coincée, ou passer des secondes dans une boucle. Les affiches de ce lot tournent autour de ces trois soucis : <strong>mesurer</strong> (la RAM avec psutil), <strong>borner</strong> (des délais pour les processus et pour asyncio), et <strong>accélérer</strong> (Cython). On les reprend une à une, avec les corrections qui s'imposent.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La RAM avec psutil : des Gio, et « disponible » plutôt que « libre »"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>psutil.virtual_memory()</code> donne l'état mémoire de la machine : total, disponible, utilisé, pourcentage. Premier détail que l'affiche rate : diviser par <code>1024 <strong> 3</code> donne des </strong>gibioctets (Gio)**, pas des gigaoctets (Go, base 1000). Sur une machine vendue « 32 Go », vous lirez environ 31,4 Gio — ce n'est pas de la RAM perdue, c'est l'unité. Deuxième détail : c'est <code>available</code> (ce qu'on peut allouer sans pousser le système à échanger sur disque, caches récupérables inclus) qui dit si ça va bien, pas un hypothétique « libre ». Installation : <code>pip install psutil</code>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import psutil\n\ndef en_gio(octets: int) -> float:\n    return octets / 1024**3\n\nprint(f\"{en_gio(1024**3):.2f} Gio\")        # 1.00 Gio\nprint(f\"{en_gio(16 * 1024**3):.2f} Gio\")   # 16.00 Gio\n\nmem = psutil.virtual_memory()\nprint(f\"Total      : {en_gio(mem.total):.2f} Gio\")\nprint(f\"Disponible : {en_gio(mem.available):.2f} Gio\")\nprint(f\"Utilisé    : {en_gio(mem.used):.2f} Gio ({mem.percent:.1f} %)\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les valeurs dépendent évidemment de votre machine au moment de l'exécution. Deux compléments utiles : la mémoire de <strong>votre</strong> processus, <code>psutil.Process().memory_info().rss</code> (la part réellement résidente en RAM), et le swap via <code>psutil.swap_memory()</code> — un swap qui grimpe pendant que <code>available</code> s'écrase, c'est le signe avant-coureur du ralentissement. Attention aussi en conteneur : psutil lit en général les chiffres de la machine hôte, pas la limite imposée au conteneur; ne concluez pas « il reste de la place » sans vérifier cette limite.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Une commande externe avec délai maximal : subprocess"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Process Timeout Manager » a la bonne idée : <code>subprocess.run(..., timeout=...)</code> pour qu'une commande coincée ne bloque pas le programme pour toujours. On garde l'idée, on change l'exemple : pas de <code>ping</code> vers un service externe (résultat dépendant du réseau, option <code>-c</code> propre à Unix), mais le Python courant lui-même, ce qui rend l'exemple reproductible partout.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import subprocess\nimport sys\n\ndef lancer(commande: list[str], delai: float = 5.0):\n    \"\"\"Renvoie (code, sortie, erreur); code None si le délai est dépassé.\"\"\"\n    try:\n        r = subprocess.run(commande, capture_output=True, text=True,\n                           timeout=delai, check=False)\n    except subprocess.TimeoutExpired:\n        return None, \"\", \"délai dépassé\"\n    return r.returncode, r.stdout.strip(), r.stderr.strip()\n\nprint(lancer([sys.executable, \"-c\", \"print('bonjour de La Sarre')\"]))\n# (0, 'bonjour de La Sarre', '')\nprint(lancer([sys.executable, \"-c\", \"import time; time.sleep(2)\"], delai=0.2))\n# (None, '', 'délai dépassé')\nprint(lancer([sys.executable, \"-c\", \"import sys; sys.exit(3)\"]))\n# (3, '', '')"
+   },
+   {
+    "type": "p",
+    "texte": "Les points qui comptent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>La commande est une <strong>liste d'arguments</strong>, sans <code>shell=True</code> : pas d'injection possible par un argument contenant des <code>;</code> ou des guillemets, et pas de surprise d'interprétation par le shell.</li><li><code>check=False</code> est un choix délibéré : on examine nous-mêmes le code de retour (0 = succès, autre chose = échec de la commande, <code>None</code> ici = délai dépassé). L'affiche, elle, récupérait le code… puis l'ignorait dans son exemple. Un code de retour non vérifié, c'est un échec silencieux.</li><li>Au dépassement, Python tue le processus lancé. Mais si ce processus a lui-même démarré des enfants, ils peuvent survivre : sur POSIX, <code>start_new_session=True</code> puis tuer le groupe de processus règle ce cas; sur Windows, c'est un autre mécanisme. À prévoir si vous lancez des outils qui forment des arborescences.</li><li>Une commande introuvable lève <code>FileNotFoundError</code>, pas un code de retour : à attraper séparément si le programme appelé peut être absent. Et <code>text=True</code> décode avec l'encodage local; pour un outil qui sort autre chose, précisez <code>encoding=</code> ou travaillez en octets.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "asyncio : attendre en parallèle pour de vrai, avec un délai"
+   },
+   {
+    "type": "html",
+    "html": "<p>La deuxième affiche « timeout » ne contient en fait aucun délai : elle enchaîne <code>await</code> après <code>await</code> (1 s, puis 2 s, puis 3 s). C'est <strong>séquentiel</strong> : 6 secondes au total, exactement comme du code synchrone. asyncio ne rend rien parallèle tout seul; il faut créer des tâches. Version corrigée, à échelle réduite (0,1 / 0,2 / 0,3 s), avec en prime un vrai délai via <code>asyncio.timeout</code> (Python 3.11+) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import asyncio\nimport time\n\nasync def tache(nom: str, duree: float) -> str:\n    await asyncio.sleep(duree)   # simule une attente réseau/disque\n    return nom\n\nasync def principal() -> None:\n    villes = [(\"La Sarre\", 0.1), (\"Amos\", 0.2), (\"Rouyn-Noranda\", 0.3)]\n\n    debut = time.monotonic()\n    for nom, duree in villes:            # séquentiel, comme l'affiche\n        await tache(nom, duree)\n    print(\"séquentiel ~0,6 s :\", round(time.monotonic() - debut, 1))\n\n    debut = time.monotonic()\n    async with asyncio.TaskGroup() as groupe:   # concurrent pour de vrai\n        taches = [groupe.create_task(tache(nom, duree)) for nom, duree in villes]\n    print(\"concurrent ~0,3 s :\", round(time.monotonic() - debut, 1))\n    print([t.result() for t in taches])\n    # ['La Sarre', 'Amos', 'Rouyn-Noranda']\n\n    try:\n        async with asyncio.timeout(0.05):       # le vrai timeout\n            await tache(\"trop lent\", 1)\n    except TimeoutError:\n        print(\"délai asyncio dépassé, tâche annulée\")\n\nasyncio.run(principal())"
+   },
+   {
+    "type": "html",
+    "html": "<p>À retenir : le concurrent prend le temps de la tâche la plus longue (0,3 s), pas la somme; les résultats restent dans l'ordre de création; au dépassement du délai, la tâche est <strong>annulée</strong> — si elle tenait une ressource (fichier, connexion), prévoyez le nettoyage dans un <code>finally</code>. Et asyncio aide pour les <strong>attentes</strong> (réseau, disque), pas pour le calcul : une boucle de calcul dans une tâche bloque la boucle d'événements entière. Pour le calcul, c'est la section suivante.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Cython : compiler la boucle chaude, après avoir mesuré"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Python vs Cython » promet « plus de 100× plus rapide » sur une double boucle de 10 000 × 10 000. Le principe est réel : Cython traduit du Python typé statiquement (<code>cdef</code>) en C, puis compile une extension. Mais le chiffre dépend entièrement du cas — boucle arithmétique pure, le pire cas pour Python et le meilleur pour Cython — et l'affiche ne montre que le raccourci Jupyter (<code>%%cython</code>), sans le compilateur C requis ni la construction du module. Voici la version complète et honnête, sur une boucle du même genre, réécrite :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# compteur.pyx\ndef compter_cython(long long n, long long reste):\n    cdef long long i, j, total = 0\n    if not 0 <= reste < 11:\n        raise ValueError(\"reste entre 0 et 10\")\n    for i in range(n):\n        for j in range(n):\n            if (i + j) % 11 == reste:\n                total += 1\n    return total"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# setup.py\nfrom setuptools import setup, Extension\nfrom Cython.Build import cythonize\n\nsetup(ext_modules=cythonize(\n    [Extension(\"compteur\", [\"compteur.pyx\"])], language_level=3))"
+   },
+   {
+    "type": "html",
+    "html": "<p>Construction : <code>pip install cython setuptools</code>, un compilateur C installé, puis <code>python setup.py build_ext --inplace</code>. Le module compilé est spécifique à la plateforme et à la version de Python : on le reconstruit sur chaque machine, on ne le copie pas tel quel d'un système à l'autre.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Vérification et mesure faites ici (Python 3.12, Cython 3.3) : pour <code>n = 100</code>, les deux versions donnent 909; pour <code>n = 2000</code>, les deux donnent 363 636, en environ 0,43 s en Python pur contre 13,5 ms en Cython, soit <strong>environ 32×</strong> sur cette machine et ce cas. Rapide, oui; « 100× garanti », non — et un reste invalide est rejeté proprement (<code>ValueError</code>), là où l'affiche acceptait n'importe quel entier et comptait en <code>int</code> C 32 bits, qui déborderait sur de plus grandes boucles (d'où <code>long long</code> ici).</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Avant d'en arriver là, l'ordre des réflexes compte :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Mesurer d'abord</strong> (<code>timeit</code>, <code>cProfile</code>) pour trouver la vraie boucle chaude; compiler au hasard ne sert à rien.</li><li><strong>Améliorer l'algorithme</strong> : cette double boucle artificielle se remplace par un comptage direct des restes, sans boucle du tout. Le meilleur code rapide est souvent celui qu'on n'exécute pas.</li><li><strong>Vectoriser</strong> avec NumPy quand les données s'y prêtent (voir l'article NumPy du blog) : souvent aussi rapide, sans étape de compilation.</li><li><strong>Cython en dernier recours</strong>, pour la boucle qui reste chaude après tout ça — en acceptant le coût : compilation, débogage plus dur, binaire par plateforme.</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>psutil : diviser par <code>1024<strong>3</code> donne des </strong>Gio**; regarder <code>available</code> et le swap, pas seulement le pourcentage; en conteneur, vérifier la limite réelle.</li><li><code>subprocess.run</code> : liste d'arguments sans shell, <code>timeout=</code> toujours, code de retour toujours examiné, enfants du processus à gérer si l'outil en lance.</li><li>asyncio : <code>await</code> enchaînés = séquentiel; <code>TaskGroup</code> pour le concurrent, <code>asyncio.timeout</code> pour borner, nettoyage en <code>finally</code> car le dépassement annule la tâche.</li><li>asyncio pour les attentes, pas pour le calcul.</li><li>Cython : mesurer, améliorer l'algorithme, vectoriser, puis compiler — et annoncer le gain mesuré sur votre cas (ici ~32×), pas celui d'une affiche.</li><li>Types C larges (<code>long long</code>) et paramètres validés : un débordement silencieux est pire qu'une lenteur.</li></ul>"
    }
   ],
   "source": "mon-blog"
