@@ -7936,6 +7936,137 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-choisir-structure-donnees",
+  "titre": "Python : choisir la bonne structure de données",
+  "resume": "Douzième article de la série Python : liste, tuple, dictionnaire, ensemble, et les spécialistes deque, Counter, defaultdict, namedtuple — un guide de choix par question à poser à ses données.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "structures-de-donnees",
+   "deque",
+   "counter",
+   "namedtuple",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Douzième article de ma série Python, et le bilan de cette série sur les structures. On a vu les listes, les dictionnaires, les ensembles et les nombres. Reste la question pratique : devant un problème, <strong>laquelle choisir</strong> ? Voici le guide que j'aurais aimé avoir au départ, plus quatre spécialistes du module <code>collections</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre de base, par question"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Question</th><th>Structure</th><th>Pourquoi</th></tr></thead><tbody><tr><td>Une suite ordonnée qui va changer ?</td><td><code>list</code></td><td>index, ajout, tri, doublons permis</td></tr><tr><td>Une suite fixe, un enregistrement ?</td><td><code>tuple</code></td><td>immuable, utilisable comme clé</td></tr><tr><td>Retrouver une valeur par un nom ?</td><td><code>dict</code></td><td>accès par clé, ordre d'insertion</td></tr><tr><td>Des valeurs uniques, tester l'appartenance ?</td><td><code>set</code></td><td>unicité, <code>in</code> quasi instantané</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le tuple mérite un mot : ce n'est pas « une liste qu'on ne peut pas modifier », c'est un <strong>enregistrement</strong> — des champs qui vont ensemble, comme des coordonnées ou une ligne de résultat. Son immuabilité le rend hachable, donc utilisable comme clé de dictionnaire, ce qu'une liste ne peut pas.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "point = (48.81, -79.21)          # coordonnées, fixes par nature\ncache = {point: \"La Sarre\"}      # tuple comme clé : permis\nprint(cache[point])              # La Sarre"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches disent souvent « le tuple est plus rapide que la liste ». C'est vrai à la marge (création, parcours), mais ce n'est presque jamais la raison de choisir : on choisit le tuple pour le <strong>sens</strong> — ces valeurs forment un tout qui ne doit pas changer.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "`deque` : la file des deux bouts"
+   },
+   {
+    "type": "html",
+    "html": "<p>Retirer au début d'une liste (<code>pop(0)</code>) coûte cher : tout le reste doit se décaler. Pour une file d'attente ou un historique borné, <code>collections.deque</code> ajoute et retire aux <strong>deux extrémités</strong> en temps constant :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import deque\n\nfile = deque([\"colis A\", \"colis B\"])\nfile.append(\"colis C\")       # arrive à la fin\nprint(file.popleft())        # colis A, servi en premier\nfile.appendleft(\"urgent\")    # passe devant tout le monde\nprint(list(file))            # ['urgent', 'colis B', 'colis C']\n\nhistorique = deque(maxlen=3)     # ne garde que les 3 derniers\nfor n in range(6):\n    historique.append(n)\nprint(list(historique))          # [3, 4, 5]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>maxlen</code> est un trésor pour les journaux et les « derniers événements » : l'oubli des anciens est automatique.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "`Counter` et `defaultdict` : compter et regrouper"
+   },
+   {
+    "type": "html",
+    "html": "<p>On les a croisés dans l'article sur les dictionnaires. En résumé : <code>Counter</code> compte les occurrences (avec <code>most_common</code>), <code>defaultdict</code> regroupe sans tester l'existence des clés. Si votre boucle contient <code>if cle not in dico: dico[cle] = []</code>, c'est un <code>defaultdict</code> qui s'ignore.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "`namedtuple` : le tuple qui se lit"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand les index <code>[0]</code>, <code>[1]</code> deviennent illisibles, <code>namedtuple</code> donne des noms aux champs, sans le poids d'une classe :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import namedtuple\n\nBureau = namedtuple(\"Bureau\", [\"ville\", \"route\", \"colis\"])\nb = Bureau(\"Normétal\", \"Nord\", 42)\nprint(b.ville, b.colis)   # Normétal 42\nprint(b[0])               # Normétal, l'accès par index marche toujours"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour du code moderne, <code>typing.NamedTuple</code> offre la même chose avec annotations de types, et <code>@dataclass</code> prend le relais quand il faut de la mutabilité ou des méthodes — on y reviendra dans la série sur la POO.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Et les « arrays » ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un dossier de mes images s'appelait <code>arrays</code>, mais contenait en fait des pages sur les listes et tuples. Le vrai tableau typé de Python, c'est le module <code>array</code> : des nombres d'un même type, compacts en mémoire.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from array import array\n\nmesures = array(\"i\", [10, 20, 30])   # \"i\" = entiers signés\nmesures.append(40)\nprint(list(mesures))   # [10, 20, 30, 40]"
+   },
+   {
+    "type": "html",
+    "html": "<p>En pratique, on le croise rarement : pour du calcul numérique sérieux, c'est <code>numpy</code> qui prend le relais — ce sera une autre série.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le réflexe en quatre questions"
+   },
+   {
+    "type": "p",
+    "texte": "Devant un problème, je me demande :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>L'ordre compte-t-il ?</strong> Oui → liste ou tuple. Non → ensemble.</li><li><strong>Les doublons sont-ils permis ?</strong> Non → ensemble (ou clés de dictionnaire).</li><li><strong>Je retrouve par position ou par nom ?</strong> Par nom → dictionnaire.</li><li><strong>Ça doit changer après création ?</strong> Non → tuple ou frozenset.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et si le motif est « compter », « regrouper » ou « file des deux bouts », les spécialistes <code>Counter</code>, <code>defaultdict</code> et <code>deque</code> sont déjà écrits, testés, et plus rapides que ma boucle maison.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Liste pour la suite mutable, tuple pour l'enregistrement fixe, dict pour l'accès par nom, set pour l'unicité.</li><li>Le tuple se choisit pour son sens, pas pour sa vitesse.</li><li><code>deque</code> pour les files et historiques bornés, <code>Counter</code>/<code>defaultdict</code> pour compter/regrouper, <code>namedtuple</code> pour lisibilité.</li><li>Le module <code>array</code> existe, mais <code>numpy</code> couvre le vrai calcul.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Prochaine série : fonctions, idiomes et notes de cours."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-conditions-boucles",
   "titre": "Python : conditions et boucles, décider et répéter",
   "resume": "Troisième article de la série Python : if, elif, else, l'opérateur ternaire, les boucles for et while, range(), break, continue et pass — avec un petit programme complet qui combine tout.",
@@ -8120,6 +8251,462 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-dictionnaires-approfondi",
+  "titre": "Python : les dictionnaires en profondeur",
+  "resume": "Neuvième article de la série Python : dictionnaires au-delà des bases — get et setdefault, fusion, compréhensions, imbrication, et les cousins Counter et defaultdict pour compter et regrouper.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "dictionnaires",
+   "counter",
+   "defaultdict",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Neuvième article de ma série Python. Le dictionnaire — des paires clé → valeur — est probablement la structure que j'utilise le plus : configurations, enregistrements, compteurs, caches. Voici ce qui vient après les bases."
+   },
+   {
+    "type": "h2",
+    "texte": "Lire sans planter : `get` et `setdefault`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Accéder à une clé absente avec <code>[]</code> lève <code>KeyError</code>. Deux méthodes évitent le test préalable :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "personne = {\"nom\": \"Yves\", \"ville\": \"La Sarre\"}\nprint(personne.get(\"age\"))            # None, pas d'erreur\nprint(personne.get(\"age\", \"inconnu\")) # inconnu, valeur par défaut\n\npersonne.setdefault(\"age\", 50)        # ajoute seulement si absent\npersonne.setdefault(\"ville\", \"Amos\")  # déjà là : ne change rien\nprint(personne)\n# {'nom': 'Yves', 'ville': 'La Sarre', 'age': 50}"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle : <code>[]</code> quand la clé <strong>doit</strong> exister (l'erreur est alors un vrai signal), <code>get</code> quand l'absence est normale.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Parcourir : clés, valeurs, paires"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "prix = {\"café\": 4.5, \"pain\": 3.25, \"lait\": 5.99}\nfor produit, montant in prix.items():\n    print(f\"{produit} : {montant:.2f} $\")\n# café : 4.50 $\n# pain : 3.25 $\n# lait : 5.99 $\nprint(list(prix.keys()))     # ['café', 'pain', 'lait']\nprint(sum(prix.values()))    # 13.74"
+   },
+   {
+    "type": "html",
+    "html": "<p>Depuis Python 3.7, un dictionnaire garde l'<strong>ordre d'insertion</strong> : le parcours ci-dessus suit l'ordre d'écriture, garanti par le langage. Les vieilles affiches qui disent « dictionnaire non ordonné » datent d'avant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Fusionner et mettre à jour"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "defaut = {\"theme\": \"clair\", \"langue\": \"fr\", \"zoom\": 100}\nchoix = {\"theme\": \"sombre\", \"zoom\": 125}\n\nfusion = defaut | choix       # Python 3.9+ : la droite gagne\nprint(fusion)\n# {'theme': 'sombre', 'langue': 'fr', 'zoom': 125}\n\ndefaut.update(choix)          # même effet, mais sur place\nprint(defaut)\n# {'theme': 'sombre', 'langue': 'fr', 'zoom': 125}"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'opérateur <code>|</code> crée un nouveau dictionnaire sans toucher aux originaux — parfait pour « réglages par défaut + choix de l'utilisateur ». Avant 3.9, on écrivait <code>{<strong>defaut, </strong>choix}</code>, qui fonctionne toujours.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Retirer : <code>pop(cle)</code> retourne la valeur en la retirant, <code>del dico[cle]</code> retire sans retour, et <code>pop(cle, defaut)</code> évite l'erreur si la clé est absente.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Compréhensions de dictionnaire"
+   },
+   {
+    "type": "p",
+    "texte": "Comme les listes, en une ligne :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "carres = {x: x * x for x in range(6)}\nprint(carres)   # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16, 5: 25}\n\nprix = {\"café\": 4.5, \"pain\": 3.25, \"lait\": 5.99}\navec_taxes = {nom: round(montant * 1.14975, 2) for nom, montant in prix.items()}\nprint(avec_taxes)\n# {'café': 5.17, 'pain': 3.74, 'lait': 6.89}"
+   },
+   {
+    "type": "h2",
+    "texte": "Dictionnaires imbriqués"
+   },
+   {
+    "type": "p",
+    "texte": "Un dictionnaire peut contenir des dictionnaires — c'est la forme des données JSON qu'on reçoit des API :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "clients = {\n    \"c1\": {\"nom\": \"Alice\", \"ville\": \"Amos\"},\n    \"c2\": {\"nom\": \"Bruno\", \"ville\": \"La Sarre\"},\n}\nprint(clients[\"c2\"][\"ville\"])   # La Sarre"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour un accès prudent en profondeur, on enchaîne les <code>get</code> avec un dictionnaire vide par défaut : <code>clients.get(\"c9\", {}).get(\"ville\", \"inconnue\")</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Construire depuis deux listes : `zip`"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "cles = [\"nom\", \"age\", \"ville\"]\nvaleurs = [\"Yves\", 50, \"La Sarre\"]\nprint(dict(zip(cles, valeurs)))\n# {'nom': 'Yves', 'age': 50, 'ville': 'La Sarre'}"
+   },
+   {
+    "type": "h2",
+    "texte": "Compter et regrouper : `Counter` et `defaultdict`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux cousins du module <code>collections</code> règlent les deux motifs les plus fréquents.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Compter</strong> des occurrences :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import Counter\n\nmots = \"python est amusant et python est simple\".split()\ncompte = Counter(mots)\nprint(compte)\n# Counter({'python': 2, 'est': 2, 'amusant': 1, 'et': 1, 'simple': 1})\nprint(compte.most_common(2))   # [('python', 2), ('est', 2)]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention au piège vu dans une affiche : sans normaliser la casse, « Python » et « python » comptent comme deux mots différents. Un <code>.lower()</code> avant le découpage règle ça.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Regrouper</strong> par catégorie, sans tester si la clé existe :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import defaultdict\n\nlivraisons = [(\"Nord\", \"Normétal\"), (\"Nord\", \"Dupuy\"), (\"Taschereau\", \"Macamic\")]\npar_route = defaultdict(list)\nfor route, bureau in livraisons:\n    par_route[route].append(bureau)\nprint(dict(par_route))\n# {'Nord': ['Normétal', 'Dupuy'], 'Taschereau': ['Macamic']}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>defaultdict(list)</code> crée une liste vide à la première visite d'une clé ; <code>defaultdict(int)</code> part de 0, parfait pour compter à la main quand <code>Counter</code> ne suffit pas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>get(cle, defaut)</code> pour lire sans planter, <code>setdefault</code> pour initialiser si absent.</li><li>Ordre d'insertion garanti depuis Python 3.7.</li><li><code>a | b</code> fusionne sans modifier les originaux ; <code>update</code> modifie sur place.</li><li>Compréhensions et <code>zip</code> pour construire vite.</li><li><code>Counter</code> pour compter, <code>defaultdict</code> pour regrouper : deux motifs, deux outils.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Prochain article : les ensembles et leurs opérations."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-ensembles-operations",
+  "titre": "Python : les ensembles, uniques et opérations",
+  "resume": "Dixième article de la série Python : les ensembles (set) — unicité, appartenance rapide, union, intersection, différence, dédoublonnage, et le frozenset immuable.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "ensembles",
+   "set",
+   "frozenset",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dixième article de ma série Python. L'ensemble (<code>set</code>) est la collection des <strong>valeurs uniques</strong> : pas de doublons, pas d'ordre, mais une appartenance éclair. Dès qu'une question commence par « quels sont les éléments distincts… » ou « lesquels sont dans les deux listes… », c'est lui.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Créer un ensemble"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "villes = {\"La Sarre\", \"Amos\", \"La Sarre\", \"Rouyn-Noranda\"}\nprint(sorted(villes))        # ['Amos', 'La Sarre', 'Rouyn-Noranda']  doublon éliminé\nprint(len(villes))           # 3\n\nvide = set()                 # {} créerait un dictionnaire vide, pas un ensemble !\nprint(type(vide), type({}))  # <class 'set'> <class 'dict'>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège <code>{}</code> est le plus célèbre : des accolades vides donnent un dictionnaire. Pour un ensemble vide, c'est <code>set()</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'ordre d'affichage d'un ensemble n'est pas garanti — je trie avec <code>sorted()</code> dans les exemples pour des sorties stables, mais en vrai programme, ne comptez jamais sur l'ordre d'un <code>set</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Appartenance rapide"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tester <code>x in ensemble</code> est quasi instantané, même avec des millions d'éléments, là où une liste doit balayer un à un. C'est l'usage « liste d'autorisation » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "roles_autorises = {\"admin\", \"editeur\", \"lecteur\"}\nrole = \"editeur\"\nprint(role in roles_autorises)   # True"
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre opérations"
+   },
+   {
+    "type": "p",
+    "texte": "Comme en mathématiques, avec des opérateurs :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "a = {1, 2, 3, 4}\nb = {3, 4, 5, 6}\nprint(sorted(a | b))    # [1, 2, 3, 4, 5, 6]  union : dans l'un ou l'autre\nprint(sorted(a & b))    # [3, 4]              intersection : dans les deux\nprint(sorted(a - b))    # [1, 2]              différence : dans a, pas dans b\nprint(sorted(a ^ b))    # [1, 2, 5, 6]        symétrique : dans un seul des deux"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque opération a aussi sa méthode (<code>union</code>, <code>intersection</code>, <code>difference</code>, <code>symmetric_difference</code>), qui accepte n'importe quel itérable, pas seulement un ensemble. Et les tests d'inclusion :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print({1, 2} <= a)    # True   sous-ensemble\nprint(a >= {1, 2})    # True   sur-ensemble\nprint({1, 2}.isdisjoint({8, 9}))   # True   aucun élément commun"
+   },
+   {
+    "type": "h2",
+    "texte": "Ajouter et retirer"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "s = {1, 2, 3}\ns.add(4)\ns.discard(10)     # absent : ne fait rien, pas d'erreur\ns.remove(2)       # absent : lèverait KeyError\nprint(sorted(s))  # [1, 3, 4]"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>discard</code> est le choix sûr quand l'absence est possible ; <code>remove</code> quand elle signale un bogue. Il y a aussi <code>pop()</code>, qui retire un élément <strong>arbitraire</strong> (pas « aléatoire » au sens statistique : simplement non garanti), et <code>clear()</code> qui vide tout.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Dédoublonner une liste"
+   },
+   {
+    "type": "p",
+    "texte": "L'usage le plus fréquent — avec une nuance importante :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "noms = [\"Alice\", \"Bruno\", \"Alice\", \"Carole\", \"Bruno\"]\nprint(sorted(set(noms)))              # ['Alice', 'Bruno', 'Carole']  ordre perdu\nprint(list(dict.fromkeys(noms)))      # ['Alice', 'Bruno', 'Carole']  ordre gardé"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>set(noms)</code> élimine les doublons mais oublie l'ordre d'apparition. Quand l'ordre compte, <code>dict.fromkeys</code> exploite le fait que les clés d'un dictionnaire sont uniques <strong>et</strong> ordonnées : c'est l'idiome à retenir.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comparer deux listes"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "hier = [\"Normétal\", \"Dupuy\", \"Clerval\"]\naujourdhui = [\"Dupuy\", \"Macamic\", \"Palmarolle\"]\nprint(sorted(set(hier) & set(aujourdhui)))   # ['Dupuy']            communs\nprint(sorted(set(aujourdhui) - set(hier)))   # ['Macamic', 'Palmarolle']  nouveaux"
+   },
+   {
+    "type": "h2",
+    "texte": "Le cousin immuable : `frozenset`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <code>frozenset</code> est un ensemble gelé : ni ajout, ni retrait. En échange, il est <strong>hachable</strong>, donc utilisable comme clé de dictionnaire ou élément d'un autre ensemble — ce qu'un <code>set</code> ordinaire ne peut pas, étant mutable :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "cle = frozenset({\"lecture\", \"ecriture\"})\npermissions = {cle: \"editeur\"}\nprint(permissions[frozenset({\"ecriture\", \"lecture\"})])   # editeur"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Unicité automatique, pas d'ordre, appartenance très rapide.</li><li><code>{}</code> est un dictionnaire vide ; l'ensemble vide, c'est <code>set()</code>.</li><li><code>|</code> union, <code>&amp;</code> intersection, <code>-</code> différence, <code>^</code> symétrique.</li><li><code>discard</code> tolère l'absence, <code>remove</code> la signale.</li><li>Dédoublonner en gardant l'ordre : <code>list(dict.fromkeys(liste))</code>.</li><li><code>frozenset</code> quand l'ensemble doit servir de clé.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Prochain article : les nombres, précision et pièges."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-f-strings-formatage",
+  "titre": "Python : les f-strings et le formatage, du prix à la date",
+  "resume": "Septième article de la série Python : les f-strings en profondeur — alignement, nombres, pourcentages, dates, débogage — et quand les anciennes méthodes %, .format() et Template restent utiles.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "f-strings",
+   "formatage",
+   "chaines",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Septième article de ma série Python. Dans l'article sur les collections, on a vu les chaînes de caractères. Voici maintenant la façon moderne de <strong>fabriquer</strong> du texte avec des valeurs dedans : les f-strings, arrivées avec Python 3.6. C'est l'outil que j'utilise partout, des rapports aux messages de débogage.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le principe"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <code>f</code> devant les guillemets, et les expressions entre accolades sont évaluées puis insérées :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nom = \"Yves\"\nville = \"La Sarre\"\ntemperature = -13\nprint(f\"{nom} habite à {ville}, il fait {temperature} °C.\")\n# Yves habite à La Sarre, il fait -13 °C.\nprint(f\"Ressenti approximatif : {temperature - 5} °C\")\n# Ressenti approximatif : -18 °C"
+   },
+   {
+    "type": "p",
+    "texte": "N'importe quelle expression fonctionne entre les accolades : calcul, appel de fonction, accès à un dictionnaire, ternaire."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "personne = {\"nom\": \"Yves\", \"age\": 50}\nprint(f\"{personne['nom']} a {personne['age']} ans\")\n# Yves a 50 ans"
+   },
+   {
+    "type": "p",
+    "texte": "Attention aux guillemets imbriqués : avant Python 3.12, on ne pouvait pas réutiliser le même type de guillemets à l'intérieur. Le réflexe sûr, toutes versions : guillemets doubles dehors, simples dedans, comme ci-dessus."
+   },
+   {
+    "type": "html",
+    "html": "<p>L'erreur classique du débutant, c'est d'oublier le <code>f</code> — le texte s'imprime alors avec les accolades telles quelles, sans erreur. Si vous voyez <code>{nom}</code> dans votre sortie, c'est ça.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Formater les nombres : après les deux-points"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout ce qui suit <code>:</code> dans l'accolade est la <strong>spécification de format</strong>. Les usages quotidiens :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "prix = 1234.5678\nprint(f\"{prix:.2f}\")      # 1234.57   deux décimales\nprint(f\"{prix:,.2f}\")     # 1,234.57  séparateur de milliers (virgule, style anglais)\nprint(f\"{0.456:.1%}\")     # 45.6%     pourcentage\nprint(f\"{100:b}\")         # 1100100   binaire\nprint(f\"{100:x}\")         # 64        hexadécimal\nprint(f\"{1234567890:.3e}\")  # 1.235e+09  notation scientifique"
+   },
+   {
+    "type": "p",
+    "texte": "Pour un affichage en français du Québec, on remplace ensuite la virgule de milliers par une espace et le point décimal par une virgule :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "montant = 1234.5\ntexte = f\"{montant:,.2f}\".replace(\",\", \" \").replace(\".\", \",\")\nprint(f\"Total : {texte} $\")   # Total : 1 234,50 $"
+   },
+   {
+    "type": "h2",
+    "texte": "Aligner et remplir : les tableaux en texte"
+   },
+   {
+    "type": "html",
+    "html": "<p>La largeur minimale et l'alignement (<code>&lt;</code> gauche, <code>&gt;</code> droite, <code>^</code> centre) servent à faire des colonnes propres dans un terminal ou un fichier texte :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "produits = [(\"Café\", 4.5), (\"Pain\", 3.25), (\"Lait\", 5.99)]\nfor nom, prix in produits:\n    print(f\"{nom:<10} {prix:>6.2f} $\")\n# Café         4.50 $\n# Pain         3.25 $\n# Lait         5.99 $"
+   },
+   {
+    "type": "p",
+    "texte": "On peut aussi remplir avec un caractère précis, par exemple des zéros pour un numéro de facture :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "numero = 42\nprint(f\"Facture n° {numero:05d}\")   # Facture n° 00042"
+   },
+   {
+    "type": "h2",
+    "texte": "Formater les dates"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les objets <code>datetime</code> acceptent leurs propres codes après les deux-points :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from datetime import date\n\njour = date(2026, 12, 20)\nprint(f\"{jour:%Y-%m-%d}\")        # 2026-12-20\nprint(f\"{jour:%d/%m/%Y}\")        # 20/12/2026"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les noms de mois et de jours (<code>%B</code>, <code>%A</code>) dépendent de la locale du système : sur une machine configurée en anglais, ils sortiront en anglais. Pour un format garanti, les codes numériques sont plus sûrs.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le truc de débogage : `=`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Depuis Python 3.8, un <code>=</code> après l'expression affiche le nom <strong>et</strong> la valeur. Parfait pour déboguer vite, sans écrire de texte :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "x = 10\ny = 3\nprint(f\"{x=}, {y=}, {x + y=}\")   # x=10, y=3, x + y=13"
+   },
+   {
+    "type": "h2",
+    "texte": "Les anciennes méthodes, et quand elles servent encore"
+   },
+   {
+    "type": "p",
+    "texte": "Python a connu trois générations de formatage :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nom, age = \"Yves\", 50\nprint(\"Je m'appelle %s, j'ai %d ans\" % (nom, age))          # style % (hérité du C)\nprint(\"Je m'appelle {}, j'ai {} ans\".format(nom, age))      # .format() (Python 3.0)\nprint(f\"Je m'appelle {nom}, j'ai {age} ans\")                # f-string (Python 3.6)\n# Je m'appelle Yves, j'ai 50 ans  (trois fois)"
+   },
+   {
+    "type": "p",
+    "texte": "Mon avis pratique :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Nouveau code : f-strings</strong>, presque toujours. Plus lisibles, et les plus rapides.</li><li><strong><code>.format()</code></strong> reste utile quand le modèle de texte est défini ailleurs que les valeurs — par exemple un gabarit réutilisé avec des arguments nommés : <code>\"Bonjour {nom}\".format(nom=...)</code>.</li><li><strong>Le style <code>%</code></strong> : on le croise dans le vieux code et dans le module <code>logging</code>, où il évite de formater un message qui ne sera peut-être jamais affiché.</li><li><strong><code>string.Template</code></strong> (avec des <code>$nom</code>) : quand le gabarit vient d'une source non fiable, par exemple un texte fourni par un utilisateur. Une f-string évalue des expressions Python ; un Template ne remplace que des noms, sans exécuter de code.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from string import Template\n\ngabarit = Template(\"Bonjour $nom, vous avez $nombre messages.\")\nprint(gabarit.substitute(nom=\"Yves\", nombre=5))\n# Bonjour Yves, vous avez 5 messages."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>f\"...{expression}...\"</code> pour fabriquer du texte : c'est le réflexe moderne.</li><li>Après <code>:</code> : <code>.2f</code> décimales, <code>,</code> milliers, <code>%</code> pourcentage, <code>&lt;10</code> alignement, <code>05d</code> remplissage.</li><li><code>{variable=}</code> pour déboguer en une seconde.</li><li>Oublier le <code>f</code> ne donne pas d'erreur, juste des accolades dans la sortie.</li><li><code>.format()</code>, <code>%</code> et <code>Template</code> ont encore leurs cas précis, mais ce n'est plus le défaut.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Prochain article : les listes en profondeur, méthodes et techniques."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-fonctions",
   "titre": "Python : les fonctions, des paramètres à *args et **kwargs",
   "resume": "Cinquième article de la série Python : définir et appeler des fonctions, paramètres et valeurs par défaut, return, arguments nommés, *args et **kwargs, portée des variables, fonctions lambda et docstrings.",
@@ -8289,6 +8876,340 @@
    {
     "type": "html",
     "html": "<ul><li>Tutoriel officiel, définition de fonctions : <a href=\"https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions\">https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-listes-techniques",
+  "titre": "Python : les listes en profondeur, méthodes et techniques",
+  "resume": "Huitième article de la série Python : les listes au-delà des bases — méthodes complètes, découpage, tri avec clé, copies, et les techniques d'aplatir, découper en paquets, pivoter, transposer.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "listes",
+   "slicing",
+   "tri",
+   "comprehensions",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Huitième article de ma série Python. L'article sur les collections présentait les listes ; voici l'approfondissement : toutes les méthodes qui comptent, le découpage, le tri, le piège des copies, et quelques techniques qu'on finit toujours par chercher."
+   },
+   {
+    "type": "h2",
+    "texte": "Les méthodes, au complet"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une liste est <strong>mutable</strong> : on la modifie sur place. Les méthodes d'ajout et de retrait :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "villes = [\"La Sarre\", \"Amos\"]\nvilles.append(\"Rouyn-Noranda\")        # ajoute à la fin\nvilles.insert(1, \"Macamic\")           # insère à l'index 1\nvilles.extend([\"Dupuy\", \"Clerval\"])   # ajoute plusieurs éléments\nprint(villes)\n# ['La Sarre', 'Macamic', 'Amos', 'Rouyn-Noranda', 'Dupuy', 'Clerval']\n\nvilles.remove(\"Macamic\")   # retire la première occurrence de cette valeur\ndernier = villes.pop()     # retire et retourne le dernier\nprint(dernier, villes)\n# Clerval ['La Sarre', 'Amos', 'Rouyn-Noranda', 'Dupuy']"
+   },
+   {
+    "type": "html",
+    "html": "<p>La différence qui piège : <code>remove(valeur)</code> cherche une <strong>valeur</strong> (et lève <code>ValueError</code> si elle est absente), <code>pop(index)</code> retire par <strong>position</strong> et retourne l'élément. Sans argument, <code>pop()</code> prend le dernier — c'est ce qui fait d'une liste une pile.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Les méthodes de consultation et d'ordre :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nombres = [30, 10, 20, 10]\nprint(nombres.count(10))    # 2\nprint(nombres.index(20))    # 2  (premier index de la valeur)\nnombres.sort()\nprint(nombres)              # [10, 10, 20, 30]\nnombres.reverse()\nprint(nombres)              # [30, 20, 10, 10]"
+   },
+   {
+    "type": "h2",
+    "texte": "Trier avec une clé"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>sort()</code> accepte une fonction <code>key</code> qui dit <strong>sur quoi</strong> comparer. C'est l'outil pour trier des textes sans tenir compte des majuscules, ou des enregistrements par un champ :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "noms = [\"bruno\", \"Alice\", \"carole\"]\nprint(sorted(noms))                    # ['Alice', 'bruno', 'carole']  majuscules d'abord\nprint(sorted(noms, key=str.lower))     # ['Alice', 'bruno', 'carole']  ici pareil, mais garanti\n\nlivraisons = [(\"Amos\", 42), (\"La Sarre\", 15), (\"Rouyn\", 87)]\nprint(sorted(livraisons, key=lambda x: x[1], reverse=True))\n# [('Rouyn', 87), ('Amos', 42), ('La Sarre', 15)]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux formes à distinguer : <code>liste.sort()</code> modifie sur place et retourne <code>None</code> ; <code>sorted(liste)</code> retourne une <strong>nouvelle</strong> liste et laisse l'originale intacte. Écrire <code>nombres = nombres.sort()</code> est un classique qui remplace la liste par <code>None</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le découpage (slicing)"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>liste[début:fin:pas]</code>, fin exclue, index négatifs acceptés :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "lettres = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nprint(lettres[1:4])    # ['b', 'c', 'd']\nprint(lettres[:2])     # ['a', 'b']\nprint(lettres[-2:])    # ['d', 'e']\nprint(lettres[::2])    # ['a', 'c', 'e']\nprint(lettres[::-1])   # ['e', 'd', 'c', 'b', 'a']  renversée"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le découpage ne lève jamais d'erreur d'index, même hors limites : <code>lettres[10:20]</code> donne simplement <code>[]</code>. Pratique et parfois sournois.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège des copies"
+   },
+   {
+    "type": "html",
+    "html": "<p>Assigner une liste à une autre variable ne copie rien : les deux noms pointent sur la <strong>même</strong> liste.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "originale = [1, 2, 3]\nalias = originale\nalias.append(4)\nprint(originale)        # [1, 2, 3, 4]  surprise !\n\ncopie = originale.copy()      # ou originale[:]\ncopie.append(5)\nprint(originale, copie)       # [1, 2, 3, 4] [1, 2, 3, 4, 5]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et la copie reste <strong>superficielle</strong> : si la liste contient des listes, les listes internes sont partagées. Pour une vraie copie indépendante, <code>copy.deepcopy()</code> du module <code>copy</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Techniques qu'on cherche toujours"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Aplatir</strong> une liste de listes (un niveau) avec une compréhension double :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "grille = [[1, 2], [3, 4], [5]]\nprint([x for ligne in grille for x in ligne])   # [1, 2, 3, 4, 5]"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Découper en paquets</strong> de taille fixe :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def paquets(liste, taille):\n    for i in range(0, len(liste), taille):\n        yield liste[i:i + taille]\n\nprint(list(paquets([1, 2, 3, 4, 5, 6, 7], 3)))\n# [[1, 2, 3], [4, 5, 6], [7]]"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Pivoter</strong> de n positions, avec le découpage :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def pivoter(liste, n):\n    n %= len(liste)\n    return liste[-n:] + liste[:-n] if n else liste[:]\n\nprint(pivoter([1, 2, 3, 4, 5], 2))   # [4, 5, 1, 2, 3]"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Transposer</strong> une matrice (lignes ↔ colonnes) avec <code>zip</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "matrice = [[1, 2, 3], [4, 5, 6]]\nprint([list(colonne) for colonne in zip(*matrice)])\n# [[1, 4], [2, 5], [3, 6]]"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Trouver les doublons</strong> et <strong>tous les index d'une valeur</strong> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import Counter\n\nvaleurs = [10, 20, 10, 30, 10, 40]\nprint([v for v, n in Counter(valeurs).items() if n > 1])   # [10]\nprint([i for i, v in enumerate(valeurs) if v == 10])       # [0, 2, 4]"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Retirer les doublons consécutifs</strong> en gardant l'ordre, avec <code>itertools.groupby</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from itertools import groupby\n\nprint([cle for cle, _ in groupby([1, 1, 2, 3, 3, 3, 2])])\n# [1, 2, 3, 2]"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>append</code>/<code>extend</code>/<code>insert</code> pour ajouter, <code>remove</code> (valeur) et <code>pop</code> (position) pour retirer.</li><li><code>sort(key=...)</code> pour trier sur un critère ; <code>sorted()</code> quand il faut garder l'originale.</li><li>Le slicing <code>[début:fin:pas]</code> ne plante pas hors limites.</li><li><code>b = a</code> partage la liste ; <code>a.copy()</code> copie un niveau, <code>deepcopy</code> copie tout.</li><li>Aplatir, paquets, pivot, transposition : quatre idiomes à garder sous la main.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Prochain article : les dictionnaires en profondeur."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-nombres-precision",
+  "titre": "Python : les nombres, précision et pièges",
+  "resume": "Onzième article de la série Python : entiers sans limite, flottants et leur fameux 0.1 + 0.2, Decimal pour l'argent, Fraction pour l'exact, complexes, et l'échange de variables à la pythonique.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "nombres",
+   "decimal",
+   "fractions",
+   "float",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Onzième article de ma série Python. Les nombres ont l'air simples, jusqu'au jour où <code>0.1 + 0.2</code> ne donne pas <code>0.3</code>. Voici ce qu'il faut savoir : entiers illimités, flottants approximatifs, et les deux modules qui rendent les calculs exacts.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Des entiers sans limite"
+   },
+   {
+    "type": "p",
+    "texte": "Contrairement à beaucoup de langages, l'entier Python grandit autant que la mémoire le permet. Pas de débordement, pas de type « long » séparé :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(2 ** 64)          # 18446744073709551616\nprint(len(str(10 ** 100)))   # 101 chiffres, aucun problème"
+   },
+   {
+    "type": "p",
+    "texte": "Les littéraux acceptent les soulignés pour la lisibilité, et les bases binaire, octale, hexadécimale :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "population = 1_000_000\nprint(population)       # 1000000\nprint(0b1010, 0o17, 0xFF)   # 10 15 255"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège des flottants"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <code>float</code> est un nombre binaire en double précision (norme IEEE 754, comme presque partout). Certaines fractions décimales n'ont pas de représentation binaire exacte — 0,1 en fait partie :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(0.1 + 0.2)            # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)     # False"
+   },
+   {
+    "type": "p",
+    "texte": "Ce n'est pas un bogue de Python, c'est la nature du binaire. Deux réflexes :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Comparer avec une tolérance</strong>, jamais avec <code>==</code> :</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import math\nprint(math.isclose(0.1 + 0.2, 0.3))   # True"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Afficher arrondi</strong> avec le formatage vu dans l'article sur les f-strings : <code>f\"{0.1 + 0.2:.2f}\"</code> donne <code>0.30</code>.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'argent : `Decimal`, ou des cents entiers"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour des montants, deux approches saines. La première : compter en <strong>cents entiers</strong>, exacts par construction. La deuxième : le module <code>decimal</code>, qui calcule en base 10 comme nous :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from decimal import Decimal\n\nprix = Decimal(\"19.99\")     # depuis une chaîne, jamais depuis un float !\ntaxes = prix * Decimal(\"0.14975\")\nprint(prix + taxes)         # 22.9835025\nprint((prix + taxes).quantize(Decimal(\"0.01\")))   # 22.98, arrondi au cent"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le détail qui compte : <code>Decimal(\"0.1\")</code> est exact, mais <code>Decimal(0.1)</code> hérite de l'approximation du float. Toujours construire depuis une chaîne (ou un entier).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'exact rationnel : `Fraction`"
+   },
+   {
+    "type": "p",
+    "texte": "Quand le résultat doit être une fraction exacte plutôt qu'un décimal :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from fractions import Fraction\n\nprint(Fraction(1, 3) + Fraction(2, 3))   # 1\nprint(Fraction(22, 7) - Fraction(3, 1))  # 1/7"
+   },
+   {
+    "type": "h2",
+    "texte": "Les complexes, intégrés"
+   },
+   {
+    "type": "html",
+    "html": "<p>Python connaît les nombres complexes nativement, avec <code>j</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "z = 3 + 4j\nprint(z.real, z.imag)   # 3.0 4.0\nprint(abs(z))           # 5.0, le module"
+   },
+   {
+    "type": "p",
+    "texte": "Rare au quotidien, précieux en électronique et en traitement de signal."
+   },
+   {
+    "type": "h2",
+    "texte": "Fonctions numériques du quotidien"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(abs(-5))            # 5\nprint(round(3.14159, 2))  # 3.14\nprint(round(2.5), round(3.5))   # 2 4  arrondi bancaire !\nprint(pow(2, 10))         # 1024\nprint(divmod(17, 5))      # (3, 2)  quotient et reste d'un coup"
+   },
+   {
+    "type": "html",
+    "html": "<p>Surprise à connaître : <code>round()</code> arrondit les demis vers le <strong>pair</strong> le plus proche (2,5 → 2, 3,5 → 4). C'est l'arrondi bancaire, conçu pour ne pas biaiser les grandes séries. Pour l'argent, on précise le mode d'arrondi avec <code>Decimal.quantize</code> plutôt que de subir celui-ci.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Échanger deux variables : la façon pythonique"
+   },
+   {
+    "type": "p",
+    "texte": "Les affiches montrent cinq façons d'échanger deux nombres. En Python, une seule mérite d'être retenue — le dépaquetage de tuple :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "a, b = 5, 10\na, b = b, a\nprint(a, b)   # 10 5"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les autres (variable temporaire, additions-soustractions, XOR) sont des curiosités héritées d'autres langages. Deux d'entre elles sont même fautives : la version « une ligne arithmétique » d'une affiche donnait <code>a = 10, b = 10</code>, et le XOR met la variable à zéro si les deux noms désignent le même objet. En Python, <code>a, b = b, a</code> est plus court, plus clair et toujours juste.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Entiers illimités, littéraux avec soulignés et bases <code>0b</code>, <code>0o</code>, <code>0x</code>.</li><li><code>0.1 + 0.2 != 0.3</code> en flottant : comparer avec <code>math.isclose</code>, afficher arrondi.</li><li>Argent : cents entiers ou <code>Decimal</code> construit depuis une chaîne.</li><li><code>Fraction</code> pour l'exact rationnel, complexes intégrés avec <code>j</code>.</li><li><code>round()</code> arrondit les demis vers le pair.</li><li>Échanger : <code>a, b = b, a</code>, et rien d'autre.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Prochain article : choisir la bonne structure de données."
    }
   ],
   "source": "mon-blog"
