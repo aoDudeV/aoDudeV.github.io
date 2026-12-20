@@ -7979,6 +7979,190 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-analyse-donnees-sans-pandas",
+  "titre": "Python : analyser de petites données sans pandas",
+  "resume": "Avant pandas, Python sait déjà analyser de petites données : `len`, `sum`, `min`/`max` avec clé, `sorted`, `zip(strict=True)`, compréhensions plutôt que `map`/`filter`, nettoyage de valeurs mixtes avec `isinstance` (attention, `bool` est un `int`), comptage avec `Counter`, totaux par catégorie avec `defaultdict`, budgets fusionnés avec `|`, et les pièges de `get` en chaîne et de l'inversion de dictionnaire. Exemples sur températures et dépenses entièrement fictives.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "donnees",
+   "analyse",
+   "counter",
+   "defaultdict",
+   "statistiques",
+   "dictionnaires"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>« 11 fonctions essentielles pour le data scientist », « 8 astuces de dictionnaires » : les affiches promettent de l'analyse de données, mais ne montrent ni graphique, ni tableau, ni modèle. Juste les fonctions intégrées et les dictionnaires. Bonne nouvelle : pour de <strong>petites</strong> données — une semaine de températures, quelques dizaines de dépenses — c'est exactement ce qu'il faut, sans installer quoi que ce soit.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tous les chiffres ci-dessous sont <strong>fictifs</strong>, inventés pour l'exemple. Quand les données deviennent grosses (milliers de lignes, fichiers CSV, jointures), là, pandas ou DuckDB prennent le relais.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Résumer une série : `len`, moyenne, extrêmes avec leur étiquette"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le réflexe de base : compter, moyenner, trouver les extrêmes. Le module <code>statistics</code>, livré avec Python, donne moyenne et médiane sans calcul manuel. Et <code>min</code>/<code>max</code> avec <code>key=</code> retrouvent le <strong>jour</strong> du record, pas seulement la valeur :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from statistics import mean, median\n\n# Données entièrement fictives, pour l'exemple seulement.\njours = [\"lundi\", \"mardi\", \"mercredi\", \"jeudi\", \"vendredi\", \"samedi\", \"dimanche\"]\ntemperatures = [-18, -22, -15, -9, -12, -20, -16]  # °C, fictif\n\nreleves = list(zip(jours, temperatures, strict=True))\nprint(\"nombre de relevés :\", len(releves))\nprint(\"moyenne :\", round(mean(temperatures), 1), \"°C | médiane :\", median(temperatures), \"°C\")\nprint(\"plus froid :\", min(releves, key=lambda r: r[1]))\nprint(\"plus doux  :\", max(releves, key=lambda r: r[1]))\nprint(\"triés du plus froid au plus doux :\", sorted(releves, key=lambda r: r[1]))\n# nombre de relevés : 7\n# moyenne : -16 °C | médiane : -16 °C\n# plus froid : ('mardi', -22)\n# plus doux  : ('jeudi', -9)\n# triés du plus froid au plus doux : [('mardi', -22), ('samedi', -20), ('lundi', -18), ('dimanche', -16), ('mercredi', -15), ('vendredi', -12), ('jeudi', -9)]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux détails que les affiches ne disent pas. D'abord <code>zip(..., strict=True)</code> (Python 3.10+) : sans lui, si une liste est plus courte, <code>zip</code> tronque <strong>en silence</strong> et vous perdez des relevés sans le savoir. Ensuite, une affiche de ce lot montre, sous le titre « max() &amp; min() », le code de <code>isinstance()</code> copié-collé deux fois : méfiez-vous des affiches, testez toujours.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Moyenne ou médiane ? La médiane résiste aux valeurs extrêmes : une seule journée à -35 °C tirerait la moyenne vers le bas, la médiane bougerait à peine. Pour des dépenses ou des températures, regarder les deux est un bon réflexe."
+   },
+   {
+    "type": "h2",
+    "texte": "Filtrer et transformer : compréhensions d'abord"
+   },
+   {
+    "type": "html",
+    "html": "<p>Filtrer les jours froids, convertir en Fahrenheit : les compréhensions se lisent comme une phrase. <code>filter()</code> et <code>map()</code> font la même chose, mais avec un <code>lambda</code> qui alourdit — gardez-les pour quand la fonction existe déjà (<code>map(str.upper, noms)</code> par exemple) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "jours_froids = [jour for jour, temp in releves if temp < -15]\nen_fahrenheit = [round(temp * 9 / 5 + 32, 1) for temp in temperatures]\nprint(\"jours sous -15 °C :\", jours_froids)\nprint(\"en °F :\", en_fahrenheit)\n\n# La même chose avec filter()/map() : équivalent, souvent moins lisible\nprint(\"filter :\", [j for j, t in filter(lambda r: r[1] < -15, releves)])\nprint(\"map    :\", list(map(lambda t: round(t * 9 / 5 + 32, 1), temperatures)))\n\nroutes = [\"Nord\", \"Taschereau\", \"Nord\", \"Nord\", \"Taschereau\", \"Gallichan\"]\nprint(\"uniques (ensemble, ordre non garanti) :\", sorted(set(routes)))\nprint(\"uniques (ordre d'apparition gardé)   :\", list(dict.fromkeys(routes)))\n# jours sous -15 °C : ['lundi', 'mardi', 'samedi', 'dimanche']\n# en °F : [-0.4, -7.6, 5.0, 15.8, 10.4, -4.0, 3.2]\n# filter : ['lundi', 'mardi', 'samedi', 'dimanche']\n# map    : [-0.4, -7.6, 5.0, 15.8, 10.4, -4.0, 3.2]\n# uniques (ensemble, ordre non garanti) : ['Gallichan', 'Nord', 'Taschereau']\n# uniques (ordre d'apparition gardé)   : ['Nord', 'Taschereau', 'Gallichan']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dédoublonner : <code>set()</code> enlève les doublons mais <strong>ne garantit aucun ordre</strong> — triez avant d'afficher, sinon l'ordre peut changer d'une exécution à l'autre. Si l'ordre d'apparition compte, <code>dict.fromkeys()</code> le préserve, car les dictionnaires gardent l'ordre d'insertion.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Nettoyer des données mixtes : `type`, `isinstance` et le piège `bool`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les vraies données arrivent sales : un nombre en texte, un <code>None</code>, un « abc ». Avant de calculer, on nettoie — et on garde la liste des rejetées pour comprendre ce qui cloche, au lieu de les perdre en silence :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "mesures_brutes = [-18, \"-12\", None, True, -9.5, \"abc\", -20]\n\ndef nettoyer(valeurs):\n    propres, rejetees = [], []\n    for valeur in valeurs:\n        # bool AVANT int : isinstance(True, int) vaut True en Python !\n        if isinstance(valeur, bool) or valeur is None:\n            rejetees.append(valeur)\n        elif isinstance(valeur, (int, float)):\n            propres.append(float(valeur))\n        elif isinstance(valeur, str):\n            try:\n                propres.append(float(valeur.replace(\",\", \".\")))\n            except ValueError:\n                rejetees.append(valeur)\n        else:\n            rejetees.append(valeur)\n    return propres, rejetees\n\npropres, rejetees = nettoyer(mesures_brutes)\nprint(\"propres :\", propres)\nprint(\"rejetées :\", rejetees)\nprint(\"type de -18 :\", type(-18).__name__, \"| True est un int ?\", isinstance(True, int))\n# propres : [-18.0, -12.0, -9.5, -20.0]\n# rejetées : [None, True, 'abc']\n# type de -18 : int | True est un int ? True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège central : en Python, <code>bool</code> hérite de <code>int</code>, donc <code>isinstance(True, int)</code> vaut <code>True</code> et <code>sum([True, True])</code> donne 2. Si vos données mélangent cases à cocher et mesures, testez <code>bool</code> <strong>en premier</strong>. Notez aussi le <code>replace(\",\", \".\")</code> : les fichiers québécois écrivent souvent « -9,5 », et <code>float(\"-9,5\")</code> plante. Enfin, <code>type(x)</code> sert à afficher ou déboguer; pour décider, <code>isinstance</code> respecte l'héritage et accepte un tuple de types.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Compter et totaliser par catégorie : `Counter` et `defaultdict`"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est le cœur de l'analyse maison : combien d'achats par catégorie, et combien de dollars. <code>Counter</code> compte, <code>defaultdict(float)</code> accumule sans tester « la clé existe-t-elle ? » à chaque ligne :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import Counter, defaultdict\n\n# Dépenses entièrement fictives.\ndepenses = [\n    (\"alimentation\", 82.40), (\"transport\", 45.00),\n    (\"alimentation\", 36.60), (\"loisirs\", 25.00),\n    (\"transport\", 30.00), (\"alimentation\", 51.00),\n    (\"loisirs\", 15.00),\n]\n\nnombre_par_categorie = Counter(categorie for categorie, _ in depenses)\nprint(\"achats par catégorie :\", nombre_par_categorie.most_common())\n\ntotaux = defaultdict(float)\nfor categorie, montant in depenses:\n    totaux[categorie] += montant\n\ntotal_general = sum(totaux.values())\nprint(\"total fictif :\", f\"{total_general:.2f} $\")\nfor categorie, montant in sorted(totaux.items(), key=lambda p: p[1], reverse=True):\n    print(f\"  {categorie:<14} {montant:7.2f} $  ({montant / total_general:.1%})\")\n# achats par catégorie : [('alimentation', 3), ('transport', 2), ('loisirs', 2)]\n# total fictif : 285.00 $\n#   alimentation    170.00 $  (59.6%)\n#   transport        75.00 $  (26.3%)\n#   loisirs          40.00 $  (14.0%)"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>most_common()</code> trie du plus fréquent au moins fréquent — l'affiche qui compte les lettres de « banana » ne le mentionne pas, c'est pourtant l'usage le plus utile. Le tri par valeur se fait avec <code>sorted(d.items(), key=lambda p: p[1], reverse=True)</code>; le résultat est une liste de paires, gardez-la telle quelle plutôt que de la retransformer en dictionnaire, sauf si vous voulez figer l'ordre.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention aux montants en <code>float</code> : pour un exemple, c'est parfait; pour de la vraie comptabilité, les arrondis binaires finissent par créer des cents fantômes — le module <code>decimal</code> ou des cents entiers sont alors le bon choix.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire sans planter, et le piège du `defaultdict` qui se remplit tout seul"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une compréhension de dictionnaire calcule les parts en une ligne. Pour lire une catégorie peut-être absente, <code>.get()</code> avec défaut évite le <code>KeyError</code>. Mais avec un <code>defaultdict</code>, la lecture directe <code>totaux[\"santé\"]</code> <strong>crée</strong> la clé à 0.0 : votre rapport affichera ensuite une catégorie fantôme :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "parts = {categorie: round(montant / total_general * 100, 1)\n         for categorie, montant in totaux.items()}\nprint(\"parts en % :\", parts)\nprint(\"catégorie absente, sans planter :\", totaux.get(\"santé\", 0.0))\nprint(\"'santé' créée par la lecture ?\", \"santé\" in totaux)\n\n# Attention : lire un defaultdict avec [] CRÉE la clé !\nprint(\"lecture directe :\", totaux[\"santé\"], \"| créée maintenant ?\", \"santé\" in totaux)\ndel totaux[\"santé\"]  # on nettoie la clé créée par accident\n# parts en % : {'alimentation': 59.6, 'transport': 26.3, 'loisirs': 14.0}\n# catégorie absente, sans planter : 0.0\n# 'santé' créée par la lecture ? False\n# lecture directe : 0.0 | créée maintenant ? True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Règle simple : on <strong>écrit</strong> dans un <code>defaultdict</code> avec <code>[]</code>, on le <strong>lit</strong> avec <code>.get()</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Fusionner un budget : l'opérateur `|`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Budget par défaut plus ajustements du mois : <code>|</code> fusionne deux dictionnaires, celui de droite gagne en cas de clé commune, et l'original n'est pas modifié (Python 3.9+; l'ancienne forme <code>{<strong>a, </strong>b}</code> fait la même chose) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "budget_defaut = {\"alimentation\": 150.0, \"transport\": 80.0, \"loisirs\": 50.0}\najustements = {\"transport\": 90.0, \"santé\": 40.0}\nbudget = budget_defaut | ajustements   # à droite gagne (Python 3.9+)\nprint(\"budget fusionné :\", budget)\nprint(\"défaut inchangé :\", budget_defaut)\n\nfor categorie in sorted(budget):\n    depense = totaux.get(categorie, 0.0)\n    reste = budget[categorie] - depense\n    etat = \"dépassé\" if reste < 0 else \"dans le budget\"\n    print(f\"  {categorie:<14} dépensé {depense:7.2f} $ / {budget[categorie]:.2f} $ -> {etat}\")\n# budget fusionné : {'alimentation': 150.0, 'transport': 90.0, 'loisirs': 50.0, 'santé': 40.0}\n# défaut inchangé : {'alimentation': 150.0, 'transport': 80.0, 'loisirs': 50.0}\n#   alimentation   dépensé  170.00 $ / 150.00 $ -> dépassé\n#   loisirs        dépensé   40.00 $ / 50.00 $ -> dans le budget\n#   santé          dépensé    0.00 $ / 40.00 $ -> dans le budget\n#   transport      dépensé   75.00 $ / 90.00 $ -> dans le budget"
+   },
+   {
+    "type": "h2",
+    "texte": "Dictionnaires imbriqués et inversion : deux pièges"
+   },
+   {
+    "type": "html",
+    "html": "<p>Lire <code>fiche[\"profil\"][\"route\"]</code> plante si un niveau manque. Le <code>.get()</code> en chaîne aide, mais si le niveau intermédiaire vaut <code>None</code> (fréquent dans les données JSON), il plante quand même : <code>(x.get(\"profil\") or {})</code> couvre les deux cas.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Inverser un dictionnaire avec une compréhension est élégant, mais si deux clés partagent la même valeur, l'une écrase l'autre <strong>sans avertissement</strong> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "fiche = {\"ville\": \"La Sarre\", \"profil\": {\"route\": \"Nord\"}}\nfiche_incomplete = {\"ville\": \"Amos\", \"profil\": None}\n\nprint(\"route :\", fiche.get(\"profil\", {}).get(\"route\", \"inconnue\"))\n# Si \"profil\" vaut None, le .get() en chaîne plante : protéger avec \"or {}\"\nprint(\"route :\", (fiche_incomplete.get(\"profil\") or {}).get(\"route\", \"inconnue\"))\n\n# Inverser un dictionnaire : les valeurs en double écrasent les autres\ncodes = {\"Nord\": 1, \"Taschereau\": 2, \"Gallichan\": 1}\ninverse = {code: route for route, code in codes.items()}\nprint(\"inversé :\", inverse, \"| entrées perdues :\", len(codes) - len(inverse))\n# route : Nord\n# route : inconnue\n# inversé : {1: 'Gallichan', 2: 'Taschereau'} | entrées perdues : 1"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avant d'inverser, vérifiez que les valeurs sont uniques : <code>len(set(d.values())) == len(d)</code>. Sinon, inversez vers des listes avec un <code>defaultdict(list)</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un mini-rapport lisible, et les listes vides"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>enumerate(start=1)</code> numérote pour les humains, et une petite barre de <code>#</code> donne un aperçu sans graphique. Dernier réflexe : <code>max()</code> et <code>min()</code> plantent sur une liste vide; le paramètre <code>default=</code> évite le plantage les semaines sans relevé :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for numero, (jour, temp) in enumerate(releves, start=1):\n    barre = \"#\" * (temp + 25)   # -25 °C = vide, juste pour visualiser\n    print(f\"{numero}. {jour:<9} {temp:4} °C {barre}\")\n\nprint(\"semaine vide, sans planter :\", max([], default=None), min([], default=\"aucun relevé\"))\n# 1. lundi      -18 °C #######\n# 2. mardi      -22 °C ###\n# 3. mercredi   -15 °C ##########\n# 4. jeudi       -9 °C ################\n# 5. vendredi   -12 °C #############\n# 6. samedi     -20 °C #####\n# 7. dimanche   -16 °C #########\n# semaine vide, sans planter : None aucun relevé"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand passer à pandas ?"
+   },
+   {
+    "type": "p",
+    "texte": "Restez en Python pur tant que les données tiennent en quelques listes et que les questions sont « combien, total, moyenne, par catégorie ». Passez à pandas ou DuckDB quand arrivent les gros fichiers CSV, les jointures entre tables, les dates à regrouper par mois, ou les graphiques sérieux. Les réflexes ci-dessus — nettoyer, compter, regrouper, trier — restent les mêmes; seuls les outils changent d'échelle."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>zip(..., strict=True)</code> pour ne jamais tronquer en silence; <code>min</code>/<code>max</code> avec <code>key=</code> pour garder l'étiquette du record, et <code>default=</code> pour les listes vides.</li><li>Moyenne <strong>et</strong> médiane (<code>statistics</code>) : la médiane résiste aux extrêmes.</li><li>Compréhensions d'abord; <code>map</code>/<code>filter</code> quand la fonction existe déjà.</li><li><code>set()</code> dédoublonne sans ordre; <code>dict.fromkeys()</code> dédoublonne en gardant l'ordre d'apparition.</li><li>Nettoyer avant de calculer, garder les rejetées; tester <code>bool</code> avant <code>int</code>, et la virgule décimale québécoise.</li><li><code>Counter.most_common()</code> pour compter, <code>defaultdict</code> pour accumuler — mais le lire avec <code>.get()</code>, sinon il crée des clés fantômes.</li><li><code>|</code> fusionne les dictionnaires (droite gagne) sans toucher l'original.</li><li><code>(x.get(\"a\") or {})</code> pour les dictionnaires imbriqués possiblement <code>None</code>; vérifier l'unicité avant d'inverser.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-api-openai-cle-securite",
   "titre": "Python : appeler l'API OpenAI sans exposer sa clé",
   "resume": "Installer le client officiel OpenAI, garder sa clé dans une variable d'environnement ou un `.env` ignoré par Git, faire un premier appel avec la Responses API, reconnaître l'ancien code Chat Completions et le très ancien `openai.ChatCompletion`, et savoir quoi faire si une clé fuit.",
@@ -8410,6 +8594,151 @@
    {
     "type": "html",
     "html": "<ul><li><code>argparse</code> pour les options, <code>--dry-run</code> avant tout renommage, nettoyage ou rotation.</li><li>Suppression seulement après liste affichée, âge vérifié et confirmation explicite; quarantaine plutôt que <code>unlink()</code> pour l'important.</li><li><code>shutil.disk_usage</code> et <code>psutil</code> pour regarder avant d'agir; on ne tue pas un processus au nom.</li><li><code>subprocess</code> en liste d'arguments, avec <code>timeout</code>, jamais <code>shell=True</code> sur une saisie.</li><li>Sauvegarde = zip + empreinte SHA-256 + rotation + <strong>restauration testée</strong>, avec une copie hors du disque.</li><li><code>schedule</code> exige un processus vivant; pour du quotidien, cron ou systemd (voir l'article sur la sauvegarde avec cron).</li><li>Notifications sans boucle infinie incontrôlée; presse-papiers = données sensibles, à effacer après usage.</li><li>Secrets (SMTP, clés d'API) hors du code; pas d'automatisation contre les conditions d'un site.</li><li>File de tâches pour séquencer, signaux pour arrêter proprement.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-tableaux-terminal-faker",
+  "titre": "Python : beaux tableaux au terminal, données fictives avec Faker, et un graphique boursier simulé",
+  "resume": "Afficher des résultats lisibles au terminal avec PrettyTable, tabulate (dont le format Markdown) et Rich Table, générer des clients fictifs reproductibles avec Faker en français canadien (graine fixe, courriels `example.*`), puis tracer une courbe boursière entièrement simulée avec matplotlib — sans appel externe et sans conseil financier.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "prettytable",
+   "tabulate",
+   "rich",
+   "faker",
+   "données fictives",
+   "matplotlib",
+   "graphique",
+   "terminal"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Un script qui affiche ses résultats en vrac, personne ne le relit. Les affiches de ce lot tournent autour de la présentation : tableaux au terminal (Rich Table, tabulate), données fictives pour tester (Faker), et un graphique de cours boursier (matplotlib). On assemble les trois : <strong>générer</strong> des données fictives propres, les <strong>afficher</strong> en beau tableau, puis <strong>tracer</strong> une courbe. Tout est fictif et étiqueté comme tel; aucun appel réseau, aucun conseil financier.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Installation : <code>pip install prettytable tabulate rich faker matplotlib</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord les données : Faker en français canadien, graine fixe"
+   },
+   {
+    "type": "html",
+    "html": "<p>Faker génère des noms, adresses, courriels et textes plausibles pour tester sans toucher à de vraies données personnelles. Deux réglages changent tout par rapport aux affiches (qui utilisent le Faker par défaut, en anglais, sans graine) : la locale <strong><code>fr_CA</code></strong> pour des noms d'ici, et une <strong>graine fixe</strong> pour que le test donne le même résultat à chaque exécution — indispensable pour comparer, déboguer et écrire des tests. Et pour les courriels, <code>safe_email()</code> produit des adresses en <code>example.org</code>/<code>example.net</code>, réservées aux exemples : aucun risque d'écrire à un vrai inconnu.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from faker import Faker\n\nfake = Faker(\"fr_CA\")\nfake.seed_instance(42)   # graine fixe : même résultat à chaque exécution\n\nvilles = [\"La Sarre\", \"Amos\", \"Rouyn-Noranda\", \"Normétal\"]\nclients = [[fake.name(), villes[i], fake.safe_email()] for i in range(4)]\nfor client in clients:\n    print(client)\n# ['André Cormier', 'La Sarre', 'rene32@example.net']\n# ['Stéphane Cloutier', 'Amos', 'bfortin@example.org']\n# ['William Nguyen-Vézina', 'Rouyn-Noranda', 'veilleuxmichel@example.net']\n# ['Claude Lapierre', 'Normétal', 'alexandre26@example.com']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ces personnes sont <strong>fictives</strong>; un nom généré peut ressembler par hasard à celui d'une vraie personne, ce qui est une raison de plus de ne jamais mélanger données fictives et vraies données dans la même base. Faker sait aussi générer adresses, dates, numéros de téléphone, textes, coordonnées… avec deux avertissements : une latitude/longitude Faker est un point au hasard sur la planète (les affiches montrent des coordonnées incohérentes avec l'adresse, et un « pays » sans rapport — ne présentez jamais ça comme une localisation réelle), et pour des identifiants uniques, utilisez <code>fake.unique</code> (par exemple <code>fake.unique.random_int(min=1000, max=9999)</code>), sinon les doublons finissent par arriver.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Notre fil rouge pour les tableaux : des <strong>livraisons fictives</strong> (mêmes villes et routes que l'article pandas, montants inventés) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "depenses = [\n    [\"2026-12-01\", \"La Sarre\", \"Nord\", 42, 1250.50],\n    [\"2026-12-02\", \"Amos\", \"Est\", 35, 980.00],\n    [\"2026-12-03\", \"Rouyn-Noranda\", \"Sud\", 47, 1315.40],\n]\nentetes = [\"Date\", \"Ville\", \"Route\", \"Colis\", \"Montant ($)\"]"
+   },
+   {
+    "type": "h2",
+    "texte": "PrettyTable : le tableau classique, aligné comme il faut"
+   },
+   {
+    "type": "p",
+    "texte": "PrettyTable construit un objet tableau qu'on remplit ligne par ligne. Le détail qui fait « propre » : aligner le texte à gauche et les nombres à droite, et formater les montants à deux décimales avant de les ajouter :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from prettytable import PrettyTable\n\ntableau = PrettyTable(entetes)\ntableau.align[\"Ville\"] = \"l\"          # texte à gauche\ntableau.align[\"Colis\"] = \"r\"          # nombres à droite\ntableau.align[\"Montant ($)\"] = \"r\"\nfor date, ville, route, colis, montant in depenses:\n    tableau.add_row([date, ville, route, colis, f\"{montant:.2f}\"])\n\nprint(tableau)\nprint(f\"Total fictif : {sum(d[4] for d in depenses):.2f} $\")\n# +------------+---------------+-------+-------+-------------+\n# |    Date    | Ville         | Route | Colis | Montant ($) |\n# +------------+---------------+-------+-------+-------------+\n# | 2026-12-01 | La Sarre      |  Nord |    42 |     1250.50 |\n# | 2026-12-02 | Amos          |  Est  |    35 |      980.00 |\n# | 2026-12-03 | Rouyn-Noranda |  Sud  |    47 |     1315.40 |\n# +------------+---------------+-------+-------+-------------+\n# Total fictif : 3545.90 $"
+   },
+   {
+    "type": "html",
+    "html": "<p>PrettyTable sait aussi trier (<code>tableau.sortby = \"Montant ($)\"</code> — attention, un tri sur des chaînes formatées classe « 980.00 » après « 1250.50 »; triez les données avant de formater), filtrer les colonnes affichées, et exporter en HTML ou en texte. C'est le choix simple quand le tableau se construit au fil du programme.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "tabulate : une fonction, plein de formats (dont Markdown)"
+   },
+   {
+    "type": "html",
+    "html": "<p>tabulate prend directement une liste de listes et renvoie une chaîne. Le format <code>rounded_grid</code> de l'affiche est joli au terminal; le format <code>pipe</code>, lui, produit du <strong>Markdown</strong> prêt à coller dans un article ou un README — c'est souvent le plus utile des deux :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from tabulate import tabulate\n\nprint(tabulate(depenses, headers=entetes, tablefmt=\"rounded_grid\",\n               floatfmt=\".2f\"))\nprint()\nprint(tabulate(depenses, headers=entetes, tablefmt=\"pipe\", floatfmt=\".2f\"))\n# ╭────────────┬───────────────┬─────────┬─────────┬───────────────╮\n# │ Date       │ Ville         │ Route   │   Colis │   Montant ($) │\n# ├────────────┼───────────────┼─────────┼─────────┼───────────────┤\n# │ 2026-12-01 │ La Sarre      │ Nord    │      42 │       1250.50 │\n# ├────────────┼───────────────┼─────────┼─────────┼───────────────┤\n# │ 2026-12-02 │ Amos          │ Est     │      35 │        980.00 │\n# ├────────────┼───────────────┼─────────┼─────────┼───────────────┤\n# │ 2026-12-03 │ Rouyn-Noranda │ Sud     │      47 │       1315.40 │\n# ╰────────────┴───────────────┴─────────┴─────────┴───────────────╯\n#\n# | Date       | Ville         | Route   |   Colis |   Montant ($) |\n# |:-----------|:--------------|:--------|--------:|--------------:|\n# | 2026-12-01 | La Sarre      | Nord    |      42 |       1250.50 |\n# | 2026-12-02 | Amos          | Est     |      35 |        980.00 |\n# | 2026-12-03 | Rouyn-Noranda | Sud     |      47 |       1315.40 |"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>floatfmt=\".2f\"</code> évite les <code>1250.5</code> à une décimale. Autres formats utiles : <code>simple</code> (sobre, sans bordures), <code>grid</code>, <code>html</code>, <code>latex</code>. Et le petit calcul de l'affiche — le maximum — se fait avant l'affichage, sur les données : <code>max(depenses, key=lambda d: d[4])</code>. Pour nos clients Faker, même fonction, format sobre :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(tabulate(clients, headers=[\"Client fictif\", \"Ville\", \"Courriel fictif\"],\n               tablefmt=\"simple\"))\n# Client fictif          Ville          Courriel fictif\n# ---------------------  -------------  --------------------------\n# André Cormier          La Sarre       rene32@example.net\n# Stéphane Cloutier      Amos           bfortin@example.org\n# William Nguyen-Vézina  Rouyn-Noranda  veilleuxmichel@example.net\n# Claude Lapierre        Normétal       alexandre26@example.com"
+   },
+   {
+    "type": "h2",
+    "texte": "Rich Table : le plus beau au terminal, avec couleurs"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Rich-Table » montre la bibliothèque Rich, qui dessine des tableaux avec bordures Unicode, titre et styles. Au terminal, on l'imprime via une <code>Console</code>; ici on capture la sortie en texte pour la montrer (les couleurs ANSI n'apparaissent que dans un vrai terminal) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from rich.console import Console\nfrom rich.table import Table\n\nconsole = Console(width=72)\ntable = Table(title=\"Livraisons fictives\")\ntable.add_column(\"Ville\")\ntable.add_column(\"Route\")\ntable.add_column(\"Montant ($)\", justify=\"right\")\nfor _, ville, route, _, montant in depenses:\n    table.add_row(ville, route, f\"{montant:.2f}\")\n\nwith console.capture() as capture:\n    console.print(table)\nprint(capture.get(), end=\"\")\n#           Livraisons fictives\n# ┏━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━┓\n# ┃ Ville         ┃ Route ┃ Montant ($) ┃\n# ┡━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━┩\n# │ La Sarre      │ Nord  │     1250.50 │\n# │ Amos          │ Est   │      980.00 │\n# │ Rouyn-Noranda │ Sud   │     1315.40 │\n# └───────────────┴───────┴─────────────┘"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans votre script, remplacez la capture par un simple <code>console.print(table)</code>. Rich fait bien plus que des tableaux — texte coloré (<code>from rich import print</code>), barres de progression (<code>rich.progress.track</code>), tracebacks lisibles (<code>rich.traceback.install()</code>) — c'est la boîte à outils « belle sortie terminal ». L'affiche duplique d'ailleurs ses lignes de fruits (Apple/Banana deux fois) : copier-coller non relu, à ne pas imiter.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Lequel choisir ?</strong> tabulate pour convertir vite des données existantes (et pour le Markdown), PrettyTable pour un tableau construit ligne à ligne avec tris et alignements, Rich quand l'outil est interactif et que la présentation compte (couleurs, progression). Les trois affichent; aucun ne remplace un vrai format d'échange (CSV, JSON) pour transmettre des données à un autre programme.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le graphique boursier : simulé, étiqueté, sans yfinance"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Stock Chart » télécharge de vrais cours avec <code>yfinance</code> puis trace la clôture avec matplotlib. Ici, on fait l'inverse, volontairement : une <strong>marche aléatoire simulée</strong> (graine fixe), pour apprendre le tracé sans dépendre d'un service externe, sans symbole à deviner et sans laisser croire à une analyse financière. Ce graphique ne dit rien sur aucun titre réel; ce n'est pas un conseil d'investissement.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import numpy as np\nimport matplotlib\nmatplotlib.use(\"Agg\")          # rendu en fichier, sans fenêtre\nimport matplotlib.pyplot as plt\nfrom pathlib import Path\n\nrng = np.random.default_rng(42)\njours = np.arange(60)\nrendements = rng.normal(0.001, 0.015, size=len(jours))  # fictifs\nprix = 100 * np.cumprod(1 + rendements)\nmoyenne_mobile = np.convolve(prix, np.ones(7) / 7, mode=\"valid\")\n\nprint(f\"prix fictif : premier {prix[0]:.2f}, dernier {prix[-1]:.2f}, \"\n      f\"min {prix.min():.2f}, max {prix.max():.2f}\")\nprint(f\"moyenne mobile 7 jours, dernière valeur : {moyenne_mobile[-1]:.2f}\")\n\nfig, ax = plt.subplots(figsize=(10, 5))\nax.plot(jours, prix, label=\"Prix fictif\")\nax.plot(jours[6:], moyenne_mobile, label=\"Moyenne mobile 7 jours\")\nax.set_title(\"Action fictive — données simulées, pas un conseil financier\")\nax.set_xlabel(\"Jour simulé\")\nax.set_ylabel(\"Prix fictif ($)\")\nax.grid(True)\nax.legend()\nfig.tight_layout()\nchemin = Path(\"action-fictive.png\")\nfig.savefig(chemin, dpi=120)\nplt.close(fig)\nprint(\"graphique écrit :\", chemin, \"| existe :\", chemin.exists())\n# prix fictif : premier 100.56, dernier 112.14, min 95.95, max 113.97\n# moyenne mobile 7 jours, dernière valeur : 110.68\n# graphique écrit : action-fictive.png | existe : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Points à retenir : la moyenne mobile de 7 jours commence au jour 7 (<code>jours[6:]</code>), d'où le décalage; <code>savefig</code> écrit un PNG qu'on peut joindre ou publier, là où <code>plt.show()</code> de l'affiche bloque en attendant une fenêtre (inutilisable sur un serveur sans écran, d'où le backend <code>Agg</code>); et le titre dit « fictif » jusque dans l'image, pour qu'elle ne circule jamais comme un vrai cours.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si un jour vous branchez de vraies données (par exemple <code>yfinance</code>, comme l'affiche) : vérifiez que le tableau téléchargé n'est pas vide avant de tracer (l'affiche le fait, c'est bien), attention aux colonnes multi-niveaux que <code>yfinance</code> renvoie selon les versions (<code>data[\"Close\"]</code> peut devenir un DataFrame au lieu d'une Series), notez si les prix sont ajustés des dividendes et fractionnements (<code>auto_adjust</code>), et respectez les conditions d'utilisation de la source. Une courbe passée ne prédit rien; pour des décisions d'argent, un graphique de tutoriel ne remplace pas un avis professionnel.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Faker : locale <code>fr_CA</code>, graine fixe (<code>seed_instance</code>) pour des tests reproductibles, <code>safe_email()</code> en <code>example.*</code>, <code>fake.unique</code> pour les identifiants; données fictives étiquetées et jamais mélangées aux vraies.</li><li>Une adresse ou des coordonnées Faker ne localisent personne : ce sont des valeurs plausibles, pas cohérentes entre elles.</li><li>PrettyTable : aligner texte à gauche, nombres à droite, formater les montants à 2 décimales, trier les données avant formatage.</li><li>tabulate : <code>rounded_grid</code> pour le terminal, <code>pipe</code> pour du Markdown prêt à coller, <code>floatfmt=\".2f\"</code>.</li><li>Rich Table pour l'interactif soigné (titre, styles, couleurs au terminal); capture texte possible pour les tests et les journaux.</li><li>Graphique : données simulées et titre « fictif » pour apprendre; <code>savefig</code> + backend <code>Agg</code> hors poste de travail; moyenne mobile décalée de sa fenêtre.</li><li>Vraies données boursières : source et conditions vérifiées, tableau vide testé, prix ajustés ou non notés — et aucun conseil financier tiré d'une courbe.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -13551,6 +13880,374 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-numpy-statistiques-aleatoire",
+  "titre": "Python : NumPy pour les statistiques, l'aléatoire reproductible et l'algèbre linéaire",
+  "resume": "Après les tableaux et la vectorisation : moyenne, médiane, écart-type (`ddof` expliqué), percentiles, histogramme, corrélation sans conclure trop vite, valeurs manquantes `NaN`, générateur aléatoire moderne `default_rng` avec graine reproductible, simulation, puis algèbre linéaire utile — `@`, `solve` plutôt que l'inverse, valeurs propres, SVD et régression par moindres carrés. Exemples fictifs étiquetés.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "numpy",
+   "statistiques",
+   "écart-type",
+   "percentile",
+   "histogramme",
+   "corrélation",
+   "aléatoire",
+   "default_rng",
+   "algèbre linéaire",
+   "solve",
+   "moindres carrés"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "L'article précédent couvrait les tableaux, le broadcasting et les vues. Celui-ci utilise ces tableaux pour trois travaux concrets : décrire des données (statistiques), simuler du hasard de façon reproductible, et résoudre des problèmes d'algèbre linéaire. Les exemples sont fictifs et étiquetés comme tels : dépenses inventées, températures inventées, colis et durées inventés. Les blocs se suivent, exécutez-les dans l'ordre."
+   },
+   {
+    "type": "h2",
+    "texte": "Décrire des données : moyenne, médiane, écart-type"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import numpy as np\n\n# Dépenses mensuelles fictives, inventées pour l'exemple (en dollars)\ndepenses = np.array([82, 95, 78, 110, 88, 92, 105, 79, 84, 98, 90, 87], dtype=float)\nprint(\"moyenne :\", round(float(depenses.mean()), 2))\nprint(\"médiane :\", float(np.median(depenses)))\nprint(\"écart-type population (ddof=0) :\", round(float(depenses.std(ddof=0)), 2))\nprint(\"écart-type échantillon (ddof=1) :\", round(float(depenses.std(ddof=1)), 2))\nprint(\"percentiles 25 / 50 / 75 :\", np.percentile(depenses, [25, 50, 75]))\nprint(\"min / max :\", depenses.min(), depenses.max(),\n      \"| mois du max (0 = premier) :\", int(depenses.argmax()))\nprint(\"cumul des 4 premiers :\", depenses[:4].cumsum())\n# moyenne : 90.67\n# médiane : 89.0\n# écart-type population (ddof=0) : 9.53\n# écart-type échantillon (ddof=1) : 9.96\n# percentiles 25 / 50 / 75 : [83.5  89.   95.75]\n# min / max : 78.0 110.0 | mois du max (0 = premier) : 3\n# cumul des 4 premiers : [ 82. 177. 255. 365.]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le paramètre que les affiches n'expliquent jamais : <code>ddof</code>. Par défaut, <code>std</code> divise par <strong>N</strong> (<code>ddof=0</code>) : c'est l'écart-type de la population complète, celui de NumPy. Si vos données sont un <strong>échantillon</strong> et que vous estimez la dispersion de l'ensemble, on divise par <strong>N − 1</strong> (<code>ddof=1</code>), ce que font par défaut pandas et le module <code>statistics</code>. Même fonction, deux réponses (9,53 contre 9,96) : choisissez en connaissance de cause, et notez-le. La médiane et les percentiles décrivent mieux les données asymétriques que la moyenne, sensible aux extrêmes ; <code>argmax</code>/<code>argmin</code> donnent la <strong>position</strong> de l'extrême, pas sa valeur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Valeurs manquantes : `NaN` contamine tout"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une mesure absente se note <code>np.nan</code>, et elle se propage : toute moyenne qui la touche devient <code>nan</code>. Ce n'est pas un bogue, c'est un signal — à condition de le traiter explicitement :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Températures fictives, une mesure manquante (NaN)\ntemperatures = np.array([[-18., -15., np.nan, -10.],\n                         [-16., -14., -11., -9.]])\nprint(\"moyenne brute :\", temperatures.mean())\nprint(\"moyenne sans NaN :\", round(float(np.nanmean(temperatures)), 2))\nprint(\"moyenne par ligne sans NaN :\", np.round(np.nanmean(temperatures, axis=1), 2))\nprint(\"mesures présentes :\", int(np.sum(~np.isnan(temperatures))), \"/\", temperatures.size)\n# moyenne brute : nan\n# moyenne sans NaN : -13.29\n# moyenne par ligne sans NaN : [-14.33 -12.5 ]\n# mesures présentes : 7 / 8"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>nanmean</code>, <code>nanstd</code>, <code>nanmedian</code> ignorent les <code>NaN</code>. Mais les ignorer en silence peut biaiser : si la mesure manque justement les jours de grand froid, votre moyenne est trop douce. Comptez toujours les manquants (<code>np.isnan(...).sum()</code>) et dites ce que vous en avez fait. Et pour tester un <code>NaN</code>, c'est <code>np.isnan(x)</code>, jamais <code>x == np.nan</code> — un <code>NaN</code> n'est égal à rien, même pas à lui-même.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Histogramme et corrélation : décrire sans surconclure"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "comptes, bornes = np.histogram(depenses, bins=[70, 85, 95, 115])\nprint(\"histogramme, comptes :\", comptes)\nprint(\"histogramme, bornes :\", bornes)\ncolis = np.array([31, 35, 38, 42, 45, 48], dtype=float)       # fictif\nduree = np.array([62, 68, 71, 79, 84, 90], dtype=float)       # minutes, fictif\nprint(\"corrélation colis/durée :\", round(float(np.corrcoef(colis, duree)[0, 1]), 3))\n# histogramme, comptes : [4 4 4]\n# histogramme, bornes : [ 70  85  95 115]\n# corrélation colis/durée : 0.996"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>np.histogram</code> renvoie les comptes <strong>et</strong> les bornes : les intervalles sont <code>[70, 85)</code>, <code>[85, 95)</code>, <code>[95, 115]</code> — fermés à gauche, sauf le dernier, fermé des deux côtés. Donnez des bornes explicites plutôt qu'un nombre de classes quand vous comparez deux jeux de données, sinon les classes changent d'un appel à l'autre. <code>np.corrcoef</code> renvoie une matrice 2×2 ; le coefficient utile est en <code>[0, 1]</code>, entre −1 et 1. Ici 0,996 : colis et durée montent presque parfaitement ensemble, dans ces données inventées. Corrélation n'est pas causalité, et un coefficient proche de 1 sur six points ne prouve rien sur le monde réel : il décrit ces six points.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Aléatoire moderne : `default_rng` et une graine"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches montrent l'ancien monde : <code>np.random.rand</code>, <code>randn</code>, <code>randint</code>, <code>choice</code>, <code>shuffle</code>, sans graine — donc des résultats différents à chaque exécution, impossibles à reproduire ou à tester. L'API moderne crée un <strong>générateur</strong> avec <code>np.random.default_rng(graine)</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "rng = np.random.default_rng(42)   # graine fixe : suite reproductible\nprint(\"uniforme [0, 1) :\", np.round(rng.random(3), 3))\nprint(\"dés (1 à 6 inclus) :\", rng.integers(1, 7, size=5))\nprint(\"normale centrée réduite :\", np.round(rng.normal(0, 1, size=3), 3))\nrng_bis = np.random.default_rng(42)\nprint(\"même graine, même début :\", np.round(rng_bis.random(3), 3))\nroutes = np.array([\"Nord\", \"Taschereau\", \"Amos\", \"Rouyn\"])\nprint(\"tirage sans remise :\", rng.choice(routes, size=2, replace=False))\nordre = np.arange(5)\nmelange = rng.permutation(ordre)\nprint(\"permutation (nouveau tableau) :\", melange, \"| original :\", ordre)\ncopie = ordre.copy()\nrng.shuffle(copie)   # shuffle mélange EN PLACE\nprint(\"shuffle sur la copie :\", copie, \"| original :\", ordre)\n# uniforme [0, 1) : [0.774 0.439 0.859]\n# dés (1 à 6 inclus) : [1 5 2 1 4]\n# normale centrée réduite : [ 0.128 -0.316 -0.017]\n# même graine, même début : [0.774 0.439 0.859]\n# tirage sans remise : ['Rouyn' 'Amos']\n# permutation (nouveau tableau) : [4 0 2 3 1] | original : [0 1 2 3 4]\n# shuffle sur la copie : [0 3 4 2 1] | original : [0 1 2 3 4]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Corrections par rapport aux affiches : l'uniforme est dans <strong>[0, 1)</strong>, 1 exclu, pas « [0, 1] » ; la borne haute de <code>integers(1, 7)</code> est exclue, d'où le 7 pour un dé ; <code>choice</code> tire <strong>avec remise par défaut</strong> (<code>replace=True</code>), précisez <code>replace=False</code> pour un échantillon sans doublon ; <code>shuffle</code> mélange <strong>en place</strong> et renvoie <code>None</code> — mélangez une copie si l'original doit survivre, ou utilisez <code>permutation</code>, qui renvoie un nouveau tableau. Chaque générateur a son état : deux générateurs de même graine produisent la même suite, et passer le générateur en paramètre rend une fonction testable. Enfin, ce hasard est pour la simulation, <strong>pas pour la sécurité</strong> : mots de passe et jetons relèvent du module <code>secrets</code>, jamais de NumPy.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Simuler pour estimer"
+   },
+   {
+    "type": "p",
+    "texte": "Avec une graine, une simulation devient un calcul reproductible. Exemple : des délais fictifs suivant une loi normale de moyenne 75 minutes et d'écart-type 10 :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "rng_sim = np.random.default_rng(7)\ndelais = rng_sim.normal(loc=75, scale=10, size=10_000)  # minutes fictives\nprint(\"délai moyen simulé :\", round(float(delais.mean()), 2))\nprint(\"écart-type simulé :\", round(float(delais.std()), 2))\nprint(\"part au-delà de 90 min :\", round(float(np.mean(delais > 90)), 3))\n# délai moyen simulé : 74.88\n# écart-type simulé : 9.94\n# part au-delà de 90 min : 0.063"
+   },
+   {
+    "type": "html",
+    "html": "<p>La moyenne d'un masque booléen donne directement une proportion : environ 6,3 % des délais simulés dépassent 90 minutes. Les paramètres <code>loc</code> (moyenne) et <code>scale</code> (écart-type) de <code>normal</code> sont ceux du modèle, pas des mesures : la simulation dit ce que le modèle implique, pas ce que le réel fera. Augmentez <code>size</code> pour stabiliser l'estimation, gardez la graine pour la reproduire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Algèbre linéaire : `@` n'est pas `*`"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "a = np.array([[1, 2], [3, 4]])\nb = np.array([[10, 20], [30, 40]])\nprint(\"a * b (élément par élément) :\\n\", a * b)\nprint(\"a @ b (produit matriciel) :\\n\", a @ b)\nprint(\"formes :\", a.shape, \"@\", b.shape, \"->\", (a @ b).shape)\n# a * b (élément par élément) :\n#  [[ 10  40]\n#  [ 90 160]]\n# a @ b (produit matriciel) :\n#  [[ 70 100]\n#  [150 220]]\n# formes : (2, 2) @ (2, 2) -> (2, 2)"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>*</code> exige des formes compatibles au sens du broadcasting et multiplie case par case. <code>@</code> (ou <code>np.matmul</code>, ou <code>np.dot</code> pour les cas simples) est le produit matriciel : <code>(m, n) @ (n, p)</code> donne <code>(m, p)</code>, et les dimensions internes doivent correspondre. Confondre les deux est l'erreur d'algèbre linéaire la plus fréquente — les affiches les listent côte à côte sans jamais montrer la différence.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Résoudre plutôt qu'inverser"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches montrent <code>np.linalg.inv</code> en premier. En pratique, pour résoudre <code>A @ x = b</code>, on appelle <code>np.linalg.solve</code> : plus rapide, plus précis numériquement, et il échoue proprement si le système n'a pas de solution unique :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Système fictif : 2x + y = 7 ; x + 3y = 11\nsysteme = np.array([[2., 1.], [1., 3.]])\nsecond_membre = np.array([7., 11.])\nsolution = np.linalg.solve(systeme, second_membre)\nprint(\"solution :\", solution)\nprint(\"vérification système @ solution :\", systeme @ solution)\nprint(\"déterminant :\", round(float(np.linalg.det(systeme)), 2))\nprint(\"norme de [3, 4] :\", float(np.linalg.norm(np.array([3., 4.]))))\nsymetrique = np.array([[2., 1.], [1., 2.]])\nvaleurs, vecteurs = np.linalg.eigh(symetrique)  # matrice symétrique : eigh\nprint(\"valeurs propres :\", valeurs)\nprint(\"valeurs singulières (SVD) :\", np.round(np.linalg.svd(a, compute_uv=False), 3))\n# solution : [2. 3.]\n# vérification système @ solution : [ 7. 11.]\n# déterminant : 5.0\n# norme de [3, 4] : 5.0\n# valeurs propres : [1. 3.]\n# valeurs singulières (SVD) : [5.465 0.366]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Réflexes : vérifiez toujours une solution en recalculant <code>A @ x</code> ; un déterminant proche de zéro signale un système presque singulier, où de petites erreurs d'entrée donnent de grosses erreurs de sortie (le déterminant seul ne mesure pas bien ce risque, <code>np.linalg.cond</code> le fait mieux) ; pour les valeurs propres d'une matrice <strong>symétrique</strong>, <code>eigh</code> est plus stable et renvoie des valeurs réelles triées, là où <code>eig</code> général peut renvoyer des complexes ; la SVD (<code>svd</code>) et la décomposition QR (<code>qr</code>) des affiches servent à la compression, aux moindres carrés et à l'analyse de rang — des outils puissants, mais on les sort pour un besoin précis, pas par réflexe. Et oubliez <code>np.matrix</code>/<code>np.mat</code> des vieilles affiches : un <code>ndarray</code> 2D avec <code>@</code> fait tout, sans les surprises de l'ancien type matrice.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Moindres carrés et standardisation"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le geste qui relie statistiques et algèbre linéaire : ajuster une droite <code>durée ≈ pente × colis + constante</code> sur les données fictives de tout à l'heure, avec <code>lstsq</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Durée fictive selon le nombre de colis : durée ≈ pente * colis + constante\nmatrice = np.column_stack([colis, np.ones_like(colis)])\npente, constante = np.linalg.lstsq(matrice, duree, rcond=None)[0]\nprint(\"pente :\", round(float(pente), 3), \"| constante :\", round(float(constante), 2))\nprint(\"prédiction pour 40 colis :\", round(float(pente * 40 + constante), 1), \"min\")\ncentre_reduit = (depenses - depenses.mean()) / depenses.std()\nprint(\"standardisé : moyenne\", round(float(centre_reduit.mean()), 10),\n      \"| écart-type\", round(float(centre_reduit.std()), 10))\n# pente : 1.645 | constante : 10.14\n# prédiction pour 40 colis : 75.9 min\n# standardisé : moyenne -0.0 | écart-type 1.0"
+   },
+   {
+    "type": "html",
+    "html": "<p>La colonne de 1 dans la matrice est ce qui permet la constante : sans elle, la droite serait forcée de passer par l'origine. La prédiction vaut <strong>dans la plage observée</strong> (31 à 48 colis) ; extrapoler à 200 colis avec six points fictifs serait de la fiction, pas de la statistique. La standardisation <code>(x − moyenne) / écart-type</code> — le broadcasting de l'article précédent — centre à 0 et réduit à 1 : c'est le prétraitement de base avant beaucoup de modèles, à condition que l'écart-type ne soit pas nul (données constantes : division par zéro, à tester avant).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>std</code> divise par N par défaut (<code>ddof=0</code>) ; <code>ddof=1</code> pour un échantillon, comme pandas. Notez votre choix.</li><li>Médiane et percentiles pour les données asymétriques ; <code>argmin</code>/<code>argmax</code> donnent des positions.</li><li><code>NaN</code> se propage : <code>nanmean</code> et famille pour ignorer, mais comptez les manquants et dites-le ; test par <code>np.isnan</code>, jamais <code>==</code>.</li><li>Histogramme : comptes et bornes, intervalles fermés à gauche sauf le dernier ; bornes explicites pour comparer.</li><li>Corrélation entre −1 et 1, lue en <code>[0, 1]</code> de <code>corrcoef</code> ; décrire n'est pas expliquer.</li><li>Aléatoire : <code>np.random.default_rng(graine)</code>, pas les fonctions globales des affiches ; uniforme [0, 1), borne haute exclue, <code>replace=False</code> sans remise, <code>shuffle</code> en place contre <code>permutation</code> qui copie ; jamais pour la sécurité (<code>secrets</code>).</li><li>Simulation reproductible = graine fixe + <code>size</code> suffisant ; le modèle dit ce qu'il implique, pas ce que le réel fera.</li><li><code>*</code> élément par élément, <code>@</code> produit matriciel <code>(m, n) @ (n, p) → (m, p)</code>.</li><li><code>solve</code> plutôt que <code>inv</code>, vérification par <code>A @ x</code>, <code>eigh</code> pour le symétrique, SVD/QR pour un besoin précis, pas de <code>np.matrix</code>.</li><li><code>lstsq</code> avec colonne de 1 pour la constante ; prédire dans la plage observée ; standardiser seulement si l'écart-type est non nul.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-numpy-tableaux-vectorisation",
+  "titre": "Python : NumPy, tableaux et vectorisation sans boucle (ni piège de copie)",
+  "resume": "Le `ndarray` de NumPy expliqué avec des températures fictives d'Abitibi et des colis fictifs des routes Nord et Taschereau : création, `shape`/`dtype`, indexation par axe, opérations vectorisées, règles du broadcasting, masques booléens, `reshape`, et surtout la différence entre vue et copie qui modifie vos données en silence.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "numpy",
+   "ndarray",
+   "vectorisation",
+   "broadcasting",
+   "dtype",
+   "vues",
+   "copies",
+   "masque booléen"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>NumPy est la fondation du calcul numérique en Python : pandas, SciPy et scikit-learn reposent dessus. Son objet central, le <code>ndarray</code>, ressemble à une liste, mais avec deux différences qui changent tout : <strong>tous les éléments ont le même type</strong>, et <strong>les opérations s'appliquent au tableau entier</strong>, sans boucle écrite à la main. C'est la vectorisation.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Les affiches qui circulent sur le sujet montrent surtout des listes de fonctions. Cet article montre les gestes, avec des exemples d'ici : des températures fictives de La Sarre et de Rouyn, et des colis fictifs des routes Nord et Taschereau. Les blocs de code se suivent, exécutez-les dans l'ordre."
+   },
+   {
+    "type": "html",
+    "html": "<p>Installation : <code>pip install numpy</code>, puis la convention universelle <code>import numpy as np</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Créer un tableau, et le décrire"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import numpy as np\n\n# Températures fictives, en degrés Celsius, sur 7 jours\nla_sarre = np.array([-18, -15, -12, -10, -14, -17, -16], dtype=float)\nrouyn = np.array([-16, -14, -11, -9, -12, -15, -14], dtype=float)\n\nprint(\"forme :\", la_sarre.shape, \"| dimensions :\", la_sarre.ndim)\nprint(\"éléments :\", la_sarre.size, \"| type :\", la_sarre.dtype)\nprint(\"moyenne La Sarre :\", round(float(la_sarre.mean()), 2))\nprint(\"écart jour par jour :\", la_sarre - rouyn)\n# forme : (7,) | dimensions : 1\n# éléments : 7 | type : float64\n# moyenne La Sarre : -14.57\n# écart jour par jour : [-2. -1. -1. -1. -2. -2. -2.]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quatre attributs à connaître par cœur : <code>shape</code> (la forme, ici <code>(7,)</code> — notez la virgule, c'est un tuple à un élément), <code>ndim</code> (le nombre d'axes), <code>size</code> (le nombre total d'éléments) et <code>dtype</code> (le type commun). La soustraction <code>la_sarre - rouyn</code> se fait élément par élément, sans boucle : c'est déjà de la vectorisation.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour créer sans taper les valeurs :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(\"arange :\", np.arange(0, 10, 2))\nprint(\"linspace :\", np.linspace(0, 1, 5))\nprint(\"zeros :\", np.zeros((2, 3), dtype=int))\nprint(\"ones :\", np.ones(4, dtype=int))\nprint(\"full :\", np.full((2, 2), 7))\nprint(\"eye :\\n\", np.eye(3, dtype=int))\n# arange : [0 2 4 6 8]\n# linspace : [0.   0.25 0.5  0.75 1.  ]\n# zeros : [[0 0 0]\n#  [0 0 0]]\n# ones : [1 1 1 1]\n# full : [[7 7]\n#  [7 7]]\n# eye :\n#  [[1 0 0]\n#  [0 1 0]\n#  [0 0 1]]"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>arange(début, fin, pas)</code> exclut la fin, comme <code>range</code>. <code>linspace(début, fin, nombre)</code> inclut les deux bornes et espace régulièrement — préférez-le pour les valeurs flottantes, où le pas d'<code>arange</code> accumule des erreurs d'arrondi. Et méfiez-vous de <code>np.empty</code> vu sur les affiches : il réserve la mémoire <strong>sans l'initialiser</strong>, donc avec des valeurs indéfinies. Rapide, mais seulement si vous écrasez chaque case ensuite.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le `dtype` : un seul type pour tout le tableau"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est le prix de la vitesse : la mémoire est un bloc homogène de nombres, pas une collection d'objets Python. Mélangez entiers et flottants, NumPy promeut tout en flottant. Convertissez avec <code>astype</code>, qui <strong>tronque</strong> vers zéro au lieu d'arrondir :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "mixte = np.array([1, 2.5, 3])\nprint(\"type promu :\", mixte.dtype, mixte)\ntronques = np.array([1.9, -1.9]).astype(int)\nprint(\"astype(int) tronque :\", tronques)\nprecis = np.arange(1000, dtype=np.float64)\nleger = precis.astype(np.float32)\nprint(\"octets float64 / float32 :\", precis.nbytes, leger.nbytes)\n# type promu : float64 [1.  2.5 3. ]\n# astype(int) tronque : [ 1 -1]\n# octets float64 / float32 : 8000 4000"
+   },
+   {
+    "type": "html",
+    "html": "<p>Passer en <code>float32</code> divise la mémoire par deux, au prix de la précision : utile pour de grosses images ou de l'apprentissage automatique, rarement nécessaire au quotidien. Au passage, les vieilles affiches citent <code>np.float32</code> comme « double précision » : c'est l'inverse, <code>float32</code> est la simple précision, <code>float64</code> la double. Elles citent aussi <code>np.string_</code> et <code>np.unicode_</code>, retirés dans NumPy 2.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Deux dimensions : les axes avant tout"
+   },
+   {
+    "type": "p",
+    "texte": "Un tableau 2D, c'est une grille : axe 0 = les lignes, axe 1 = les colonnes. Presque toutes les erreurs NumPy viennent d'un axe confondu. Exemple avec des colis fictifs, une ligne par route, une colonne par jour :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Colis fictifs : ligne 0 = route Nord, ligne 1 = route Taschereau\n# colonnes = lundi à vendredi\ncolis = np.array([[42, 38, 45, 40, 44],\n                  [31, 35, 33, 36, 34]])\nprint(\"forme (routes, jours) :\", colis.shape)\nprint(\"route Nord :\", colis[0])\nprint(\"lundi, toutes routes :\", colis[:, 0])\nprint(\"Taschereau, mercredi :\", colis[1, 2])\nprint(\"total par jour (axis=0) :\", colis.sum(axis=0))\nprint(\"total par route (axis=1) :\", colis.sum(axis=1))\nprint(\"moyenne par route :\", colis.mean(axis=1))\n# forme (routes, jours) : (2, 5)\n# route Nord : [42 38 45 40 44]\n# lundi, toutes routes : [42 31]\n# Taschereau, mercredi : 33\n# total par jour (axis=0) : [73 73 78 76 78]\n# total par route (axis=1) : [209 169]\n# moyenne par route : [41.8 33.8]"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle pour <code>axis=</code> : <strong>l'axe nommé disparaît</strong>. <code>sum(axis=0)</code> additionne le long des lignes, il reste un résultat par colonne (par jour). <code>sum(axis=1)</code> additionne le long des colonnes, il reste un résultat par ligne (par route). Les tranches suivent la syntaxe Python : <code>colis[:, 0]</code> = toutes les lignes, colonne 0 ; les indices négatifs comptent depuis la fin (<code>colis[-1]</code> = dernière route).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Vectorisation et broadcasting"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ajouter un scalaire, un vecteur ou une colonne à un tableau : NumPy <strong>diffuse</strong> (broadcasting) la petite forme sur la grande, selon des règles précises que les affiches ne donnent presque jamais :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>On aligne les formes <strong>par la droite</strong>.</li><li>Deux dimensions sont compatibles si elles sont égales, ou si l'une vaut 1 (elle est alors répétée).</li><li>Une forme plus courte est complétée par des 1 à gauche.</li></ol>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(\"réchauffement fictif +2 :\", la_sarre + 2)\najustement_jours = np.array([1, 0, -1, 2, 0])\nprint(\"ajustement par jour :\\n\", colis + ajustement_jours)\nbonus_routes = np.array([[10], [20]])   # forme (2, 1) : une valeur par ligne\nprint(\"bonus par route :\\n\", colis + bonus_routes)\ntry:\n    print(colis + np.array([1, 2, 3]))\nexcept ValueError as erreur:\n    print(\"formes incompatibles :\", \"could not be broadcast\" in str(erreur))\n# réchauffement fictif +2 : [-16. -13. -10.  -8. -12. -15. -14.]\n# ajustement par jour :\n#  [[43 38 44 42 44]\n#  [32 35 32 38 34]]\n# bonus par route :\n#  [[52 48 55 50 54]\n#  [51 55 53 56 54]]\n# formes incompatibles : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le vecteur de forme <code>(5,)</code> s'aligne sur les colonnes : il s'ajoute à <strong>chaque ligne</strong>. La colonne de forme <code>(2, 1)</code> s'aligne sur les lignes : chaque route reçoit son bonus. Et <code>(2, 5) + (3,)</code> échoue, car 5 et 3 sont incompatibles. Le piège classique : un vecteur de forme <code>(2,)</code> ajouté à un tableau <code>(2, 5)</code> ne s'ajoute pas aux lignes comme on l'espère — il essaie de s'aligner sur les 5 colonnes et plante. Pour les lignes, il faut la forme <code>(2, 1)</code>, avec <code>reshape(-1, 1)</code> ou <code>[:, np.newaxis]</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention aussi au sens des opérateurs : <code>a * b</code> multiplie élément par élément, ce n'est <strong>pas</strong> le produit matriciel (c'est <code>a @ b</code>, voir l'article statistiques et algèbre linéaire). Et contrairement aux listes, <code>tableau + tableau</code> n'ajoute pas les éléments bout à bout : il les additionne un à un, et exige des formes compatibles.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Masques booléens et indexation avancée"
+   },
+   {
+    "type": "p",
+    "texte": "Comparer un tableau produit un tableau de booléens, qu'on utilise comme filtre :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "froid = la_sarre < -15\nprint(\"masque froid :\", froid)\nprint(\"jours froids :\", la_sarre[froid], \"| nombre :\", int(froid.sum()))\nprint(\"étiquettes :\", np.where(froid, \"froid\", \"doux\"))\ntres_froid_et_rouyn_doux = (la_sarre < -15) & (rouyn >= -15)\nprint(\"froid à La Sarre, pas à Rouyn :\", la_sarre[tres_froid_et_rouyn_doux])\nprint(\"lundi, mercredi, vendredi :\\n\", colis[:, [0, 2, 4]])\n# masque froid : [ True False False False False  True  True]\n# jours froids : [-18. -17. -16.] | nombre : 3\n# étiquettes : ['froid' 'doux' 'doux' 'doux' 'doux' 'froid' 'froid']\n# froid à La Sarre, pas à Rouyn : [-17. -16.]\n# lundi, mercredi, vendredi :\n#  [[42 45 44]\n#  [31 33 34]]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois réflexes : <code>True</code> vaut 1 dans une somme, d'où le comptage par <code>froid.sum()</code> ; les combinaisons utilisent <code>&amp;</code>, <code>|</code> et <code>~</code> (pas <code>and</code>/<code>or</code>, qui ne savent pas traiter un tableau), avec des parenthèses autour de chaque comparaison ; et choisir des colonnes par liste d'indices (<code>[0, 2, 4]</code>, l'indexation « fancy ») produit une <strong>copie</strong>, contrairement aux tranches — ce qui nous amène au piège principal.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "`reshape`, transposée, et les images en 3D"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>reshape</code> réinterprète les mêmes éléments sous une autre forme, à condition que le nombre total soit conservé. <code>.T</code> transpose. <code>ravel</code> et <code>flatten</code> aplatissent en 1D :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "grille = np.arange(1, 13).reshape(3, 4)\nprint(grille)\nprint(\"transposée, forme :\", grille.T.shape)\nprint(\"ravel :\", grille.ravel())\nprint(\"flatten :\", grille.flatten())\nimage = np.zeros((2, 3, 3), dtype=np.uint8)  # hauteur, largeur, canaux RVB\nimage[:, :, 0] = 255                          # canal rouge au maximum\nprint(\"image synthétique :\", image.shape,\n      \"| moyennes RVB :\", image.mean(axis=(0, 1)))\n# [[ 1  2  3  4]\n#  [ 5  6  7  8]\n#  [ 9 10 11 12]]\n# transposée, forme : (4, 3)\n# ravel : [ 1  2  3  4  5  6  7  8  9 10 11 12]\n# flatten : [ 1  2  3  4  5  6  7  8  9 10 11 12]\n# image synthétique : (2, 3, 3) | moyennes RVB : [255.   0.   0.]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une image couleur est simplement un tableau 3D <code>(hauteur, largeur, 3)</code> en <code>uint8</code> (0 à 255) : c'est pour ça que NumPy sert aussi au traitement d'image. Différence que les affiches gomment : <code>flatten</code> renvoie toujours une copie, <code>ravel</code> renvoie une vue <strong>quand c'est possible</strong> — et une copie sinon, sans prévenir.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Vues et copies : le piège silencieux"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est le point le plus important de l'article. Une tranche (<code>base[1:3]</code>), une transposée ou un <code>reshape</code> donnent en général une <strong>vue</strong> : un autre regard sur la <strong>même mémoire</strong>. Modifier la vue modifie l'original, sans aucun message :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "base = np.array([10, 20, 30, 40])\nvue = base[1:3]          # tranche : vue sur la même mémoire\nvue[0] = 99\nprint(\"après vue[0] = 99, base :\", base)\ncopie = base.copy()\ncopie[0] = 0\nprint(\"après copie[0] = 0, base :\", base)\nfancy = base[[0, 2]]     # indexation avancée : copie\nfancy[0] = 0\nprint(\"après fancy[0] = 0, base :\", base)\nprint(\"vue partage la mémoire :\", np.shares_memory(base, vue),\n      \"| copie :\", np.shares_memory(base, copie))\nprint(\"np.sort (nouveau tableau) :\", np.sort(base), \"| base inchangée :\", base)\n# après vue[0] = 99, base : [10 99 30 40]\n# après copie[0] = 0, base : [10 99 30 40]\n# après fancy[0] = 0, base : [10 99 30 40]\n# vue partage la mémoire : True | copie : False\n# np.sort (nouveau tableau) : [10 30 40 99] | base inchangée : [10 99 30 40]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Règles pratiques : tranche, transposée, <code>reshape</code> → vue probable ; masque booléen, indexation par liste, opérations arithmétiques → nouveau tableau ; <code>copy()</code> → copie explicite quand vous allez modifier. En cas de doute, <code>np.shares_memory(a, b)</code> répond. Même logique pour le tri : <code>np.sort(a)</code> renvoie un nouveau tableau, <code>a.sort()</code> trie <strong>en place</strong> et renvoie <code>None</code>. Et <code>np.append</code>/<code>np.delete</code> ne modifient rien en place comme les listes : ils créent un nouveau tableau à chaque appel, donc les utiliser en boucle pour « grandir » un tableau est lent — accumulez dans une liste Python, convertissez à la fin.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux précisions contre les affiches : <code>a.copy()</code> n'est pas une « copie profonde » au sens de <code>copy.deepcopy</code> si le tableau contient des objets Python (les objets eux-mêmes restent partagés) ; et <code>arr.view(dtype=...)</code> ne « change pas le type » gentiment, il <strong>réinterprète les octets</strong> — un outil bas niveau, pas une conversion (pour convertir, c'est <code>astype</code>).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Sauvegarder : `.npy` et `.npz`, sans danger"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import tempfile\nfrom pathlib import Path\n\nwith tempfile.TemporaryDirectory() as dossier:\n    chemin = Path(dossier) / \"colis.npy\"\n    np.save(chemin, colis)\n    relu = np.load(chemin)  # allow_pickle=False par défaut : le bon réflexe\n    print(\"relecture identique :\", np.array_equal(relu, colis))\n    archive = Path(dossier) / \"donnees.npz\"\n    np.savez(archive, colis=colis, temperatures=la_sarre)\n    with np.load(archive) as donnees:\n        print(\"clés de l'archive :\", sorted(donnees.files))\n# relecture identique : True\n# clés de l'archive : ['colis', 'temperatures']"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>.npy</code> conserve forme et <code>dtype</code> exactement, contrairement au CSV. Le réflexe de sécurité : ne chargez jamais un fichier <code>.npy</code>/<code>.npz</code> d'origine inconnue avec <code>allow_pickle=True</code> — pickle peut exécuter du code arbitraire. Le défaut (<code>False</code>) est le bon ; si un fichier exige pickle, c'est un signal d'alarme, pas une case à cocher.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Performance : vectorisé ne veut pas dire magique"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches promettent « beaucoup plus rapide », sans nuance. En vrai : pour de grands tableaux, les boucles en C de NumPy écrasent les boucles Python ; pour trois valeurs, le coût de création du tableau peut dépasser le gain, et une liste reste plus simple. Deux autres pièges : <code>np.vectorize(fonction)</code> n'accélère rien — c'est une boucle Python déguisée, pratique pour la lisibilité seulement ; et enchaîner beaucoup d'opérations crée des tableaux temporaires, ce qui compte sur de très grosses données. Mesurez avec <code>timeit</code> sur vos tailles réelles avant d'optimiser.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand ne pas utiliser NumPy ? Données petites ou hétérogènes (texte, dates, étiquettes) : listes et dictionnaires, ou pandas par-dessus NumPy quand il faut des colonnes nommées. D'ailleurs, les vieilles affiches pandas/SciPy/scikit-learn qui traînent dans les collections sont pleines d'API retirées (<code>df.ix</code>, <code>Imputer</code>, <code>np.mat</code>…) : ne les recopiez pas, vérifiez dans la documentation actuelle.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>import numpy as np</code> ; décrire un tableau par <code>shape</code>, <code>ndim</code>, <code>size</code>, <code>dtype</code>.</li><li>Un seul <code>dtype</code> pour tout ; <code>astype</code> convertit (et tronque), <code>view(dtype=)</code> réinterprète les octets.</li><li><code>axis=</code> nomme l'axe qui disparaît : <code>sum(axis=0)</code> → par colonne, <code>sum(axis=1)</code> → par ligne.</li><li>Broadcasting : alignement par la droite, dimensions égales ou égales à 1 ; pour les lignes, forme <code>(n, 1)</code>.</li><li><code>a * b</code> élément par élément, <code>a @ b</code> produit matriciel ; <code>+</code> n'est pas la concaténation des listes.</li><li>Masques avec <code>&amp;</code>, <code>|</code>, <code>~</code> et parenthèses ; comptage par <code>masque.sum()</code>.</li><li>Tranche/transposée/<code>reshape</code> = vue probable (modifier modifie l'original) ; masque, fancy, arithmétique = copie ; <code>copy()</code> explicite au besoin, <code>shares_memory</code> pour vérifier.</li><li><code>np.sort</code> nouveau tableau, <code>a.sort()</code> en place ; <code>append</code>/<code>delete</code> recréent — accumuler en liste d'abord.</li><li><code>.npy</code>/<code>.npz</code> pour sauvegarder forme et type ; jamais <code>allow_pickle=True</code> sur un fichier non fiable.</li><li>Vectorisé = rapide sur de grands tableaux, pas magique sur trois valeurs ; <code>np.vectorize</code> est une boucle déguisée.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-totp-otp-double-authentification",
   "titre": "Python : OTP et TOTP, la double authentification expliquée",
   "resume": "Deux cousins souvent confondus : l'OTP envoyé par courriel ou SMS (génération avec `secrets`, expiration, tentatives limitées, stockage haché) et le TOTP des applications d'authentification (`pyotp`, enrôlement par QR, fenêtre de 30 secondes), plus une implémentation TOTP en bibliothèque standard vérifiée avec un vecteur de test de la RFC 6238.",
@@ -13707,6 +14404,214 @@
    {
     "type": "html",
     "html": "<ul><li>OTP envoyé : <code>secrets.randbelow</code>, expiration de quelques minutes, 5 essais maximum, usage unique, empreinte HMAC avec une clé serveur hors base, rien dans les journaux.</li><li>TOTP : secret partagé + fenêtre de 30 secondes; <code>pyotp</code> pour l'implantation, <code>valid_window=1</code> pour la tolérance, horloges synchronisées.</li><li>Le QR d'enrôlement <strong>contient le secret</strong> : affiché une fois, jamais photographié, jamais publié, fichier image supprimé après usage.</li><li>Le serveur conserve le secret TOTP chiffré (impossible à hacher), et les codes de récupération sous forme d'empreintes à usage unique.</li><li>Comparaisons avec <code>hmac.compare_digest</code>, jamais <code>==</code>.</li><li>Limites connues : hameçonnage en temps réel et SIM swap pour le SMS; les clés d'accès règlent le premier, le TOTP reste un bon deuxième facteur.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-pandas-dataframe-analyse",
+  "titre": "Python : pandas, analyser un tableau avec DataFrame sans se piéger",
+  "resume": "Valider les colonnes, nettoyer des montants québécois, filtrer, regrouper avec `groupby`, fusionner avec `merge`, ajouter des lignes avec `concat` (l'ancien `append` a disparu), éviter `SettingWithCopy` et `inplace`, et réduire la mémoire avec `category` — sur des livraisons entièrement fictives de La Sarre, Amos et Rouyn-Noranda.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "pandas",
+   "dataframe",
+   "nettoyage",
+   "groupby",
+   "merge",
+   "concat",
+   "category",
+   "analyse de données"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>pandas, c'est le tableur programmable : un <strong>DataFrame</strong> est un tableau de lignes et de colonnes typées, et on lui pose des questions — total par ville, moyenne par route, lignes en double — en quelques lignes de Python. Les affiches de ce lot montrent la validation de colonnes, la mémoire avec <code>category</code>, l'équivalence SQL/pandas et un aide-mémoire d'opérations. Voici la version complète et à jour, sur un exemple fil rouge : des <strong>livraisons fictives</strong> (La Sarre, Amos, Rouyn-Noranda, Normétal), avec les défauts habituels d'un vrai fichier : espaces en trop, doublon, date invalide, montant en texte québécois.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux renvois avant de commencer, pour ne pas répéter ce qui existe déjà sur ce blog : lire et écrire des fichiers CSV et Excel, c'est l'article <strong>python-csv-excel</strong> ; interroger des fichiers en SQL analytique, c'est <strong>python-duckdb-analytique</strong>. Ici, on part d'un DataFrame déjà en mémoire et on l'analyse. Installation : <code>pip install pandas</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un DataFrame « sale », comme dans la vraie vie"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import pandas as pd\n\n# Données 100 % fictives, volontairement imparfaites\nbrut = pd.DataFrame([\n    [\" L-001 \", \"2026-12-01\", \"La Sarre\", \"Nord\", \"42\", \"1 250,50 $\"],\n    [\"L-002\", \"2026-12-01\", \"Amos\", \"Est\", \"35\", \"980,00 $\"],\n    [\"L-003\", \"2026-12-02\", \"La Sarre\", \"Nord\", \"51\", \"1 430,75 $\"],\n    [\"L-003\", \"2026-12-02\", \"La Sarre\", \"Nord\", \"51\", \"1 430,75 $\"],  # doublon\n    [\"L-004\", \"date-invalide\", \"Rouyn-Noranda\", \"Sud\", \"28\", \"760,20 $\"],\n    [\"L-005\", \"2026-12-03\", \"Normétal\", \"Nord\", \"\", \"abc\"],\n    [\"\", \"2026-12-03\", \"Amos\", \"Est\", \"12\", \"300,00 $\"],             # id vide\n    [\"L-006\", \"2026-12-04\", \"Rouyn-Noranda\", \"Sud\", \"47\", \"1 315,40 $\"],\n    [\"L-007\", \"2026-12-05\", \"La Sarre\", \"Nord\", \"39\", \"1 102,10 $\"],\n    [\"L-008\", \"2026-12-05\", \"Amos\", \"Est\", \"44\", \"1 218,60 $\"],\n], columns=[\"livraison_id\", \"date\", \"ville\", \"route\", \"colis\", \"montant\"])\n\nprint(\"forme (lignes, colonnes) :\", brut.shape)\nprint(\"types :\", sorted(set(str(t) for t in brut.dtypes)))\n# forme (lignes, colonnes) : (10, 6)\n# types : ['str']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout est en texte (<code>str</code> dans pandas récent, <code>object</code> dans les versions plus anciennes) : même les nombres. C'est normal à l'entrée; le nettoyage va typer chaque colonne. Réflexes d'exploration avant tout calcul : <code>brut.head()</code> pour voir les premières lignes, <code>brut.info()</code> pour les types et les valeurs manquantes, <code>brut.describe()</code> pour les statistiques des colonnes numériques une fois typées.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Valider les colonnes, puis nettoyer en chaîne"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Validate Columns » a la bonne idée : <strong>échouer tôt et clairement</strong> si une colonne attendue manque, plutôt que planter trois écrans plus loin avec un <code>KeyError</code> obscur. Ensuite, <code>assign</code> enchaîne les conversions; <code>errors=\"coerce\"</code> transforme les valeurs illisibles en <code>NaT</code>/<code>NaN</code> au lieu de lever une exception, et <code>dropna</code> retire les lignes incomplètes — en comptant ce qu'on perd :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "REQUISES = {\"livraison_id\", \"date\", \"ville\", \"route\", \"colis\", \"montant\"}\nmanquantes = REQUISES - set(brut.columns)\nif manquantes:\n    raise ValueError(f\"Colonnes manquantes : {sorted(manquantes)}\")\n\npropre = (\n    brut.assign(\n        livraison_id=lambda d: d[\"livraison_id\"].astype(\"string\").str.strip(),\n        date=lambda d: pd.to_datetime(d[\"date\"], errors=\"coerce\"),\n        ville=lambda d: d[\"ville\"].astype(\"string\").str.strip(),\n        route=lambda d: d[\"route\"].astype(\"string\").str.strip(),\n        colis=lambda d: pd.to_numeric(d[\"colis\"], errors=\"coerce\"),\n        # Montant québécois : enlever espaces et $, virgule -> point\n        montant=lambda d: pd.to_numeric(\n            d[\"montant\"].astype(\"string\")\n            .str.replace(r\"[^0-9,.-]\", \"\", regex=True)\n            .str.replace(\",\", \".\", regex=False),\n            errors=\"coerce\",\n        ),\n    )\n    .dropna(subset=[\"livraison_id\", \"date\", \"colis\", \"montant\"])\n    .loc[lambda d: d[\"livraison_id\"].ne(\"\")]          # id vide : dehors\n    .drop_duplicates(subset=[\"livraison_id\"], keep=\"first\")\n    .astype({\"colis\": \"int64\", \"montant\": \"float64\"})\n    .sort_values(\"date\")\n    .reset_index(drop=True)\n)\n\nprint(f\"Lignes : {len(brut)} brutes -> {len(propre)} propres\")\nprint(propre.to_string(index=False))\n# Lignes : 10 brutes -> 6 propres\n# livraison_id       date         ville route  colis  montant\n#        L-001 2026-12-01      La Sarre  Nord     42  1250.50\n#        L-002 2026-12-01          Amos   Est     35   980.00\n#        L-003 2026-12-02      La Sarre  Nord     51  1430.75\n#        L-006 2026-12-04 Rouyn-Noranda   Sud     47  1315.40\n#        L-007 2026-12-05      La Sarre  Nord     39  1102.10\n#        L-008 2026-12-05          Amos   Est     44  1218.60"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quatre lignes ont disparu, chacune pour une raison identifiable : le doublon <code>L-003</code>, la date invalide de <code>L-004</code>, le montant <code>abc</code> (et colis vide) de <code>L-005</code>, l'identifiant vide. Dans un vrai script, on journalise ces rejets au lieu de les perdre en silence — <code>errors=\"coerce\"</code> est un outil de tri, pas une poubelle. Attention aussi au filtre optionnel de l'affiche (<code>montant &gt; 0</code>) : un montant négatif peut être un remboursement légitime; ne le jetez que si votre règle métier le dit.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux pièges de l'aide-mémoire à corriger au passage : <code>df.fillna(method=\"ffill\")</code> est déprécié, écrivez <code>df.ffill()</code> ; et les fréquences mensuelles <code>'M'</code> sont devenues <code>'ME'</code> (<code>df.resample(\"ME\")</code>, <code>pd.date_range(..., freq=\"ME\")</code>).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Sélectionner, filtrer, trier : l'équivalent du SQL"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « SQL vs pandas » donne les correspondances; les voici en vrai, sur nos données propres. Sélection de colonnes avec des crochets doubles, filtre avec un masque booléen, <code>loc</code> pour lignes + colonnes :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nord = propre.loc[propre[\"route\"].eq(\"Nord\"), [\"date\", \"ville\", \"colis\", \"montant\"]]\nprint(nord.to_string(index=False))\nprint(\"plus gros montants :\")\nprint(propre.nlargest(2, \"montant\")[[\"livraison_id\", \"ville\", \"montant\"]]\n      .to_string(index=False))\nprint(\"livraisons par ville :\", propre[\"ville\"].value_counts().to_dict())\nstats = propre[\"montant\"].describe().round(2)\nprint(\"montant : moyenne\", stats[\"mean\"], \"| médiane\", stats[\"50%\"],\n      \"| max\", stats[\"max\"])\n#       date    ville  colis  montant\n# 2026-12-01 La Sarre     42  1250.50\n# 2026-12-02 La Sarre     51  1430.75\n# 2026-12-05 La Sarre     39  1102.10\n# plus gros montants :\n# livraison_id         ville  montant\n#        L-003 La Sarre  1430.75\n#        L-006 Rouyn-Noranda  1315.40\n# livraisons par ville : {'La Sarre': 3, 'Amos': 2, 'Rouyn-Noranda': 1}\n# montant : moyenne 1216.23 | médiane 1234.55 | max 1430.75"
+   },
+   {
+    "type": "html",
+    "html": "<p>Repères : <code>df[\"col\"]</code> donne une colonne (une Series), <code>df[[\"a\", \"b\"]]</code> un DataFrame; <code>loc</code> sélectionne par étiquette, <code>iloc</code> par position (<code>df.iloc[0:5, 0:2]</code>); <code>isin([\"Nord\", \"Est\"])</code> remplace le <code>IN</code> du SQL; <code>query(\"colis &gt; 40\")</code> existe aussi, mais le masque explicite reste plus lisible et évite les surprises avec les noms de colonnes accentués. Pour les valeurs distinctes : <code>propre[\"ville\"].unique()</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Regrouper : `groupby` et `agg`"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est le <code>GROUP BY</code> : découper par ville, agréger chaque groupe. La forme nommée de <code>agg</code> donne des colonnes de sortie explicites, sans renommage après coup :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "resume = (\n    propre.groupby(\"ville\", as_index=False)\n    .agg(\n        livraisons=(\"livraison_id\", \"count\"),\n        colis=(\"colis\", \"sum\"),\n        montant_total=(\"montant\", \"sum\"),\n        montant_moyen=(\"montant\", \"mean\"),\n    )\n    .sort_values(\"montant_total\", ascending=False)\n)\nresume[\"montant_moyen\"] = resume[\"montant_moyen\"].round(2)\nprint(resume.to_string(index=False))\n\npivot = propre.pivot_table(index=\"ville\", columns=\"route\",\n                           values=\"montant\", aggfunc=\"sum\", fill_value=0)\nprint(pivot.to_string())\n#         ville  livraisons  colis  montant_total  montant_moyen\n#      La Sarre           3    132        3783.35        1261.12\n#          Amos           2     79         2198.60        1099.30\n# Rouyn-Noranda           1     47         1315.40        1315.40\n# route             Est     Nord      Sud\n# ville\n# Amos           2198.6     0.00      0.0\n# La Sarre          0.0  3783.35      0.0\n# Rouyn-Noranda     0.0     0.00   1315.4"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>pivot_table</code> croise deux dimensions (ville × route); son inverse est <code>melt</code>, qui « dépivote » des colonnes en lignes. Et <code>value_counts(normalize=True)</code> donne les proportions quand on veut des pourcentages plutôt que des comptes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Fusionner : `merge`, avec validation"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>JOIN</code> de pandas s'appelle <code>merge</code>. Deux paramètres à prendre l'habitude de mettre : <code>how</code> (ici <code>left</code> : garder toutes les villes du résumé, même sans objectif) et surtout <code>validate</code>, qui vérifie la cardinalité attendue et lève une erreur si la table d'objectifs contient une ville en double — le genre de doublon qui multiplie silencieusement les lignes d'un rapport :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "objectifs = pd.DataFrame({\n    \"ville\": [\"La Sarre\", \"Amos\", \"Rouyn-Noranda\"],\n    \"objectif_montant\": [3500.0, 2000.0, 1200.0],\n})\navec_objectif = resume.merge(objectifs, on=\"ville\", how=\"left\",\n                             validate=\"one_to_one\")\navec_objectif[\"ecart\"] = (avec_objectif[\"montant_total\"]\n                          - avec_objectif[\"objectif_montant\"]).round(2)\nprint(avec_objectif[[\"ville\", \"montant_total\", \"objectif_montant\", \"ecart\"]]\n      .to_string(index=False))\n#         ville  montant_total  objectif_montant  ecart\n#      La Sarre        3783.35            3500.0 283.35\n#          Amos        2198.60            2000.0 198.60\n# Rouyn-Noranda        1315.40            1200.0 115.40"
+   },
+   {
+    "type": "h2",
+    "texte": "Ajouter des lignes : `concat`, pas `append`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les vieux tutoriels utilisent <code>df.append(nouvelle_ligne)</code> : <strong>cette méthode a été retirée de pandas 2.0</strong> et n'existe plus. Le remplacement est <code>pd.concat</code>, qui empile une liste de DataFrames :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nouvelle = pd.DataFrame([{\n    \"livraison_id\": \"L-009\", \"date\": pd.Timestamp(\"2026-12-06\"),\n    \"ville\": \"Normétal\", \"route\": \"Nord\", \"colis\": 31, \"montant\": 845.25,\n}])\npropre = pd.concat([propre, nouvelle], ignore_index=True)\nprint(\"lignes après ajout :\", len(propre), \"| append existe encore :\",\n      hasattr(propre, \"append\"))\n# lignes après ajout : 7 | append existe encore : False"
+   },
+   {
+    "type": "html",
+    "html": "<p>Astuce performance : accumuler les lignes dans une liste Python puis faire <strong>un seul</strong> <code>concat</code> à la fin, plutôt qu'un <code>concat</code> par ligne dans une boucle (chaque concat recopie tout le tableau).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Modifier sans `SettingWithCopy` ni `inplace`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le célèbre avertissement <code>SettingWithCopyWarning</code> vient de <code>df[df[\"route\"] == \"Nord\"][\"colis\"] = 0</code> : pandas ne sait pas si vous modifiez une copie ou l'original. La forme sûre est <code>loc</code> en une seule étape, sur une copie explicite quand on veut garder l'original intact. Même philosophie pour <code>inplace=True</code> : il ne fait presque jamais gagner de mémoire, il empêche l'enchaînement, et il est en voie de disparition sur plusieurs méthodes — préférez la réaffectation <code>df = df.dropna(...)</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "corrige = propre.copy()   # copie explicite : l'original reste intact\ncorrige.loc[corrige[\"livraison_id\"].eq(\"L-009\"), \"colis\"] = 32\nprint(corrige.loc[corrige[\"livraison_id\"].eq(\"L-009\"),\n                  [\"livraison_id\", \"colis\"]].to_string(index=False))\nprint(\"original inchangé :\",\n      propre.loc[propre[\"livraison_id\"].eq(\"L-009\"), \"colis\"].iloc[0])\n# livraison_id  colis\n#        L-009     32\n# original inchangé : 31"
+   },
+   {
+    "type": "h2",
+    "texte": "Mémoire : `category` pour les colonnes qui se répètent"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Cut DataFrame memory usage with category » vise juste : une colonne de texte à quelques valeurs répétées (routes, villes, statuts) coûte beaucoup moins cher en type <code>category</code>, qui stocke un dictionnaire des valeurs + un petit code entier par ligne :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import numpy as np\n\nrng = np.random.default_rng(42)   # graine fixe : résultat reproductible\nroutes = pd.DataFrame({\n    \"route\": rng.choice([\"Nord\", \"Est\", \"Sud\", \"Ouest\"], size=200_000)\n})\navant = routes.memory_usage(deep=True).sum()\nroutes[\"route\"] = routes[\"route\"].astype(\"category\")\napres = routes.memory_usage(deep=True).sum()\nprint(f\"avant {avant / 1024**2:.2f} Mio, après {apres / 1024**2:.2f} Mio, \"\n      f\"réduction {(avant - apres) / avant:.1%}\")\nprint(\"catégories :\", routes[\"route\"].cat.categories.tolist())\n# avant 10.06 Mio, après 0.19 Mio, réduction 98.1%\n# catégories : ['Est', 'Nord', 'Ouest', 'Sud']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les chiffres exacts varient selon la version de pandas et le type de texte, mais l'ordre de grandeur tient. Limites : <code>category</code> ne sert à rien si presque chaque valeur est unique (identifiants, courriels), et certaines opérations exigent de repasser en texte (<code>.astype(\"string\")</code>). Pensez aussi à <code>df.memory_usage(deep=True)</code> pour mesurer avant d'optimiser au hasard.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Performance : vectoriser avant `apply` (et avant swifter)"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Speed up apply with swifter » propose de paralléliser <code>apply</code>. Avant d'ajouter une dépendance, vérifiez si l'opération existe en version <strong>vectorisée</strong> (<code>.str</code>, arithmétique de colonnes, <code>np.where</code>) : elle tourne en code compilé et écrase presque toujours <code>apply</code> ligne par ligne, sans bibliothèque supplémentaire :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "propre[\"ville_maj\"] = propre[\"ville\"].str.upper()       # vectorisé\nprint(propre[\"ville_maj\"].tolist())\n# ['LA SARRE', 'AMOS', 'LA SARRE', 'ROUYN-NORANDA', 'LA SARRE', 'AMOS', 'NORMÉTAL']"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>apply</code> garde sa place pour une vraie logique métier ligne par ligne impossible à vectoriser; swifter (ou le parallélisme en général) ne vaut le coup que mesuré, sur de gros volumes, et en sachant que le gain dépend de la machine et de la fonction — l'affiche elle-même le note (« may use faster execution path depending on environment »).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Séries temporelles : `resample` et `rolling`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec une colonne date typée en index, <code>resample</code> regroupe par période et <code>rolling</code> calcule une moyenne mobile :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "par_periode = (propre.set_index(\"date\").sort_index()\n               .resample(\"2D\")[\"montant\"].sum().round(2))\nprint(par_periode.to_string())\nprint(\"moyenne mobile (2 périodes) :\")\nprint(par_periode.rolling(2).mean().round(2).to_string())\n# date\n# 2026-12-01    3661.25\n# 2026-12-03    1315.40\n# 2026-12-05    3165.95\n# Freq: 2D\n# moyenne mobile (2 périodes) :\n# date\n# 2026-12-01       NaN\n# 2026-12-03    2488.32\n# 2026-12-05    2240.68\n# Freq: 2D"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le premier <code>NaN</code> est normal : une moyenne sur 2 périodes n'existe pas encore à la première. <code>shift</code> décale les valeurs (comparer à la période précédente), <code>df[\"date\"].dt.strftime(\"%Y-%m-%d\")</code> reformate pour l'affichage — seulement à la toute fin, jamais comme format de travail.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Profilage automatique : ydata-profiling, avec prudence"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « Auto-generate a data profiling report » utilise <code>ydata-profiling</code> : un <code>ProfileReport(df).to_file(\"report.html\")</code> produit un rapport HTML interactif (distributions, corrélations, valeurs manquantes). C'est pratique pour découvrir un jeu de données inconnu, mais : c'est une grosse dépendance, lente sur les gros tableaux, et le rapport contient vos données — ne le partagez pas tel quel s'il s'agit de données personnelles ou financières. Pour le quotidien, <code>info()</code>, <code>describe()</code> et <code>value_counts()</code> répondent à la plupart des questions sans rien installer de plus. (Non exécuté ici : dépendance lourde, et le rapport visuel ne se vérifie pas en texte.)</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Valider les colonnes attendues dès l'entrée; échouer tôt avec un message clair.</li><li>Typer explicitement : <code>to_datetime</code>/<code>to_numeric</code> avec <code>errors=\"coerce\"</code>, puis compter et journaliser les lignes rejetées — montants québécois (virgule, espaces, <code>$</code>) nettoyés avant conversion.</li><li><code>loc</code> + masque booléen pour filtrer; <code>groupby(...).agg(...)</code> nommé pour regrouper; <code>pivot_table</code>/<code>melt</code> pour croiser et dépivoter.</li><li><code>merge(..., how=..., validate=...)</code> : la validation de cardinalité attrape les doublons qui faussent les rapports.</li><li><code>df.append</code> n'existe plus : <code>pd.concat</code>, une seule fois après accumulation en liste.</li><li>Pas d'affectation en chaîne (<code>SettingWithCopy</code>) : <code>loc</code> en une étape, <code>.copy()</code> explicite; éviter <code>inplace=True</code>, préférer la réaffectation.</li><li><code>category</code> pour les colonnes texte à valeurs répétées; mesurer avec <code>memory_usage(deep=True)</code> avant/après.</li><li>Vectoriser (<code>.str</code>, colonnes) avant <code>apply</code>, et mesurer avant d'ajouter swifter ou un profilage automatique.</li><li>API à jour : <code>df.ffill()</code> plutôt que <code>fillna(method=...)</code>, fréquence <code>\"ME\"</code> plutôt que <code>\"M\"</code>.</li><li>Fichiers CSV/Excel : voir python-csv-excel. SQL analytique sur fichiers : voir python-duckdb-analytique.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -14103,6 +15008,184 @@
    {
     "type": "html",
     "html": "<ul><li><code>sqlite3</code> est déjà dans Python : <code>connect</code>, <code>execute</code>, <code>commit</code>, <code>close</code>.</li><li><strong>Toujours des <code>?</code></strong> pour les valeurs extérieures; jamais de f-string dans du SQL.</li><li><code>row_factory = sqlite3.Row</code> pour lire les colonnes par leur nom.</li><li><code>with conn:</code> pour les écritures qui doivent réussir ensemble — et il ne ferme pas la connexion.</li><li>Doublons : <code>GROUP BY</code> + <code>HAVING COUNT(*) &gt; 1</code> pour les voir, <code>ROW_NUMBER()</code> pour les nettoyer, <code>UNIQUE</code> pour les empêcher.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-structures-donnees-pieges",
+  "titre": "Python : structures de données, les pièges des aide-mémoire",
+  "resume": "Les aide-mémoire de structures de données listent des centaines de méthodes sans dire lesquelles mordent : un « tuple » dessiné avec des accolades (c'est un ensemble), `bool` écrit « Boll », `[[]] * 3` qui partage la même liste, `dict.fromkeys` avec valeur mutable, copie superficielle contre profonde, `{}` qui est un dictionnaire, `remove` contre `discard`, piles/files/tas et graphe en dictionnaire d'adjacence, nettoyage de chaînes (`strip`, `removeprefix`, `partition`, `find`/`index`), `isdigit` qui accepte « ² » que `int()` refuse, formatage à la québécoise, et clés hachables.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "structures-de-donnees",
+   "types",
+   "copies",
+   "ensembles",
+   "chaines",
+   "deque",
+   "graphe"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Les aide-mémoire « Python Data Structure » alignent des centaines de lignes : listes, dictionnaires, ensembles, tuples, chaînes, tout y est. Le problème n'est pas ce qu'ils montrent, c'est ce qu'ils taisent — les pièges, et parfois de franches erreurs. Voici le tri : ce qui est faux, ce qui mord, et comment faire autrement. Les bases (créer une liste, parcourir un dictionnaire) sont dans les articles précédents; ici, on parle des cas qui surprennent."
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord, les erreurs des diagrammes"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un diagramme des « types de données » de ce lot écrit <strong>« Boll »</strong> pour <code>bool</code>, « hight » pour height, et dessine son tuple <code>{3, 4.5, 'b'}</code> avec des <strong>accolades</strong> : en Python, c'est un ensemble, pas un tuple. Il oublie aussi <code>None</code> et <code>bytes</code>, pourtant partout. Vérifions plutôt que croire :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "exemples = {\n    \"int\": 50, \"float\": 1.7, \"complex\": 1 + 3j, \"bool\": True,\n    \"str\": \"La Sarre\", \"list\": [2, \"a\", 7], \"tuple\": (3, 4.5, \"b\"),\n    \"set\": {2, 4, 6}, \"dict\": {1: \"a\", 2: \"b\"},\n    \"NoneType\": None, \"bytes\": \"café\".encode(\"utf-8\"),\n}\nfor nom_attendu, valeur in exemples.items():\n    print(f\"{nom_attendu:<9} -> type réel : {type(valeur).__name__}\")\n\nprint(\"{3, 4.5, 'b'} est un :\", type({3, 4.5, \"b\"}).__name__)\nprint(\"(3, 4.5, 'b') est un :\", type((3, 4.5, \"b\")).__name__)\nprint(\"(42) :\", type((42)).__name__, \"| (42,) :\", type((42,)).__name__)\nprint(\"bool est un int ?\", isinstance(True, int), \"| True + True =\", True + True)\n# int       -> type réel : int\n# float     -> type réel : float\n# complex   -> type réel : complex\n# bool      -> type réel : bool\n# str       -> type réel : str\n# list      -> type réel : list\n# tuple     -> type réel : tuple\n# set       -> type réel : set\n# dict      -> type réel : dict\n# NoneType  -> type réel : NoneType\n# bytes     -> type réel : bytes\n# {3, 4.5, 'b'} est un : set\n# (3, 4.5, 'b') est un : tuple\n# (42) : int | (42,) : tuple\n# bool est un int ? True | True + True = 2"
+   },
+   {
+    "type": "html",
+    "html": "<p>À retenir : ce sont les <strong>virgules</strong> qui font le tuple, pas les parenthèses — <code>(42)</code> est un simple entier entre parenthèses, <code>(42,)</code> est un tuple d'un élément. Et <code>bool</code> hérite de <code>int</code> : <code>True</code> vaut 1 dans un calcul, ce qui surprend quand des données mélangent cases à cocher et mesures.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège n° 1 : multiplier une liste mutable"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'aide-mémoire montre <code>repeated = [0] <em> 5</code> sans avertissement. Avec des entiers, aucun danger. Avec des listes, <code>[[]] </em> 3</code> crée trois références vers <strong>la même</strong> liste : ajouter un colis à la première rangée le met partout. Même piège avec <code>dict.fromkeys</code> et une valeur mutable :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# [0] * 5 : sans danger, les entiers sont immuables\ncompteurs = [0] * 5\ncompteurs[0] = 9\nprint(\"compteurs :\", compteurs)\n\n# [[]] * 3 : DANGER, trois références vers LA MÊME liste\ngrille = [[]] * 3\ngrille[0].append(\"colis\")\nprint(\"grille piégée :\", grille)\n\n# La bonne façon : une compréhension crée une liste par rangée\ngrille = [[] for _ in range(3)]\ngrille[0].append(\"colis\")\nprint(\"grille correcte :\", grille)\n\n# Même piège avec dict.fromkeys et une valeur mutable\npar_route = dict.fromkeys([\"Nord\", \"Taschereau\"], [])\npar_route[\"Nord\"].append(\"colis\")\nprint(\"fromkeys piégé :\", par_route)\npar_route = {route: [] for route in [\"Nord\", \"Taschereau\"]}\npar_route[\"Nord\"].append(\"colis\")\nprint(\"fromkeys corrigé :\", par_route)\n# compteurs : [9, 0, 0, 0, 0]\n# grille piégée : [['colis'], ['colis'], ['colis']]\n# grille correcte : [['colis'], [], []]\n# fromkeys piégé : {'Nord': ['colis'], 'Taschereau': ['colis']}\n# fromkeys corrigé : {'Nord': ['colis'], 'Taschereau': []}"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle : <code>*</code> et <code>fromkeys</code> <strong>partagent</strong> l'objet, ils ne le copient pas. Dès que la valeur est mutable (liste, dictionnaire, ensemble), passez par une compréhension qui crée un objet neuf à chaque tour.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Copie superficielle contre copie profonde"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'aide-mémoire liste <code>copy()</code>, <code>copy.copy()</code> et <code>copy.deepcopy()</code> côte à côte, sans dire la différence. Une copie superficielle copie le contenant, pas le contenu : les listes imbriquées restent partagées avec l'original. La copie profonde duplique tout, récursivement :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import copy\n\noriginal = {\"Nord\": [\"La Sarre\", \"Dupuy\"], \"Taschereau\": [\"Macamic\"]}\ncopie_superficielle = original.copy()\ncopie_superficielle[\"Nord\"].append(\"Clerval\")\nprint(\"original après copie superficielle :\", original)\n\noriginal = {\"Nord\": [\"La Sarre\", \"Dupuy\"], \"Taschereau\": [\"Macamic\"]}\ncopie_profonde = copy.deepcopy(original)\ncopie_profonde[\"Nord\"].append(\"Clerval\")\nprint(\"original après copie profonde      :\", original)\n# original après copie superficielle : {'Nord': ['La Sarre', 'Dupuy', 'Clerval'], 'Taschereau': ['Macamic']}\n# original après copie profonde      : {'Nord': ['La Sarre', 'Dupuy'], 'Taschereau': ['Macamic']}"
+   },
+   {
+    "type": "html",
+    "html": "<p>La copie superficielle suffit si vous ne touchez qu'au premier niveau (ajouter une clé, remplacer une valeur). Dès que vous modifiez une structure imbriquée, il faut <code>deepcopy</code> — ou reconstruire proprement avec des compréhensions.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ensembles et dictionnaires : les petits pièges"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>{}</code> est un dictionnaire vide, pas un ensemble — l'ensemble vide s'écrit <code>set()</code>. Sur un ensemble, <code>remove()</code> plante si l'élément est absent, <code>discard()</code> se tait : choisissez selon que l'absence est une erreur ou non. Et l'ordre d'un ensemble n'est pas garanti : triez pour afficher.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Côté dictionnaires, <code>popitem()</code> retire la <strong>dernière</strong> paire insérée (pas au hasard, contrairement à ce que de vieux aide-mémoire laissent croire). Quant à <code>OrderedDict</code>, il n'est pas mort : les <code>dict</code> gardent l'ordre d'insertion depuis Python 3.7, mais seul <code>OrderedDict</code> sait <code>move_to_end()</code> — utile pour un cache « moins récemment utilisé » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "vide = {}\nprint(\"{} est un :\", type(vide).__name__, \"| ensemble vide :\", type(set()).__name__)\n\nvilles = {\"La Sarre\", \"Amos\", \"La Sarre\", \"Dupuy\"}\nvilles.discard(\"Rouyn-Noranda\")   # absent : silence, pas d'erreur\nprint(\"villes triées pour l'affichage :\", sorted(villes))\ntry:\n    villes.remove(\"Rouyn-Noranda\")  # absent : KeyError\nexcept KeyError:\n    print(\"remove() sur un absent lève KeyError, discard() non\")\n\n# popitem() retire la DERNIÈRE paire insérée (LIFO), pas au hasard\ninventaire = {\"café\": 2, \"pain\": 1, \"lait\": 3}\nprint(\"popitem :\", inventaire.popitem(), \"| reste :\", inventaire)\n\nfrom collections import OrderedDict\nfile_attente = OrderedDict([(\"premier\", 1), (\"deuxième\", 2), (\"troisième\", 3)])\nfile_attente.move_to_end(\"premier\")   # ce que dict ne sait pas faire\nprint(\"après move_to_end :\", list(file_attente))\n# {} est un : dict | ensemble vide : set\n# villes triées pour l'affichage : ['Amos', 'Dupuy', 'La Sarre']\n# remove() sur un absent lève KeyError, discard() non\n# popitem : ('lait', 3) | reste : {'café': 2, 'pain': 1}\n# après move_to_end : ['deuxième', 'troisième', 'premier']"
+   },
+   {
+    "type": "h2",
+    "texte": "« Structures définies par l'utilisateur » : en vrai, la bibliothèque standard"
+   },
+   {
+    "type": "p",
+    "texte": "Un autre diagramme oppose les structures « intégrées » (list, dict, tuple, set) aux « définies par l'utilisateur » (pile, file, arbre, liste chaînée, graphe, table de hachage), comme s'il fallait tout coder soi-même. En pratique :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Table de hachage</strong> : c'est le <code>dict</code>, déjà là. Rien à coder.</li><li><strong>Pile</strong> (dernier entré, premier sorti) : une simple <code>list</code> avec <code>append</code>/<code>pop</code>.</li><li><strong>File</strong> (premier entré, premier sorti) : <code>collections.deque</code> avec <code>popleft()</code>. Évitez <code>list.pop(0)</code> : il décale tous les éléments, lent dès que la file grandit.</li><li><strong>File de priorité</strong> : <code>heapq</code>, le plus petit élément sort d'abord.</li><li><strong>Arbre et graphe</strong> : un dictionnaire de voisins (adjacence) suffit pour la plupart des usages; la liste chaînée, elle, ne sert presque jamais en Python.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import deque\nimport heapq\n\npile = []                       # pile (LIFO) : une simple liste suffit\npile.append(\"boîte du bas\"); pile.append(\"boîte du haut\")\nprint(\"pile, on retire :\", pile.pop())\n\nfile = deque()                  # file (FIFO) : deque, pas list.pop(0)\nfile.append(\"premier arrivé\"); file.append(\"deuxième arrivé\")\nprint(\"file, on sert   :\", file.popleft())\n\npriorites = []                  # file de priorité : heapq, plus petit = d'abord\nheapq.heappush(priorites, (2, \"colis ordinaire\"))\nheapq.heappush(priorites, (1, \"colis urgent\"))\nprint(\"priorité, on sert :\", heapq.heappop(priorites))\n# pile, on retire : boîte du haut\n# file, on sert   : premier arrivé\n# priorité, on sert : (1, 'colis urgent')"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et le graphe, avec un parcours en largeur — la combinaison dictionnaire + ensemble des visités + <code>deque</code> est le patron à connaître (routes fictives entre villages) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Graphe = dictionnaire d'adjacence (routes fictives entre villages)\nvoisins = {\n    \"La Sarre\": [\"Dupuy\", \"Macamic\"],\n    \"Dupuy\": [\"La Sarre\", \"Clerval\"],\n    \"Macamic\": [\"La Sarre\"],\n    \"Clerval\": [\"Dupuy\"],\n}\n\ndef parcours_largeur(depart):\n    visites, ordre = {depart}, []\n    a_visiter = deque([depart])\n    while a_visiter:\n        ville = a_visiter.popleft()\n        ordre.append(ville)\n        for voisine in voisins.get(ville, []):\n            if voisine not in visites:\n                visites.add(voisine)\n                a_visiter.append(voisine)\n    return ordre\n\nprint(\"parcours depuis La Sarre :\", parcours_largeur(\"La Sarre\"))\nprint(\"table de hachage = dict :\", {\"Nord\": 191}.get(\"Nord\"))\n# parcours depuis La Sarre : ['La Sarre', 'Dupuy', 'Macamic', 'Clerval']\n# table de hachage = dict : 191"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'ensemble <code>visites</code> est ce qui empêche de tourner en rond quand le graphe contient des cycles — ici, La Sarre et Dupuy se renvoient l'un à l'autre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Chaînes : nettoyer sans se tromper d'outil"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux pages de l'aide-mémoire listent les méthodes de chaînes. Celles qui servent au nettoyage quotidien : <code>strip</code> (espaces aux extrémités), <code>removeprefix</code>/<code>removesuffix</code> (Python 3.9+), <code>partition</code> (couper en trois au premier séparateur), <code>split</code>. Le piège : <code>strip(\"!\")</code> retire un <strong>ensemble de caractères</strong>, pas un préfixe exact — pour un préfixe, c'est <code>removeprefix</code>. Et <code>find</code> retourne -1 si absent, pendant que <code>index</code> lève une erreur :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "texte = \"  Route Nord : La Sarre, Dupuy, Clerval  \"\npropre = texte.strip()\nprint(\"strip :\", repr(propre))\nprint(\"removeprefix :\", propre.removeprefix(\"Route Nord : \"))\navant, sep, apres = propre.partition(\":\")\nprint(\"partition :\", repr(avant.strip()), \"|\", repr(apres.strip()))\nprint(\"split :\", [v.strip() for v in apres.split(\",\")])\n\n# strip(\"!\") retire un ENSEMBLE de caractères, pas un préfixe exact\nprint(\"strip('!') :\", \"!!bonjour!!\".strip(\"!\"))\nprint(\"removeprefix('!!') :\", \"!!bonjour!!\".removeprefix(\"!!\"))\n\nprint(\"find absent :\", \"La Sarre\".find(\"Amos\"))\ntry:\n    \"La Sarre\".index(\"Amos\")\nexcept ValueError:\n    print(\"index() absent lève ValueError, find() retourne -1\")\n# strip : 'Route Nord : La Sarre, Dupuy, Clerval'\n# removeprefix : La Sarre, Dupuy, Clerval\n# partition : 'Route Nord' | 'La Sarre, Dupuy, Clerval'\n# split : ['La Sarre', 'Dupuy', 'Clerval']\n# strip('!') : bonjour\n# removeprefix('!!') : bonjour!!\n# find absent : -1\n# index() absent lève ValueError, find() retourne -1"
+   },
+   {
+    "type": "h2",
+    "texte": "`isdigit` ne veut pas dire « convertible en nombre »"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'aide-mémoire enchaîne <code>isdigit</code>, <code>isdecimal</code>, <code>isnumeric</code> sans les distinguer. Or ils acceptent de plus en plus large — et <code>int()</code> n'accepte pas tout ce que <code>isdigit()</code> laisse passer. Valider avec <code>isdigit()</code> puis convertir est un plantage en attente; essayez plutôt la conversion dans un <code>try</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for texte in [\"42\", \"²\", \"½\", \"٤٢\"]:\n    print(repr(texte), \"| isdecimal :\", texte.isdecimal(),\n          \"| isdigit :\", texte.isdigit(), \"| isnumeric :\", texte.isnumeric())\n\nprint(\"int('٤٢') :\", int(\"٤٢\"))   # chiffres arabes : acceptés par int()\ntry:\n    int(\"²\")\nexcept ValueError:\n    print(\"int('²') plante malgré isdigit() == True\")\n\nmontant = 1234.5\nprint(f\"montant formaté : {montant:,.2f} $\".replace(\",\", \" \").replace(\".\", \",\"))\nprint(\"code de route :\", \"7\".zfill(3), \"| pourcentage :\", f\"{0.12345:.1%}\")\n# '42' | isdecimal : True | isdigit : True | isnumeric : True\n# '²' | isdecimal : False | isdigit : True | isnumeric : True\n# '½' | isdecimal : False | isdigit : False | isnumeric : True\n# '٤٢' | isdecimal : True | isdigit : True | isnumeric : True\n# int('٤٢') : 42\n# int('²') plante malgré isdigit() == True\n# montant formaté : 1 234,50 $\n# code de route : 007 | pourcentage : 12.3%"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le formatage mérite son mot : l'aide-mémoire montre l'ancien <code>\"...\".format(...)</code>, toujours valide, mais les f-strings font la même chose en plus lisible, avec le même mini-langage (<code>:,.2f</code>, <code>:.1%</code>, alignements). Le séparateur de milliers produit est la virgule anglaise; pour l'affichage québécois, on remplace comme ci-dessus — ou on utilise le module <code>locale</code>, plus propre mais plus capricieux selon la machine. Et <code>zfill(3)</code> complète un code à gauche avec des zéros : parfait pour des numéros de route ou de facture.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Clés hachables et tuple « immuable »"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dernière famille de pièges : seules les valeurs <strong>hachables</strong> (immuables, en pratique) peuvent être clés de dictionnaire ou membres d'un ensemble. Un tuple oui, une liste non. Et un tuple est immuable… mais si il contient une liste, cette liste peut changer :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "point = (\"La Sarre\", 191)          # tuple : utilisable comme clé\narrets = {point: \"départ fictif\"}\nprint(\"clé tuple :\", arrets[point])\n\ntry:\n    {[\"La Sarre\", 191]: \"départ\"}  # liste : non hachable\nexcept TypeError as e:\n    print(\"clé liste refusée :\", e)\n\n# Tuple immuable... mais son contenu mutable peut changer\nfige = (\"Nord\", [\"La Sarre\"])\nfige[1].append(\"Dupuy\")\nprint(\"tuple au contenu mutable :\", fige)\n# clé tuple : départ fictif\n# clé liste refusée : unhashable type: 'list'\n# tuple au contenu mutable : ('Nord', ['La Sarre', 'Dupuy'])"
+   },
+   {
+    "type": "p",
+    "texte": "Un tuple contenant une liste n'est d'ailleurs plus hachable lui non plus. Pour une clé composée fiable : tuple de chaînes, de nombres ou d'autres tuples."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Vérifier les diagrammes : « Boll », tuple en accolades — les affiches se trompent, <code>type()</code> tranche.</li><li>Ce sont les virgules qui font le tuple : <code>(42,)</code> oui, <code>(42)</code> non. <code>bool</code> hérite de <code>int</code>.</li><li><code>[[]] * 3</code> et <code>dict.fromkeys(..., [])</code> partagent le même objet mutable; compréhension pour créer neuf à chaque fois.</li><li>Copie superficielle = contenant seulement; <code>deepcopy</code> dès qu'on touche à l'imbriqué.</li><li><code>{}</code> est un dict, <code>set()</code> l'ensemble vide; <code>discard</code> se tait, <code>remove</code> plante; trier un ensemble avant d'afficher.</li><li><code>popitem()</code> retire le dernier inséré; <code>OrderedDict.move_to_end()</code> reste unique.</li><li>Pile = <code>list</code>, file = <code>deque</code>, priorité = <code>heapq</code>, graphe = dict d'adjacence + ensemble des visités; la table de hachage, c'est déjà le <code>dict</code>.</li><li><code>strip(caractères)</code> n'est pas <code>removeprefix(texte)</code>; <code>find</code> → -1, <code>index</code> → erreur.</li><li><code>isdigit()</code> accepte « ² » que <code>int()</code> refuse : valider par <code>try</code>, pas par <code>isdigit</code>.</li><li>Clés de dict : hachables seulement; un tuple au contenu mutable n'est ni figé ni hachable.</li></ul>"
    }
   ],
   "source": "mon-blog"
