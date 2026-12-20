@@ -7979,6 +7979,107 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-idees-projets-par-niveau",
+  "titre": "Python : 60 idées de projets triées par niveau, et celles à aborder avec prudence",
+  "resume": "Les affiches « 60 Python Project Ideas » circulent partout, en double et sans avertissement. Voici la liste dédoublonnée, recalibrée honnêtement par niveau, avec ce qu'on apprend dans chaque famille — et les sujets sensibles (scraping, mots de passe, trading, biométrie) à cadrer avant de coder.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "projets",
+   "idées",
+   "débutant",
+   "parcours",
+   "apprentissage",
+   "sécurité"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Deux affiches presque identiques promettent « 60 idées de projets Python » : 20 débutant, 20 intermédiaire, 20 avancé. En les comparant, environ 57 idées sur 60 se recouvrent. Pire : certains niveaux sont mal calibrés — une application météo avec clé API n'est pas un projet débutant, et un calculateur d'IMC n'est pas intermédiaire. Et aucun avertissement n'accompagne les sujets sensibles."
+   },
+   {
+    "type": "p",
+    "texte": "Voici la liste fusionnée, dédoublonnée et recalibrée. Le but n'est pas de tout faire : c'est de choisir le prochain projet, celui qui apprend une chose nouvelle sans exiger trois autres."
+   },
+   {
+    "type": "h2",
+    "texte": "Débutant : console, fichiers, aucun service externe"
+   },
+   {
+    "type": "p",
+    "texte": "Le bon projet débutant tient en un fichier, n'a besoin d'aucune clé API et se termine en une soirée."
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Calculatrice, convertisseur</strong> (devises à taux fixe d'abord) : fonctions, validation de saisie.</li><li><strong>Jeux console</strong> : devinette de nombre, pierre-papier-ciseaux, lanceur de dés, pendu, jeu textuel. Boucles, hasard, état de partie. C'est le sujet de l'article sur les jeux console de cette série.</li><li><strong>Liste de tâches</strong> avec sauvegarde dans un fichier JSON : le premier vrai projet « données qui survivent ».</li><li><strong>Réveil/minuteur</strong>, <strong>renommage de fichiers en mode simulation d'abord</strong> : le <code>dry-run</code> avant tout geste destructeur.</li><li><strong>Générateur de mots de passe</strong> : avec le module <code>secrets</code>, jamais <code>random</code> (voir l'article sur le module secrets).</li><li><strong>Cartes mémoire / quiz</strong> en console : dictionnaires et score.</li><li><strong>Hello World Tkinter</strong>, puis une petite fenêtre utile, par exemple la carte de visite QR de cette série.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Classés « débutant » à tort dans les affiches : application Flask, web scraper, téléchargeur d'images, raccourcisseur d'URL, météo et devises en direct. Tous demandent HTTP, gestion d'erreurs et souvent une clé API : ce sont de bons <strong>deuxièmes</strong> projets.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Intermédiaire : une bibliothèque, une vraie structure"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Web</strong> : portfolio, blog simple, API REST Flask/FastAPI, application avec base de données. Une progression, pas quatre projets séparés.</li><li><strong>Jeux</strong> : Snake, tic-tac-toe avec IA (minimax), RPG textuel, quiz avec interface graphique.</li><li><strong>Utilitaires</strong> : organisateur de fichiers prudent, livre de recettes, suivi de dépenses, recommandation de livres, calculateur d'IMC soigné (seuils sans trous, avertissement santé).</li><li><strong>Données</strong> : visualisation matplotlib, carte interactive folium, suivi de prix en <strong>lecture seule</strong> sur données publiques.</li><li><strong>Chat</strong> : d'abord le chatbot à règles, ensuite seulement le chat réseau.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux idées intermédiaires des affiches demandent un cadre sérieux avant la première ligne : le <strong>gestionnaire de mots de passe</strong> (coffre chiffré avec chiffrement authentifié, jamais de clair ; sinon, utiliser un gestionnaire existant et étudier comment il fonctionne) et le <strong>scraping Selenium</strong> (outil de test de ses propres pages, pas de contournement de connexion ou de captcha).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avancé : des domaines, pas des week-ends"
+   },
+   {
+    "type": "p",
+    "texte": "Prédiction boursière, voiture autonome, réalité augmentée, surveillance de santé, détection d'objets, reconnaissance faciale ou gestuelle, assistant vocal, blockchain, e-commerce avec paiement, maison intelligente, pipeline Airflow, tableau de bord social, chat temps réel, recommandation musicale par ML, réseau de neurones « from scratch », classification NLP."
+   },
+   {
+    "type": "p",
+    "texte": "Ce sont de vrais domaines. La version honnête et faisable : un prototype réduit, hors ligne, sur données publiques ou simulées. Trois règles :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Finance</strong> : lecture seule, données publiques, aucune clé d'échange dans le code, aucune promesse de rendement. Un bot de trading n'est pas un exercice.</li><li><strong>Biométrie et santé</strong> : consentement des personnes filmées ou enregistrées, conservation minimale des données. Au Québec, la Loi 25 encadre les renseignements personnels et biométriques.</li><li><strong>Paiement</strong> : ne jamais traiter soi-même des numéros de carte ; passer par un prestataire de paiement.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Et partout où une clé API apparaît (météo, devises, cartes, bourse) : clé dans une variable d'environnement, jamais dans le code ni dans Git."
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir son prochain projet"
+   },
+   {
+    "type": "p",
+    "texte": "Un petit programme pour transformer la liste en décision. Il ne remplace pas le goût, il évite le projet trop gros :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "projets = [\n    # nom, niveau (1 débutant, 2 intermédiaire, 3 avancé), heures estimées, prudence\n    (\"Jeux console\", 1, 3, \"\"),\n    (\"Liste de tâches JSON\", 1, 4, \"\"),\n    (\"Carte de visite QR\", 1, 3, \"coordonnées en clair dans le QR\"),\n    (\"API REST Flask\", 2, 10, \"authentification à prévoir\"),\n    (\"Scraping de données publiques\", 2, 6, \"robots.txt, conditions du site, débit\"),\n    (\"Gestionnaire de mots de passe\", 2, 20, \"chiffrement authentifié ou rien\"),\n    (\"Bot de trading\", 3, 40, \"argent réel : à ne pas faire en exercice\"),\n    (\"Reconnaissance faciale\", 3, 30, \"consentement et Loi 25\"),\n]\n\ndef choisir(niveau_max, heures_max):\n    return [nom for nom, niveau, heures, _ in projets\n            if niveau <= niveau_max and heures <= heures_max]\n\nprint(choisir(niveau_max=1, heures_max=4))\n# ['Jeux console', 'Liste de tâches JSON', 'Carte de visite QR']\n\nfor nom, niveau, heures, prudence in projets:\n    if prudence:\n        print(f\"{nom} : {prudence}\")\n# Carte de visite QR : coordonnées en clair dans le QR\n# API REST Flask : authentification à prévoir\n# Scraping de données publiques : robots.txt, conditions du site, débit\n# Gestionnaire de mots de passe : chiffrement authentifié ou rien\n# Bot de trading : argent réel : à ne pas faire en exercice\n# Reconnaissance faciale : consentement et Loi 25"
+   },
+   {
+    "type": "h2",
+    "texte": "Le parcours que je recommande"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>Mini-programmes d'entraînement (les deux articles suivants) : saisie validée, conditions, boucles, fonctions.</li><li>Un jeu console complet, puis la liste de tâches JSON.</li><li>Une petite fenêtre Tkinter utile.</li><li>Un premier projet web ou données, avec une seule bibliothèque nouvelle.</li><li>Ensuite seulement, un sujet « avancé » en version réduite et cadrée.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Un projet terminé et compris vaut mieux que dix commencés. C'est aussi comme ça qu'un portfolio se construit : chaque projet fini devient une preuve."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-analyse-donnees-sans-pandas",
   "titre": "Python : analyser de petites données sans pandas",
   "resume": "Avant pandas, Python sait déjà analyser de petites données : `len`, `sum`, `min`/`max` avec clé, `sorted`, `zip(strict=True)`, compréhensions plutôt que `map`/`filter`, nettoyage de valeurs mixtes avec `isinstance` (attention, `bool` est un `int`), comptage avec `Counter`, totaux par catégorie avec `defaultdict`, budgets fusionnés avec `|`, et les pièges de `get` en chaîne et de l'inversion de dictionnaire. Exemples sur températures et dépenses entièrement fictives.",
@@ -8913,6 +9014,101 @@
    {
     "type": "html",
     "html": "<p>Cache, imports paresseux, générateurs, ensembles : chaque technique échange de la mémoire ou de la complexité contre du temps. Le réflexe de senior, c'est de mesurer d'abord — <code>cache_info</code>, <code>-X importtime</code>, un chronomètre — et de n'optimiser que ce qui coûte réellement.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-carte-visite-qr-vcard",
+  "titre": "Python : carte de visite numérique avec QR code et vCard, en Tkinter",
+  "resume": "Le projet « digital business card » des affiches, réécrit au complet : champs validés, vraie vCard que le téléphone importe comme contact au lieu de texte libre, génération qrcode, affichage Pillow sans perdre l'image, données fictives — et ce qu'un QR de coordonnées révèle à quiconque le photographie.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "tkinter",
+   "qrcode",
+   "vcard",
+   "interface graphique",
+   "projet",
+   "vie privée"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Une affiche qui circule montre une « carte de visite numérique » : une fenêtre Tkinter, quatre champs (nom, téléphone, courriel, entreprise), un bouton, un QR code. L'idée est bonne, l'exécution a trois défauts : le code montré est incomplet, aucune validation, et surtout le QR contient du <strong>texte libre</strong> — un téléphone l'affiche, mais ne peut pas l'importer comme contact. Le format fait pour ça existe : la <strong>vCard</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Voici le projet réécrit au complet, avec des données entièrement fictives. Installation : <code>pip install qrcode pillow</code>. Tkinter fait partie de la bibliothèque standard.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord le cœur : construire une vCard valide"
+   },
+   {
+    "type": "p",
+    "texte": "La logique se teste sans fenêtre. Une vCard 3.0 minimale, avec échappement des caractères spéciaux (virgules, points-virgules, retours de ligne) :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def echapper_vcard(texte):\n    return (texte.replace(\"\\\\\", \"\\\\\\\\\")\n                 .replace(\",\", \"\\\\,\")\n                 .replace(\";\", \"\\\\;\")\n                 .replace(\"\\n\", \"\\\\n\"))\n\ndef construire_vcard(nom, telephone, courriel, entreprise=\"\"):\n    nom = nom.strip()\n    telephone = telephone.strip()\n    courriel = courriel.strip()\n    if not nom:\n        raise ValueError(\"le nom est requis\")\n    if telephone and not all(c.isdigit() or c in \"+()-. \" for c in telephone):\n        raise ValueError(\"téléphone : chiffres et +()-. seulement\")\n    if courriel and (\"@\" not in courriel or \" \" in courriel):\n        raise ValueError(\"courriel invalide\")\n    lignes = [\n        \"BEGIN:VCARD\",\n        \"VERSION:3.0\",\n        f\"FN:{echapper_vcard(nom)}\",\n    ]\n    if entreprise.strip():\n        lignes.append(f\"ORG:{echapper_vcard(entreprise.strip())}\")\n    if telephone:\n        lignes.append(f\"TEL;TYPE=CELL:{echapper_vcard(telephone)}\")\n    if courriel:\n        lignes.append(f\"EMAIL:{echapper_vcard(courriel)}\")\n    lignes.append(\"END:VCARD\")\n    return \"\\r\\n\".join(lignes)\n\ncarte = construire_vcard(\n    nom=\"Exemple Fictif\",\n    telephone=\"+1 819 555-0100\",\n    courriel=\"exemple@fictif.invalid\",\n    entreprise=\"Entreprise Fictive inc.\",\n)\nprint(carte)\n# BEGIN:VCARD\n# VERSION:3.0\n# FN:Exemple Fictif\n# ORG:Entreprise Fictive inc.\n# TEL;TYPE=CELL:+1 819 555-0100\n# EMAIL:exemple@fictif.invalid\n# END:VCARD"
+   },
+   {
+    "type": "html",
+    "html": "<p>Numéro en 555, domaine <code>.invalid</code> : des exemples qui ne peuvent appartenir à personne. C'est la règle pour tout exemple public de coordonnées.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Générer le QR"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import io\n\nimport qrcode\n\ndef generer_qr_png(texte):\n    \"\"\"Retourne les octets PNG du QR code, sans écrire de fichier.\"\"\"\n    image = qrcode.make(texte)\n    tampon = io.BytesIO()\n    image.save(tampon, format=\"PNG\")\n    return tampon.getvalue()\n\npng = generer_qr_png(carte)\nprint(\"PNG de\", len(png), \"octets, signature valide :\", png[:8] == b\"\\x89PNG\\r\\n\\x1a\\n\")"
+   },
+   {
+    "type": "p",
+    "texte": "Travailler en mémoire évite le défaut de l'affiche : un fichier de sortie au nom fixe qui écrase silencieusement le précédent. Si on veut enregistrer, on demande le nom à l'utilisateur."
+   },
+   {
+    "type": "h2",
+    "texte": "La fenêtre Tkinter, complète"
+   },
+   {
+    "type": "p",
+    "texte": "Le piège classique, présent dans l'affiche : l'image convertie pour l'affichage est gardée dans une variable locale ; sans référence durable, le ramasse-miettes la fait disparaître de l'écran. On l'attache au widget."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import tkinter as tk\nfrom tkinter import messagebox, ttk\n\nfrom PIL import Image, ImageTk\n\n\nclass CarteVisite(tk.Tk):\n    def __init__(self):\n        super().__init__()\n        self.title(\"Carte de visite numérique\")\n        self.champs = {}\n        for rangee, (cle, etiquette) in enumerate([\n            (\"nom\", \"Nom\"), (\"telephone\", \"Téléphone\"),\n            (\"courriel\", \"Courriel\"), (\"entreprise\", \"Entreprise\"),\n        ]):\n            ttk.Label(self, text=etiquette).grid(row=rangee, column=0, padx=8, pady=4, sticky=\"e\")\n            champ = ttk.Entry(self, width=36)\n            champ.grid(row=rangee, column=1, padx=8, pady=4)\n            self.champs[cle] = champ\n        ttk.Button(self, text=\"Générer le QR\", command=self.generer).grid(row=4, column=1, pady=8, sticky=\"e\")\n        self.etiquette_image = ttk.Label(self)\n        self.etiquette_image.grid(row=5, column=0, columnspan=2, padx=8, pady=8)\n\n    def generer(self):\n        valeurs = {cle: champ.get() for cle, champ in self.champs.items()}\n        try:\n            texte = construire_vcard(**valeurs)\n        except ValueError as erreur:\n            messagebox.showerror(\"Champ invalide\", str(erreur))\n            return\n        png = generer_qr_png(texte)\n        image = Image.open(io.BytesIO(png)).resize((260, 260), Image.NEAREST)\n        photo = ImageTk.PhotoImage(image)\n        self.etiquette_image.configure(image=photo)\n        self.etiquette_image.image = photo  # référence durable : sinon l'image disparaît\n\n\nif __name__ == \"__main__\":\n    CarteVisite().mainloop()"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>Image.NEAREST</code> garde les carrés du QR nets au redimensionnement : un QR flou se lit mal.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Vie privée : ce qu'un QR de carte révèle"
+   },
+   {
+    "type": "p",
+    "texte": "Un QR code n'est pas chiffré. Quiconque photographie votre carte — ou une capture d'écran qui circule — obtient nom, téléphone et courriel en clair, pour toujours. Avant de partager :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Ne mettez dans le QR que ce que vous accepteriez de voir affiché publiquement.</li><li>Une adresse courriel professionnelle ou un numéro de messagerie vaut mieux qu'un numéro personnel.</li><li>Ne publiez jamais une capture d'écran de l'application avec de vraies coordonnées remplies : c'est exactement ce que fait l'affiche d'origine, et c'est à ne pas reproduire.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Prolongements"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Bouton « Enregistrer le PNG » avec <code>filedialog.asksaveasfilename</code>.</li><li>Champs site web (<code>URL:</code>) et titre (<code>TITLE:</code>) dans la vCard.</li><li>Lire un QR existant avec <code>pyzbar</code> ou OpenCV, et vérifier qu'il s'importe bien comme contact sur votre téléphone — le vrai test du projet.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -13734,6 +13930,343 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-mini-programmes-premiers-pas",
+  "titre": "Python : mini-programmes d'entraînement, premiers pas, conversions et conditions",
+  "resume": "Les classiques des listes « 140 programmes de base » réécrits proprement : afficher, calculer, échanger deux variables, convertir kilomètres et températures sans artefact flottant, calendrier en français, signe, parité, année bissextile, bases binaire/octale/hexadécimale et code Unicode — avec la validation de saisie que les affiches oublient.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "exercices",
+   "débutant",
+   "input",
+   "conversions",
+   "conditions",
+   "calendrier",
+   "bases"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Les listes de « 140+ programmes Python de base » qui circulent en images contiennent en réalité, dans les pages qu'on peut lire, une quarantaine de micro-exercices console. Ils sont utiles pour s'entraîner, à condition de corriger ce qu'ils oublient presque tous : <strong>la validation de saisie</strong>. Taper une lettre là où un nombre est attendu fait planter <code>float(input(...))</code>. Voici ces classiques en version propre : petites fonctions testables, saisies protégées, affichages arrondis.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Les blocs se suivent, exécutez-les dans l'ordre."
+   },
+   {
+    "type": "h2",
+    "texte": "La fonction que les affiches oublient : lire un nombre"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def lire_nombre(invite, *, minimum=None):\n    \"\"\"Lit un nombre au clavier sans planter sur une saisie invalide.\"\"\"\n    while True:\n        texte = input(invite).strip().replace(\",\", \".\")  # virgule québécoise acceptée\n        try:\n            valeur = float(texte)\n        except ValueError:\n            print(\"Ce n'est pas un nombre, réessayez.\")\n            continue\n        if minimum is not None and valeur < minimum:\n            print(f\"La valeur doit être au moins {minimum}.\")\n            continue\n        return valeur"
+   },
+   {
+    "type": "p",
+    "texte": "Tout le reste de l'article suppose cette fonction. En démonstration, on appelle directement les fonctions de calcul, sans clavier."
+   },
+   {
+    "type": "h2",
+    "texte": "Calculer : addition, division, aire d'un triangle"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def diviser(a, b):\n    if b == 0:\n        raise ValueError(\"division par zéro\")\n    return a / b\n\ndef aire_triangle(base, hauteur):\n    if base <= 0 or hauteur <= 0:\n        raise ValueError(\"base et hauteur doivent être positives\")\n    return base * hauteur / 2\n\nprint(diviser(25, 5))          # 5.0\nprint(aire_triangle(10, 15))   # 75.0\ntry:\n    diviser(1, 0)\nexcept ValueError as erreur:\n    print(\"Erreur :\", erreur)\n# Erreur : division par zéro"
+   },
+   {
+    "type": "p",
+    "texte": "Lever une erreur claire vaut mieux qu'afficher un message et continuer avec une valeur fausse : l'appelant décide quoi faire."
+   },
+   {
+    "type": "h2",
+    "texte": "Échanger deux variables, et le piège des chaînes"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les listes enseignent l'échange deux fois : avec variable temporaire, puis sans. En Python, la forme idiomatique est le dépaquetage de tuple. Piège des affiches : saisies au clavier sans conversion, les valeurs restent des <strong>chaînes</strong> — échanger « 5 » et « 9 » ne prouve rien sur les nombres.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "a, b = 5, 9\na, b = b, a\nprint(a, b)  # 9 5\n\n# Ce que donne une saisie non convertie :\ntexte = \"5\"\nprint(type(texte), texte + texte)  # <class 'str'> 55"
+   },
+   {
+    "type": "h2",
+    "texte": "Conversions : l'artefact flottant à apprivoiser"
+   },
+   {
+    "type": "html",
+    "html": "<p>La conversion kilomètres → miles des affiches affiche <code>62.137100000000004</code> sans sourciller. Ce n'est pas une erreur de calcul, c'est la représentation binaire des flottants : on arrondit à l'affichage, jamais en silence dans le calcul.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def km_en_miles(km):\n    if km < 0:\n        raise ValueError(\"distance négative\")\n    return km * 0.621371192237334  # facteur exact : 1 / 1,609344\n\ndef celsius_en_fahrenheit(celsius):\n    if celsius < -273.15:\n        raise ValueError(\"sous le zéro absolu\")\n    return celsius * 9 / 5 + 32\n\nprint(f\"{km_en_miles(100):.2f} miles\")        # 62.14 miles\nprint(f\"{celsius_en_fahrenheit(-20):.1f} °F\")  # -4.0 °F\nprint(f\"{celsius_en_fahrenheit(30):.1f} °F\")   # 86.0 °F"
+   },
+   {
+    "type": "h2",
+    "texte": "Le calendrier d'un mois, en français"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>calendar.month</code> parle la langue de la locale du système, souvent l'anglais. Pour un affichage garanti en français, on nomme les mois soi-même et on valide les bornes — un mois 13 fait planter la version des affiches.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import calendar\n\nMOIS = [\"janvier\", \"février\", \"mars\", \"avril\", \"mai\", \"juin\",\n        \"juillet\", \"août\", \"septembre\", \"octobre\", \"novembre\", \"décembre\"]\n\ndef calendrier_mois(annee, mois):\n    if not 1 <= mois <= 12:\n        raise ValueError(\"mois entre 1 et 12\")\n    premier_jour, nb_jours = calendar.monthrange(annee, mois)  # lundi = 0\n    lignes = [f\"{MOIS[mois - 1]} {annee}\", \"lu ma me je ve sa di\"]\n    cases = [\"  \"] * premier_jour + [f\"{j:2d}\" for j in range(1, nb_jours + 1)]\n    for i in range(0, len(cases), 7):\n        lignes.append(\" \".join(cases[i:i + 7]))\n    return \"\\n\".join(lignes)\n\nprint(calendrier_mois(2026, 12))\n# décembre 2026\n# lu ma me je ve sa di\n#     1  2  3  4  5  6\n#  7  8  9 10 11 12 13\n# 14 15 16 17 18 19 20\n# 21 22 23 24 25 26 27\n# 28 29 30 31"
+   },
+   {
+    "type": "h2",
+    "texte": "Conditions : signe, parité, année bissextile"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def signe(nombre):\n    if nombre > 0:\n        return \"positif\"\n    if nombre < 0:\n        return \"négatif\"\n    return \"zéro\"\n\ndef est_pair(nombre):\n    return nombre % 2 == 0  # fonctionne aussi pour les négatifs\n\ndef est_bissextile(annee):\n    return annee % 4 == 0 and (annee % 100 != 0 or annee % 400 == 0)\n\nprint(signe(-3), signe(0), signe(7))        # négatif zéro positif\nprint(est_pair(-4), est_pair(7))            # True False\nprint(est_bissextile(2024), est_bissextile(1900), est_bissextile(2000))\n# True False True\nprint(calendar.isleap(2024))                # True — la bibliothèque le sait déjà"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle bissextile tient en une expression ; <code>calendar.isleap</code> la fournit toute faite. Écrire la version manuelle une fois pour comprendre, utiliser celle de la bibliothèque ensuite.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Bases et code d'un caractère"
+   },
+   {
+    "type": "html",
+    "html": "<p>Convertir en binaire, octal, hexadécimal : <code>bin</code>, <code>oct</code>, <code>hex</code> ajoutent les préfixes <code>0b</code>, <code>0o</code>, <code>0x</code> que les affiches n'expliquent jamais. Et <code>ord()</code> ne donne pas un « code ASCII » : il donne le point de code <strong>Unicode</strong>. L'ASCII strict, c'est 7 bits, 0 à 127 ; <code>é</code> vaut 233, hors ASCII.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nombre = 27\nprint(bin(nombre), oct(nombre), hex(nombre))      # 0b11011 0o33 0x1b\nprint(format(nombre, \"b\"), format(nombre, \"X\"))   # 11011 1B — sans préfixe\nprint(ord(\"P\"), ord(\"é\"), chr(80))                # 80 233 P"
+   },
+   {
+    "type": "h2",
+    "texte": "Maths appliquées : quadratique, IMC, logarithme"
+   },
+   {
+    "type": "p",
+    "texte": "Trois classiques où les affiches contiennent de vrais bogues."
+   },
+   {
+    "type": "html",
+    "html": "<p>L'équation quadratique ne vérifie pas <code>a != 0</code> alors que sa propre théorie l'exige. En Python, les racines complexes se manipulent directement, avec <code>j</code> et non <code>i</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import cmath\nimport math\n\ndef racines_quadratique(a, b, c):\n    if a == 0:\n        raise ValueError(\"a doit être non nul, sinon ce n'est pas quadratique\")\n    discriminant = b * b - 4 * a * c\n    racine = cmath.sqrt(discriminant)\n    return (-b - racine) / (2 * a), (-b + racine) / (2 * a)\n\nprint(racines_quadratique(1, 4, 8))   # ((-2-2j), (-2+2j))\nprint(racines_quadratique(1, -5, 6))  # ((2+0j), (3+0j))"
+   },
+   {
+    "type": "p",
+    "texte": "L'IMC des affiches a des seuils troués : un IMC de 24,95 ou de 25,0 tombe dans « obèse », et le seuil de surpoids est écrit 29,29 au lieu de 29,9. Les seuils propres sont 18,5, 25 et 30, sans trou. Et l'IMC reste un indicateur grossier, pas un diagnostic :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def categorie_imc(poids_kg, taille_m):\n    if poids_kg <= 0 or taille_m <= 0:\n        raise ValueError(\"poids et taille doivent être positifs\")\n    if taille_m > 3:\n        raise ValueError(\"taille en mètres, pas en centimètres\")\n    imc = poids_kg / taille_m ** 2\n    if imc < 18.5:\n        categorie = \"poids insuffisant\"\n    elif imc < 25:\n        categorie = \"poids normal\"\n    elif imc < 30:\n        categorie = \"surpoids\"\n    else:\n        categorie = \"obésité\"\n    return round(imc, 1), categorie\n\nprint(categorie_imc(70, 1.80))  # (21.6, 'poids normal')\nprint(categorie_imc(80, 1.80))  # (24.7, 'poids normal')"
+   },
+   {
+    "type": "p",
+    "texte": "Le logarithme naturel n'existe que pour les nombres strictement positifs, malgré le titre « de n'importe quel nombre » :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def logarithme_naturel(x):\n    if x <= 0:\n        raise ValueError(\"le logarithme exige un nombre strictement positif\")\n    return math.log(x)\n\nprint(f\"{logarithme_naturel(math.e):.4f}\")  # 1.0000\nprint(f\"{logarithme_naturel(10):.4f}\")      # 2.3026"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'on retient"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Valider la saisie une fois, dans une fonction réutilisée partout.</li><li>Séparer le calcul (fonction qui lève une erreur claire) de l'affichage (arrondi, unités, langue).</li><li>Connaître les raccourcis de la bibliothèque standard après avoir écrit la version manuelle : <code>calendar.isleap</code>, <code>format</code>, <code>cmath</code>.</li><li>Tester les cas limites : zéro, négatifs, bornes exactes des seuils.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "La suite — boucles, nombres premiers, factorielle, Fibonacci, Armstrong, PGCD/PPCM, calculatrice, récursion, listes et matrices — est dans l'article suivant."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-mini-programmes-boucles-recursion",
+  "titre": "Python : mini-programmes, boucles, nombres premiers, récursion, listes et matrices",
+  "resume": "La suite des classiques d'entraînement, bogues corrigés : primalité qui ne déclare plus 1, 0 et les négatifs premiers, factorielle et Fibonacci en boucle puis en récursion avec mémoïsation, Armstrong, PGCD/PPCM sans force brute, calculatrice qui gère la division par zéro, rotation et monotonie de listes, matrices validées.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "exercices",
+   "boucles",
+   "nombres premiers",
+   "fibonacci",
+   "récursion",
+   "listes",
+   "matrices"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Suite des mini-programmes d'entraînement : les boucles et tout ce qui s'y rattache. C'est ici que les listes d'exercices contiennent leurs bogues les plus instructifs — notamment un test de primalité qui déclare 1, 0 et les nombres négatifs « premiers ». Chaque programme est réécrit en fonction testable, cas limites compris. Les blocs se suivent."
+   },
+   {
+    "type": "h2",
+    "texte": "Nombre premier : le bogue à connaître"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le programme des affiches affiche pour 1 « n'est pas premier » <strong>puis</strong> « est premier » : le second test s'exécute quand même. Pour 0 et les négatifs, il conclut aussi « premier ». La version propre traite les cas limites d'abord, et ne teste les diviseurs que jusqu'à la racine carrée :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import math\n\ndef est_premier(nombre):\n    if nombre < 2:\n        return False\n    if nombre % 2 == 0:\n        return nombre == 2\n    for diviseur in range(3, math.isqrt(nombre) + 1, 2):\n        if nombre % diviseur == 0:\n            return False\n    return True\n\ndef premiers_entre(debut, fin):\n    return [n for n in range(debut, fin + 1) if est_premier(n)]\n\nprint([est_premier(n) for n in (-7, 0, 1, 2, 3, 4, 97)])\n# [False, False, False, True, True, False, True]\nprint(premiers_entre(1, 30))\n# [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tester jusqu'à √n suffit : si <code>n = a × b</code> avec <code>a ≤ b</code>, alors <code>a ≤ √n</code>. Sur un grand nombre, la différence entre boucler jusqu'à n−1 et jusqu'à √n est énorme.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Factorielle et Fibonacci : boucle d'abord"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def factorielle(n):\n    if n < 0:\n        raise ValueError(\"factorielle d'un négatif : indéfinie\")\n    resultat = 1\n    for k in range(2, n + 1):\n        resultat *= k\n    return resultat\n\ndef fibonacci(termes):\n    if termes < 0:\n        raise ValueError(\"nombre de termes négatif\")\n    suite = []\n    a, b = 0, 1\n    for _ in range(termes):\n        suite.append(a)\n        a, b = b, a + b\n    return suite\n\nprint(factorielle(0), factorielle(7), math.factorial(7))  # 1 5040 5040\nprint(fibonacci(10))  # [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>math.factorial</code> existe : la version manuelle sert à comprendre, celle de la bibliothèque à produire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La récursion, avec ses pièges"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches présentent Fibonacci récursif sans aucun avertissement. Or la récursion naïve recalcule chaque terme un nombre exponentiel de fois : <code>fib(35)</code> prend déjà des secondes. Et leur factorielle récursive n'a que le cas de base <code>n == 1</code> : appelée seule sur 0, elle part en récursion infinie.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from functools import lru_cache\n\ndef factorielle_recursive(n):\n    if n < 0:\n        raise ValueError(\"factorielle d'un négatif : indéfinie\")\n    if n <= 1:  # 0! = 1 : le cas de base que les affiches oublient\n        return 1\n    return n * factorielle_recursive(n - 1)\n\n@lru_cache(maxsize=None)\ndef fib_memoise(n):\n    if n < 2:\n        return n\n    return fib_memoise(n - 1) + fib_memoise(n - 2)\n\nprint(factorielle_recursive(0), factorielle_recursive(7))  # 1 5040\nprint(fib_memoise(50))  # 12586269025 — instantané avec mémoïsation"
+   },
+   {
+    "type": "p",
+    "texte": "Règle pratique : récursion quand la structure est récursive (arbres, diviser pour régner), boucle sinon. Et toujours un cas de base qui couvre 0."
+   },
+   {
+    "type": "h2",
+    "texte": "Sommes : boucle contre formule"
+   },
+   {
+    "type": "html",
+    "html": "<p>Somme des entiers de 1 à n, somme des cubes : les affiches bouclent sans mentionner les formules fermées, et masquent la fonction intégrée <code>sum</code> en l'utilisant comme nom de variable.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def somme_1_a_n(n):\n    if n < 0:\n        raise ValueError(\"limite négative\")\n    return n * (n + 1) // 2\n\ndef somme_des_cubes(n):\n    if n < 0:\n        raise ValueError(\"limite négative\")\n    return somme_1_a_n(n) ** 2\n\nprint(somme_1_a_n(10), sum(range(1, 11)))  # 55 55\nprint(somme_des_cubes(7))                  # 784"
+   },
+   {
+    "type": "h2",
+    "texte": "Armstrong : chiffres et puissances"
+   },
+   {
+    "type": "p",
+    "texte": "Un nombre d'Armstrong (ou narcissique) égale la somme de ses chiffres élevés à la puissance du nombre de chiffres : 153 = 1³ + 5³ + 3³. Les affiches déclarent 0 Armstrong par accident de boucle et gèrent mal les négatifs, le signe comptant dans la longueur de la chaîne."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def est_armstrong(nombre):\n    if nombre < 0:\n        return False\n    chiffres = str(nombre)\n    puissance = len(chiffres)\n    return sum(int(c) ** puissance for c in chiffres) == nombre\n\ndef armstrong_entre(debut, fin):\n    if debut > fin:\n        raise ValueError(\"intervalle inversé\")\n    return [n for n in range(debut, fin + 1) if est_armstrong(n)]\n\nprint(est_armstrong(153), est_armstrong(9474), est_armstrong(154))\n# True True False\nprint(armstrong_entre(100, 1000))  # [153, 370, 371, 407]"
+   },
+   {
+    "type": "h2",
+    "texte": "PGCD et PPCM : Euclide contre force brute"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches cherchent le PPCM en avançant de 1 en 1 — très lent sur de grands nombres, division par zéro si un nombre vaut 0 — et leur PGCD plante (<code>UnboundLocalError</code>) dès qu'un nombre est 0 ou négatif. L'algorithme d'Euclide règle tout, et <code>math</code> le fournit :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def pgcd(a, b):\n    a, b = abs(a), abs(b)\n    while b:\n        a, b = b, a % b\n    return a\n\ndef ppcm(a, b):\n    if a == 0 or b == 0:\n        return 0\n    return abs(a * b) // pgcd(a, b)\n\nprint(pgcd(54, 24), math.gcd(54, 24))  # 6 6\nprint(ppcm(54, 24), math.lcm(54, 24))  # 216 216\nprint(pgcd(0, 5), ppcm(0, 5))          # 5 0"
+   },
+   {
+    "type": "h2",
+    "texte": "Calculatrice : le programme le mieux validé, sauf un trou"
+   },
+   {
+    "type": "html",
+    "html": "<p>La calculatrice des affiches est leur programme le plus soigné (<code>try/except</code>, choix vérifié) — mais elle ne gère pas la division par zéro, alors que leur programme 2 la gérait. La logique en fonction, le menu autour :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def calculer(a, operateur, b):\n    if operateur == \"+\":\n        return a + b\n    if operateur == \"-\":\n        return a - b\n    if operateur == \"*\":\n        return a * b\n    if operateur == \"/\":\n        if b == 0:\n            raise ValueError(\"division par zéro\")\n        return a / b\n    raise ValueError(f\"opérateur inconnu : {operateur!r}\")\n\nprint(calculer(6, \"*\", 7), calculer(25, \"/\", 5))  # 42 5.0\ntry:\n    calculer(1, \"/\", 0)\nexcept ValueError as erreur:\n    print(\"Erreur :\", erreur)\n# Erreur : division par zéro"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le menu interactif réaffiche les choix à chaque tour, accepte « non » en français comme en anglais, et entoure la saisie du <code>try/except</code> de l'article précédent.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Listes : somme, maximum, rotation, monotonie"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quatre classiques. Points de vigilance : ne pas réinventer <code>max</code> sans le dire, normaliser la rotation par modulo au lieu de rejeter les grandes valeurs, et ne jamais retourner tantôt une chaîne tantôt une liste.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def rotation_gauche(liste, pas):\n    if not liste:\n        return []\n    pas %= len(liste)  # un pas de 7 sur 5 éléments = un pas de 2\n    return liste[pas:] + liste[:pas]\n\ndef est_monotone(liste):\n    croissante = all(a <= b for a, b in zip(liste, liste[1:]))\n    decroissante = all(a >= b for a, b in zip(liste, liste[1:]))\n    return croissante or decroissante\n\ncolis = [12, 7, 25, 7, 18]  # colis fictifs par arrêt\nprint(sum(colis), max(colis))            # 69 25\nprint(rotation_gauche([1, 2, 3, 4, 5], 2))  # [3, 4, 5, 1, 2]\nprint(rotation_gauche([1, 2, 3, 4, 5], 7))  # [3, 4, 5, 1, 2]\nprint(est_monotone([1, 2, 2, 5]), est_monotone([5, 3, 4]))\n# True False"
+   },
+   {
+    "type": "p",
+    "texte": "La « rotation » et le « split + recoller » des affiches sont le même programme sous deux titres : une seule fonction suffit."
+   },
+   {
+    "type": "h2",
+    "texte": "Matrices sans NumPy, mais validées"
+   },
+   {
+    "type": "html",
+    "html": "<p>Addition, multiplication, transposée : les affiches supposent des matrices non vides et rectangulaires, et retournent une chaîne d'erreur testée par <code>isinstance</code>. On valide les formes et on lève une erreur claire. Pour du vrai calcul matriciel, NumPy reste l'outil (voir l'article NumPy).</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def verifier_matrice(matrice, nom):\n    if not matrice or not matrice[0]:\n        raise ValueError(f\"{nom} : matrice vide\")\n    largeur = len(matrice[0])\n    if any(len(ligne) != largeur for ligne in matrice):\n        raise ValueError(f\"{nom} : lignes de longueurs différentes\")\n    return len(matrice), largeur\n\ndef additionner_matrices(a, b):\n    if verifier_matrice(a, \"a\") != verifier_matrice(b, \"b\"):\n        raise ValueError(\"formes différentes\")\n    return [[x + y for x, y in zip(la, lb)] for la, lb in zip(a, b)]\n\ndef multiplier_matrices(a, b):\n    lignes_a, colonnes_a = verifier_matrice(a, \"a\")\n    lignes_b, colonnes_b = verifier_matrice(b, \"b\")\n    if colonnes_a != lignes_b:\n        raise ValueError(\"dimensions incompatibles\")\n    return [[sum(a[i][k] * b[k][j] for k in range(colonnes_a))\n             for j in range(colonnes_b)] for i in range(lignes_a)]\n\ndef transposee(matrice):\n    verifier_matrice(matrice, \"matrice\")\n    return [list(colonne) for colonne in zip(*matrice)]\n\nprint(additionner_matrices([[1, 2], [3, 4]], [[5, 6], [7, 8]]))\n# [[6, 8], [10, 12]]\nprint(multiplier_matrices([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]]))\n# [[58, 64], [139, 154]]\nprint(transposee([[1, 2, 3], [4, 5, 6]]))\n# [[1, 4], [2, 5], [3, 6]]"
+   },
+   {
+    "type": "html",
+    "html": "<p>La transposée n'existait qu'en titre dans les images, code absent : la voici, en une ligne grâce à <code>zip(*matrice)</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'on retient"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Les cas limites d'abord : 0, 1, négatifs, liste vide, intervalle inversé.</li><li>Une borne intelligente change tout : √n pour la primalité, Euclide pour le PGCD, formule fermée pour les sommes.</li><li>La récursion se paie : cas de base complet, mémoïsation si les sous-problèmes se répètent.</li><li>Lever des erreurs claires plutôt que retourner des types mélangés.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-modules-pip-environnements-virtuels",
   "titre": "Python : modules, pip et environnements virtuels",
   "resume": "Sixième et dernier article de la première série Python : importer des modules, la bibliothèque standard (math, random, datetime, os, json), installer des paquets avec pip, et isoler chaque projet dans un environnement virtuel avec venv.",
@@ -14825,6 +15358,114 @@
    {
     "type": "html",
     "html": "<ul><li>Créer un PDF : ReportLab. Le lire, le fusionner, le profiler : pypdf (PyPDF2 est l'ancien nom). Le rendre en image : PyMuPDF, licence AGPL.</li><li>PDF → Word reconstruit une approximation; texte seul propre vaut souvent mieux qu'une mise en page presque juste. PDF numérisé = OCR d'abord.</li><li>OCR = Tesseract installé sur le système + langue <code>fra</code> + prétraitement. Jamais de chemin codé en dur.</li><li>Un QR Wi-Fi contient le mot de passe en clair : pratique à la maison, à ne pas publier.</li><li>Pillow par lot : orientation EXIF, transparence posée sur un fond, <code>thumbnail</code>, originaux intacts.</li><li>Palette de couleurs : <code>quantize</code> de Pillow avant de sortir scikit-learn.</li><li>GIF : court, petit, peu d'images par seconde — sinon, MP4.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-jeux-console-debutant",
+  "titre": "Python : quatre jeux console complets pour débuter — devinette, pierre-papier-ciseaux, dés et pendu",
+  "resume": "Les jeux des listes d'idées de projets, écrits en programmes complets et testables : deviner un nombre avec essais comptés, pierre-papier-ciseaux avec score, lanceur de dés avec statistiques, pendu avec lettres déjà essayées. Logique séparée de l'affichage, hasard reproductible pour les tests.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "jeux",
+   "console",
+   "débutant",
+   "random",
+   "boucles",
+   "projet"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Les affiches d'idées de projets listent toujours les mêmes jeux débutants : devinette de nombre, pierre-papier-ciseaux, dés, pendu. Ce sont d'excellents premiers projets — à condition de les écrire en programmes complets, pas en fragments. Le fil rouge de cet article : <strong>séparer la logique du jeu de l'affichage</strong>, pour pouvoir tester la logique sans jouer. Et pour le hasard, un générateur avec graine rend les parties reproductibles en test.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Chaque jeu tient en un fichier. Les blocs se suivent."
+   },
+   {
+    "type": "h2",
+    "texte": "1. Deviner le nombre"
+   },
+   {
+    "type": "p",
+    "texte": "L'ordinateur choisit un nombre entre 1 et 100, vous proposez, il répond « plus haut » ou « plus bas ». Les pièges : saisie non numérique qui plante, essais non comptés, borne jamais atteinte."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import random\n\ndef jouer_devinette(entrees, secret):\n    \"\"\"Joue une partie avec des propositions fournies ; retourne le nombre d'essais.\"\"\"\n    essais = 0\n    for proposition in entrees:\n        essais += 1\n        if proposition < secret:\n            print(f\"{proposition} : plus haut\")\n        elif proposition > secret:\n            print(f\"{proposition} : plus bas\")\n        else:\n            print(f\"Trouvé en {essais} essais : c'était {secret}\")\n            return essais\n    print(\"Perdu, plus de propositions.\")\n    return essais\n\ngenerateur = random.Random(42)  # graine fixe : partie reproductible\nsecret = generateur.randint(1, 100)\nprint(\"secret de démonstration :\", secret)  # secret de démonstration : 82\njouer_devinette([50, 75, 90, 82], secret)\n# 50 : plus haut\n# 75 : plus haut\n# 90 : plus bas\n# Trouvé en 4 essais : c'était 82"
+   },
+   {
+    "type": "html",
+    "html": "<p>En version interactive, on remplace la liste de propositions par une boucle <code>while</code> qui lit au clavier avec la fonction <code>lire_nombre</code> de l'article sur les mini-programmes, et on limite les essais, par exemple à 7 — assez pour une recherche dichotomique entre 1 et 100.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Pierre-papier-ciseaux, avec score"
+   },
+   {
+    "type": "html",
+    "html": "<p>La logique tient dans un dictionnaire « qui bat qui ». C'est plus lisible et plus facile à étendre (lézard-Spock, un jour) qu'une cascade de <code>if</code>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "BAT = {\n    \"pierre\": \"ciseaux\",\n    \"ciseaux\": \"papier\",\n    \"papier\": \"pierre\",\n}\n\ndef manche(joueur, ordinateur):\n    if joueur not in BAT or ordinateur not in BAT:\n        raise ValueError(\"choix : pierre, papier ou ciseaux\")\n    if joueur == ordinateur:\n        return \"égalité\"\n    return \"joueur\" if BAT[joueur] == ordinateur else \"ordinateur\"\n\ngenerateur = random.Random(7)\nscore = {\"joueur\": 0, \"ordinateur\": 0, \"égalité\": 0}\nfor choix_joueur in [\"pierre\", \"papier\", \"ciseaux\", \"pierre\", \"papier\"]:\n    choix_ordi = generateur.choice(list(BAT))\n    resultat = manche(choix_joueur, choix_ordi)\n    score[resultat] += 1\n    print(f\"{choix_joueur} contre {choix_ordi} : {resultat}\")\nprint(score)\n# pierre contre ciseaux : joueur\n# papier contre pierre : joueur\n# ciseaux contre ciseaux : égalité\n# pierre contre papier : ordinateur\n# papier contre pierre : joueur\n# {'joueur': 3, 'ordinateur': 1, 'égalité': 1}"
+   },
+   {
+    "type": "html",
+    "html": "<p>En interactif : lire le choix, le normaliser avec <code>.strip().lower()</code>, refuser poliment tout le reste sans compter la manche, et jouer en « premier à 3 ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Lanceur de dés, avec statistiques"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un dé, c'est <code>randint(1, 6)</code>. L'intérêt pédagogique est ailleurs : lancer mille fois et vérifier que chaque face sort environ un sixième du temps. C'est une première rencontre honnête avec les probabilités.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import Counter\n\ndef lancer_des(generateur, nombre_des, faces=6):\n    if nombre_des <= 0 or faces < 2:\n        raise ValueError(\"au moins un dé, au moins deux faces\")\n    return [generateur.randint(1, faces) for _ in range(nombre_des)]\n\ngenerateur = random.Random(2026)\nprint(lancer_des(generateur, 5))  # cinq dés, partie reproductible\n\ntirages = lancer_des(generateur, 6000)\ncomptes = Counter(tirages)\nfor face in range(1, 7):\n    print(face, comptes[face], f\"{comptes[face] / len(tirages):.1%}\")"
+   },
+   {
+    "type": "p",
+    "texte": "Les pourcentages tournent autour de 16,7 % par face, sans jamais y être exactement : c'est la loi des grands nombres en action. Pour un jeu de société, deux dés et leur somme font un bon exercice suivant — la somme 7 sort plus souvent que 2 ou 12, et le programme peut le montrer."
+   },
+   {
+    "type": "html",
+    "html": "<p>Note : <code>random</code> convient aux jeux. Pour des mots de passe ou des jetons, c'est le module <code>secrets</code> qu'il faut, jamais <code>random</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Le pendu, lettres déjà essayées comprises"
+   },
+   {
+    "type": "p",
+    "texte": "Le pendu semble simple, mais l'état à gérer est réel : mot secret, lettres trouvées, lettres manquées, erreurs restantes, lettres déjà proposées à ne pas recompter. Une petite classe rend cet état explicite."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Pendu:\n    def __init__(self, mot, erreurs_max=6):\n        self.mot = mot.lower()\n        self.erreurs_max = erreurs_max\n        self.essayees = set()\n        self.erreurs = 0\n\n    @property\n    def affichage(self):\n        return \" \".join(c if c in self.essayees else \"_\" for c in self.mot)\n\n    @property\n    def termine(self):\n        return self.gagne or self.erreurs >= self.erreurs_max\n\n    @property\n    def gagne(self):\n        return all(c in self.essayees for c in self.mot)\n\n    def proposer(self, lettre):\n        lettre = lettre.lower()\n        if len(lettre) != 1 or not lettre.isalpha():\n            return \"une seule lettre, s'il vous plaît\"\n        if lettre in self.essayees:\n            return \"déjà essayée, sans pénalité\"\n        self.essayees.add(lettre)\n        if lettre in self.mot:\n            return \"bonne lettre\"\n        self.erreurs += 1\n        return f\"raté ({self.erreurs}/{self.erreurs_max})\"\n\npartie = Pendu(\"abitibi\")\nfor lettre in [\"a\", \"e\", \"a\", \"b\", \"i\", \"t\"]:\n    print(lettre, \"->\", partie.proposer(lettre), \"|\", partie.affichage)\nprint(\"gagné :\", partie.gagne)\n# a -> bonne lettre | a _ _ _ _ _ _\n# e -> raté (1/6) | a _ _ _ _ _ _\n# a -> déjà essayée, sans pénalité | a _ _ _ _ _ _\n# b -> bonne lettre | a b _ _ _ b _\n# i -> bonne lettre | a b i _ i b i\n# t -> bonne lettre | a b i t i b i\n# gagné : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Prolongements naturels : tirer le mot d'une liste dans un fichier, gérer les accents (normaliser avec <code>unicodedata</code> pour que « e » révèle « é »), dessiner le pendu en ASCII selon les erreurs.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'on retient"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Logique séparée de l'affichage : chaque jeu se teste avec des entrées fournies, sans clavier.</li><li>Graine fixe (<code>random.Random(42)</code>) pour des parties reproductibles ; hasard libre en vrai jeu.</li><li>L'état d'une partie mérite une structure claire : dictionnaire de score, ensemble de lettres essayées, petite classe.</li><li>Valider chaque saisie sans planter ni pénaliser une erreur de frappe.</li></ul>"
    }
   ],
   "source": "mon-blog"
