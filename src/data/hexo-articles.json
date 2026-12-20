@@ -7762,6 +7762,107 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-args-kwargs-deballage",
+  "titre": "Python : *args, **kwargs et le déballage",
+  "resume": "Recevoir un nombre variable d'arguments avec *args et **kwargs, déballer listes et dictionnaires à l'appel, paramètres uniquement par mot-clé, et transmettre les arguments dans un décorateur.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "fonctions",
+   "args",
+   "kwargs",
+   "deballage",
+   "parametres"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Comment <code>print</code> accepte-t-il un, deux ou dix arguments ? Avec <code><em>args</code> et <code></em>*kwargs</code>, le mécanisme des arguments en nombre variable. Les noms <code>args</code> et <code>kwargs</code> sont de simples conventions : c'est l'étoile qui compte.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "*args : les positionnels en trop, en tuple"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def total(*valeurs):\n    return sum(valeurs)\n\nprint(total(10, 20, 30))   # 60\nprint(total())             # 0"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tous les arguments positionnels sont collectés dans un <strong>tuple</strong>. Attention au cas vide : <code>max(())</code> plante, donc une fonction comme <code>plus_grand(*nombres)</code> doit décider quoi faire sans argument.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "**kwargs : les nommés en trop, en dictionnaire"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def afficher_fiche(**details):\n    for cle, valeur in details.items():\n        print(f\"{cle} : {valeur}\")\n\nafficher_fiche(nom=\"Yves\", ville=\"La Sarre\", metier=\"informaticien\")\n# nom : Yves\n# ville : La Sarre\n# metier : informaticien"
+   },
+   {
+    "type": "h2",
+    "texte": "Les deux ensemble, dans l'ordre"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def presenter(titre, *args, **kwargs):\n    print(titre, args, kwargs)\n\npresenter(\"Route Nord\", \"Normétal\", \"Dupuy\", camion=191)\n# Route Nord ('Normétal', 'Dupuy') {'camion': 191}"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'ordre est fixe : paramètres ordinaires, puis <code><em>args</code>, puis <code></em>*kwargs</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Paramètres uniquement par mot-clé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout ce qui suit <code><em>args</code> (ou un <code></em></code> seul) doit être passé par son nom — parfait pour les options qu'on ne veut pas confondre :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def calculer_prix(montant, *, taxes=True):\n    return montant * 1.14975 if taxes else montant\n\nprint(round(calculer_prix(100), 2))            # 114.98 (TPS + TVQ)\nprint(calculer_prix(100, taxes=False))          # 100"
+   },
+   {
+    "type": "h2",
+    "texte": "L'autre moitié : déballer à l'appel"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'étoile fonctionne aussi dans l'autre sens. À l'appel, <code><em>liste</code> étale les éléments en arguments positionnels, et <code></em>*dict</code> étale les clés en arguments nommés :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def saluer(prenom, nom):\n    return f\"Bonjour {prenom} {nom} !\"\n\npersonne = [\"Yves\", \"Marcotte\"]\nprint(saluer(*personne))                        # Bonjour Yves Marcotte !\nprint(saluer(**{\"prenom\": \"Daisy\", \"nom\": \"Tremblay\"}))"
+   },
+   {
+    "type": "p",
+    "texte": "Le déballage sert aussi dans les affectations, pour attraper le milieu d'une séquence :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "premier, *milieu, dernier = [1, 2, 3, 4, 5]\nprint(premier, milieu, dernier)   # 1 [2, 3, 4] 5"
+   },
+   {
+    "type": "h2",
+    "texte": "Transmettre sans connaître : le décorateur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le couple <code><em>args, </em>*kwargs</code> permet d'envelopper n'importe quelle fonction sans connaître sa signature — c'est ce que font les décorateurs, vus dans l'article précédent.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-collections-listes-dictionnaires",
   "titre": "Python : chaînes, listes, tuples, dictionnaires et ensembles",
   "resume": "Quatrième article de la série Python : les collections qui gardent plusieurs valeurs — chaînes de caractères, listes, tuples, dictionnaires, ensembles — et les compréhensions, la façon pythonique de transformer une liste en une autre.",
@@ -8251,6 +8352,416 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-datetime-fuseaux",
+  "titre": "Python : dates, heures et fuseaux avec datetime",
+  "resume": "date, datetime et timedelta, formater avec strftime, lire avec strptime, et la distinction naive/aware avec zoneinfo America/Toronto pour ne plus se tromper d'heure.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "datetime",
+   "dates",
+   "fuseaux-horaires",
+   "zoneinfo",
+   "timedelta"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le module <code>datetime</code> couvre presque tout : aujourd'hui, demain, formater une date pour l'affichage, relire une date tapée par un utilisateur, et — le point délicat — les fuseaux horaires.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Aujourd'hui, maintenant, demain"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from datetime import date, datetime, timedelta\n\naujourdhui = date.today()\ndemain = aujourdhui + timedelta(days=1)\nprint(demain - aujourdhui)          # 1 day, 0:00:00\nprint(timedelta(hours=36).days)     # 1"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>timedelta</code> représente une <strong>durée</strong> : on additionne et soustrait des dates avec. Attention, 30 jours n'est pas un mois calendaire — février s'en charge de vous le rappeler.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Formater et relire : strftime et strptime"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>strftime</code> transforme une date en texte, <code>strptime</code> fait l'inverse. Même codes des deux côtés : <code>%Y</code> année, <code>%m</code> mois, <code>%d</code> jour, <code>%H</code> heure, <code>%M</code> minute.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from datetime import datetime\n\nmoment = datetime(2026, 12, 20, 9, 30)\nprint(moment.strftime(\"%Y-%m-%d %H:%M\"))        # 2026-12-20 09:30\nrelu = datetime.strptime(\"20/12/2026\", \"%d/%m/%Y\")\nprint(relu.date())                              # 2026-12-20"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour échanger des dates entre systèmes, le format ISO est le plus sûr : <code>moment.isoformat()</code> et <code>datetime.fromisoformat(texte)</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Naive ou aware : la distinction qui compte"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un datetime <strong>naive</strong> ne connaît pas son fuseau : « 9 h 30 » sans dire où. Un datetime <strong>aware</strong> porte son fuseau. Mélanger les deux lève une erreur — et c'est une chance, parce que les conversions silencieuses sont la source des bogues d'heure.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from datetime import datetime, timezone\nfrom zoneinfo import ZoneInfo\n\n# Maintenant, en heure de l'Est, conscient du fuseau\nmaintenant = datetime.now(ZoneInfo(\"America/Toronto\"))\nprint(maintenant.utcoffset())   # -1 day, 19:00:00 en hiver (UTC-5)\n\n# Convertir un instant UTC vers l'heure locale\nutc = datetime(2026, 12, 20, 14, 30, tzinfo=timezone.utc)\nprint(utc.astimezone(ZoneInfo(\"America/Toronto\")))   # 2026-12-20 09:30:00-05:00"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>zoneinfo</code> connaît les changements d'heure : le même code donne UTC-4 en été, UTC-5 en hiver, sans que vous touchiez à rien. La règle d'or : stockez et échangez en UTC, affichez dans le fuseau de l'utilisateur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Timestamps Unix"
+   },
+   {
+    "type": "p",
+    "texte": "Un timestamp compte les secondes depuis le 1er janvier 1970 UTC. L'aller-retour sûr passe par un datetime aware :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from datetime import datetime, timezone\n\nmoment = datetime(2026, 12, 20, 9, 30, tzinfo=timezone.utc)\nts = moment.timestamp()\nprint(datetime.fromtimestamp(ts, tz=timezone.utc))   # 2026-12-20 09:30:00+00:00"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans <code>tz=</code>, <code>fromtimestamp</code> convertit dans le fuseau de la machine : le même timestamp donne des heures différentes selon l'ordinateur. C'est exactement le genre de surprise à éviter.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-regex-texte",
+  "titre": "Python : extraire et nettoyer du texte avec les expressions régulières",
+  "resume": "Huit recettes avec le module re — nombres, courriels, hashtags, dates, masquage, découpage, espaces — corrigées, avec leurs limites : une regex extrait un format, elle ne valide pas une donnée.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "regex",
+   "re",
+   "texte",
+   "nettoyage"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le module <code>re</code> cherche des <strong>motifs</strong> dans du texte. Toujours écrire les motifs en chaînes brutes (<code>r\"...\"</code>) pour éviter que Python interprète les barres obliques. Voici les recettes utiles, avec leurs limites — car une regex extrait un format, elle ne valide pas une donnée.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Extraire les nombres"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import re\n\ntexte = \"Camion 191, route 111, -5 degrés, prix 4.25\"\nprint(re.findall(r\"-?\\d+(?:\\.\\d+)?\", texte))   # ['191', '111', '-5', '4.25']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le motif naïf <code>\\d+</code> raterait le signe et couperait <code>4.25</code> en deux.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Courriels et hashtags"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "texte = \"Écris à yves@example.com ou #python #abitibi\"\nprint(re.findall(r\"[\\w.]+@[\\w.]+\\.\\w+\", texte))   # ['yves@example.com']\nprint(re.findall(r\"#(\\w+)\", texte))               # ['python', 'abitibi']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le motif simple <code>\\S+@\\S+</code> avale la ponctuation finale (« example.com. » avec le point). Et aucun motif raisonnable ne valide vraiment un courriel : pour ça, envoyez un message de confirmation.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Masquer et nettoyer"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(re.sub(r\"\\d\", \"X\", \"Code 1234\"))          # Code XXXX\nprint(re.sub(r\"\\s+\", \" \", \"trop   d'espaces  ici\").strip())\n# trop d'espaces ici"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>re.sub</code> remplace ; le <code>.strip()</code> final enlève les espaces des extrémités, que le motif ne retire pas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Découper sur plusieurs séparateurs"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(re.split(r\"[,;|]\", \"Nord,Taschereau;Amos|La Sarre\"))\n# ['Nord', 'Taschereau', 'Amos', 'La Sarre']"
+   },
+   {
+    "type": "h2",
+    "texte": "Dates : extraire, puis vérifier"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "texte = \"Rendez-vous le 20/12/2026, pas le 99/99/9999\"\nprint(re.findall(r\"\\d{2}/\\d{2}/\\d{4}\", texte))   # ['20/12/2026', '99/99/9999']"
+   },
+   {
+    "type": "html",
+    "html": "<p>La regex trouve la <strong>forme</strong> ; elle accepte le 99/99. La vraie validation se fait ensuite avec <code>datetime.strptime</code>, qui rejettera la date impossible. Même principe pour un téléphone : <code>\\d{10}</code> en <code>fullmatch</code> n'accepte que dix chiffres collés, sans espaces ni indicatif — décidez d'abord du format que vous acceptez.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(bool(re.fullmatch(r\"\\d{10}\", \"8195551234\")))   # True\nprint(bool(re.fullmatch(r\"\\d{10}\", \"819-555-1234\"))) # False"
+   },
+   {
+    "type": "h2",
+    "texte": "search, findall, fullmatch, compile"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>re.search</code> : première occurrence, n'importe où.</li><li><code>re.findall</code> : toutes les occurrences (ou les groupes capturés).</li><li><code>re.fullmatch</code> : la chaîne entière doit correspondre — pour valider un format.</li><li><code>re.compile(motif)</code> : précompiler un motif réutilisé en boucle.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "motif = re.compile(r\"(\\d+) km\")\nprint(motif.findall(\"Amos 65 km, Rouyn 110 km\"))   # ['65', '110']"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-fonctions-avancees",
+  "titre": "Python : fonctions avancées, lambda, fermetures et décorateurs",
+  "resume": "Après les fonctions de base : lambda là où elle sert, fonctions d'ordre supérieur, fermetures, décorateurs avec functools.wraps, générateurs et la portée LEGB.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "fonctions",
+   "lambda",
+   "decorateurs",
+   "fermetures",
+   "generateurs",
+   "portee"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Suite de mon article sur les fonctions de base. Ici, on monte d'un cran : en Python, une fonction est une valeur comme une autre — on peut la ranger dans une variable, la passer en argument et en retourner une autre. De ce seul fait découlent les lambda, les fermetures et les décorateurs."
+   },
+   {
+    "type": "h2",
+    "texte": "lambda : une mini-fonction sans nom"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>lambda</code> crée une petite fonction en une ligne. Son vrai terrain, c'est comme argument d'une autre fonction, par exemple la clé de tri :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "produits = [(\"pommes\", 3.50), (\"sirop d'érable\", 12.00), (\"pain\", 4.25)]\nproduits.sort(key=lambda p: p[1])\nprint(produits)   # [('pommes', 3.5), ('pain', 4.25), ('sirop d'érable', 12.0)]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si vous assignez une lambda à un nom (<code>carre = lambda x: x * x</code>), écrivez plutôt un <code>def</code> : c'est plus lisible et les messages d'erreur donnent le nom de la fonction.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Fonctions d'ordre supérieur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une fonction qui reçoit ou retourne une fonction est dite d'ordre supérieur. <code>sorted</code>, <code>map</code> et <code>filter</code> en sont, mais la compréhension de liste est souvent plus lisible :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nombres = [1, 2, 3, 4, 5, 6]\npairs = [n for n in nombres if n % 2 == 0]\nprint(pairs)   # [2, 4, 6]"
+   },
+   {
+    "type": "h2",
+    "texte": "Fermetures : une fonction qui se souvient"
+   },
+   {
+    "type": "p",
+    "texte": "Une fonction interne peut capturer les variables de la fonction qui l'entoure, même après que celle-ci a terminé :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def multiplicateur(facteur):\n    def multiplier(x):\n        return x * facteur\n    return multiplier\n\ndouble = multiplicateur(2)\ntriple = multiplicateur(3)\nprint(double(10), triple(10))   # 20 30"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque appel à <code>multiplicateur</code> crée un environnement séparé : <code>double</code> et <code>triple</code> ne se marchent pas dessus. C'est le mécanisme derrière les décorateurs.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Décorateurs"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un décorateur enveloppe une fonction pour ajouter un comportement — journaliser, chronométrer, vérifier — sans modifier son code. La version correcte transmet les arguments, retourne le résultat et préserve le nom avec <code>functools.wraps</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import functools\n\ndef journaliser(fonction):\n    @functools.wraps(fonction)\n    def enveloppe(*args, **kwargs):\n        print(f\"Appel de {fonction.__name__}{args}\")\n        resultat = fonction(*args, **kwargs)\n        print(f\"  -> {resultat}\")\n        return resultat\n    return enveloppe\n\n@journaliser\ndef additionner(a, b):\n    return a + b\n\nprint(additionner(3, 4))\n# Appel de additionner(3, 4)\n#   -> 7\n# 7\nprint(additionner.__name__)   # additionner (grâce à wraps)"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>@journaliser</code> au-dessus du <code>def</code> équivaut à <code>additionner = journaliser(additionner)</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Générateurs : produire une valeur à la fois"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec <code>yield</code>, une fonction devient un générateur : elle produit les valeurs une par une, sans tout garder en mémoire. Idéal pour les longues séquences :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def compte_a_rebours(depart):\n    n = depart\n    while n > 0:\n        yield n\n        n -= 1\n\nfor nombre in compte_a_rebours(3):\n    print(nombre)   # 3, 2, 1"
+   },
+   {
+    "type": "h2",
+    "texte": "La portée en quatre lettres : LEGB"
+   },
+   {
+    "type": "html",
+    "html": "<p>Python cherche un nom dans cet ordre : <strong>L</strong>ocale (la fonction), <strong>E</strong>nglobante (la fonction autour), <strong>G</strong>lobale (le module), <strong>B</strong>uilt-in (les fonctions intégrées). Lire une globale fonctionne ; la modifier exige <code>global</code>, et modifier une variable englobante exige <code>nonlocal</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "compteur = 0\n\ndef incrementer():\n    global compteur\n    compteur += 1\n\nincrementer()\nincrementer()\nprint(compteur)   # 2"
+   },
+   {
+    "type": "p",
+    "texte": "En pratique, préférez passer des paramètres et retourner des résultats plutôt que de modifier des globales : le code reste testable."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-itertools",
+  "titre": "Python : itertools, la boîte à outils des itérateurs",
+  "resume": "count, cycle, accumulate, chain, compress, dropwhile/takewhile, product, permutations, combinations, groupby et islice pour dompter les itérateurs infinis.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "itertools",
+   "iterateurs",
+   "islice",
+   "combinatoire"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le module <code>itertools</code> fournit des briques pour enchaîner, filtrer et combiner des séquences sans écrire de boucles à la main. Tout est paresseux : les valeurs sont produites à la demande, rien n'est calculé d'avance.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les infinis, et islice pour les dompter"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>count</code> compte sans fin, <code>cycle</code> répète une séquence, <code>repeat</code> répète une valeur. Ne les mettez <strong>jamais</strong> directement dans <code>list()</code> : bornez-les avec <code>islice</code>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from itertools import count, cycle, islice\n\nprint(list(islice(count(10, 5), 4)))        # [10, 15, 20, 25]\nprint(list(islice(cycle([\"Nord\", \"Taschereau\"]), 5)))\n# ['Nord', 'Taschereau', 'Nord', 'Taschereau', 'Nord']"
+   },
+   {
+    "type": "h2",
+    "texte": "accumulate : les totaux qui courent"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from itertools import accumulate\n\ndepenses = [40, 25, 60]\nprint(list(accumulate(depenses)))            # [40, 65, 125]\nprint(list(accumulate(depenses, initial=100)))  # [100, 140, 165, 225]"
+   },
+   {
+    "type": "h2",
+    "texte": "chain et compress"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>chain</code> enchaîne plusieurs séquences comme une seule ; <code>compress</code> garde les éléments dont le sélecteur est vrai :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from itertools import chain, compress\n\nprint(list(chain([1, 2], [3], [4, 5])))                 # [1, 2, 3, 4, 5]\nprint(list(compress([\"a\", \"b\", \"c\"], [True, False, True])))  # ['a', 'c']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour une liste de listes, <code>chain.from_iterable</code> aplatit d'un niveau.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "dropwhile et takewhile : le duo"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur la même liste, le contraste est parlant : <code>dropwhile</code> saute le début tant que la condition tient, puis garde <strong>tout</strong> le reste ; <code>takewhile</code> garde le début et s'arrête au premier échec.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from itertools import dropwhile, takewhile\n\nvaleurs = [1, 4, 6, 2, 1]\nprint(list(dropwhile(lambda x: x < 5, valeurs)))   # [6, 2, 1]\nprint(list(takewhile(lambda x: x < 5, valeurs)))   # [1, 4]"
+   },
+   {
+    "type": "h2",
+    "texte": "product, permutations, combinations"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>product</code> remplace les boucles imbriquées ; <code>permutations</code> et <code>combinations</code> génèrent les arrangements et les choix :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from itertools import product, permutations, combinations\n\nprint(list(product([\"matin\", \"jour\"], [\"Nord\", \"Taschereau\"])))\n# [('matin', 'Nord'), ('matin', 'Taschereau'), ('jour', 'Nord'), ('jour', 'Taschereau')]\nprint(list(permutations(\"AB\", 2)))    # [('A', 'B'), ('B', 'A')]\nprint(list(combinations(\"ABC\", 2)))   # [('A', 'B'), ('A', 'C'), ('B', 'C')]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention à l'explosion combinatoire : <code>permutations</code> de 10 éléments, c'est 3,6 millions de tuples.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "groupby : regrouper, après tri"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>groupby</code> regroupe les éléments <strong>consécutifs</strong> de même clé — triez d'abord, sinon vous obtiendrez plusieurs groupes pour la même clé :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from itertools import groupby\n\nquarts = [(\"Nord\", 191), (\"Taschereau\", 154), (\"Nord\", 191)]\nquarts.sort()\nfor route, groupe in groupby(quarts, key=lambda q: q[0]):\n    print(route, len(list(groupe)))\n# Nord 2\n# Taschereau 1"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-dictionnaires-approfondi",
   "titre": "Python : les dictionnaires en profondeur",
   "resume": "Neuvième article de la série Python : dictionnaires au-delà des bases — get et setdefault, fusion, compréhensions, imbrication, et les cousins Counter et defaultdict pour compter et regrouper.",
@@ -8702,6 +9213,99 @@
    {
     "type": "p",
     "texte": "Prochain article : les listes en profondeur, méthodes et techniques."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-fonctions-integrees",
+  "titre": "Python : les fonctions intégrées essentielles",
+  "resume": "Les fonctions intégrées qui servent tous les jours — enumerate, zip, sorted avec clé, any/all, isinstance — celles utiles à l'occasion, et celles à éviter comme eval et exec.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "fonctions-integrees",
+   "builtins",
+   "enumerate",
+   "zip",
+   "sorted"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Python arrive avec une soixantaine de fonctions intégrées, disponibles sans import. Pas besoin de toutes les apprendre : une douzaine sert tous les jours, quelques-unes à l'occasion, et deux ou trois sont à éviter. Voici le tri."
+   },
+   {
+    "type": "h2",
+    "texte": "Tous les jours"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>len</code>, <code>print</code>, <code>input</code> (qui retourne <strong>toujours une chaîne</strong>), les conversions <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code> — attention, <code>bool(\"False\")</code> vaut <code>True</code>, car toute chaîne non vide est vraie. Et les agrégats <code>sum</code>, <code>min</code>, <code>max</code>, <code>abs</code>, <code>round</code> (arrondi bancaire : <code>round(2.5)</code> donne 2).</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "prix = [3.50, 12.00, 4.25]\nprint(len(prix), sum(prix), max(prix))   # 3 19.75 12.0\nprint(bool(\"False\"), round(2.5))         # True 2"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>enumerate</code> donne l'indice et la valeur ensemble — fini <code>range(len(...))</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "bureaux = [\"Normétal\", \"Dupuy\", \"Clerval\"]\nfor numero, bureau in enumerate(bureaux, start=1):\n    print(numero, bureau)\n# 1 Normétal\n# 2 Dupuy\n# 3 Clerval"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>zip</code> parcourt plusieurs séquences en parallèle. Ajoutez <code>strict=True</code> (Python 3.10+) pour ne pas tronquer en silence si les longueurs diffèrent :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "villes = [\"La Sarre\", \"Amos\", \"Rouyn-Noranda\"]\ndistances = [0, 65, 110]\nfor ville, km in zip(villes, distances, strict=True):\n    print(f\"{ville} : {km} km\")"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>sorted</code> avec une clé de tri, et <code>reversed</code> pour l'ordre inverse :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "mots = [\"sirop\", \"érable\", \"pain\"]\nprint(sorted(mots, key=len))          # ['pain', 'sirop', 'érable']\nprint(list(reversed(mots)))           # ['pain', 'érable', 'sirop']"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>any</code> et <code>all</code> répondent à « au moins un ? » et « tous ? » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "temperatures = [-18, -12, -5]\nprint(any(t < -15 for t in temperatures))   # True\nprint(all(t < 0 for t in temperatures))     # True"
+   },
+   {
+    "type": "h2",
+    "texte": "À l'occasion"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>isinstance(x, type)</code> plutôt que <code>type(x) == ...</code> : il respecte l'héritage. <code>isinstance(True, int)</code> vaut <code>True</code>, car bool hérite de int.</li><li><code>getattr</code>, <code>setattr</code>, <code>hasattr</code> pour accéder à un attribut dont le nom est dans une variable.</li><li><code>ord</code> et <code>chr</code> : points de code <strong>Unicode</strong> (pas seulement ASCII) — <code>ord(\"é\")</code> donne 233.</li><li><code>hex</code>, <code>bin</code>, <code>oct</code> pour les bases ; <code>repr</code> pour une représentation sans ambiguïté, utile au débogage.</li><li><code>iter</code> et <code>next</code> pour piloter un itérateur à la main, avec valeur par défaut : <code>next(it, None)</code>.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(isinstance(True, int), ord(\"é\"), chr(233))   # True 233 é\nit = iter([\"a\", \"b\"])\nprint(next(it), next(it), next(it, \"fini\"))         # a b fini"
+   },
+   {
+    "type": "h2",
+    "texte": "À connaître de nom, à éviter en pratique"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>eval</code> et <code>exec</code></strong> exécutent du texte comme du code : dangereux dès que le texte vient d'un utilisateur. Pour lire une donnée écrite en Python, <code>ast.literal_eval</code> est l'alternative sûre.</li><li><strong><code><strong>import</strong></code></strong> : utilisez <code>import</code> normal ou <code>importlib</code>.</li><li><strong><code>globals()</code> et <code>locals()</code></strong> : utiles au débogage, rarement en code de production.</li><li><code>help()</code> et <code>breakpoint()</code> : parfaits en exploration interactive.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -9210,6 +9814,215 @@
    {
     "type": "p",
     "texte": "Prochain article : choisir la bonne structure de données."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-pieges-concepts",
+  "titre": "Python : les pièges qui surprennent tout le monde",
+  "resume": "Argument par défaut mutable, is contre ==, affectation chaînée, modifier une liste pendant l'itération, liaison tardive des fermetures — chaque piège avec son mécanisme et sa correction.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "pieges",
+   "mutable",
+   "is-vs-egal",
+   "closures",
+   "bonnes-pratiques"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Certains comportements de Python déroutent même les programmeurs d'expérience. Ce ne sont pas des bogues : ce sont les conséquences logiques du modèle d'objets. Voici les classiques, chacun avec sa correction."
+   },
+   {
+    "type": "h2",
+    "texte": "1. L'argument par défaut mutable"
+   },
+   {
+    "type": "html",
+    "html": "<p>La valeur par défaut est créée <strong>une seule fois</strong>, à la définition de la fonction. Si c'est une liste, tous les appels la partagent :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def ajouter(valeur, liste=[]):\n    liste.append(valeur)\n    return liste\n\nprint(ajouter(1))   # [1]\nprint(ajouter(2))   # [1, 2]  <- surprise !"
+   },
+   {
+    "type": "html",
+    "html": "<p>Correction : <code>None</code> par défaut, création dans la fonction.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def ajouter(valeur, liste=None):\n    if liste is None:\n        liste = []\n    liste.append(valeur)\n    return liste\n\nprint(ajouter(1), ajouter(2))   # [1] [2]"
+   },
+   {
+    "type": "h2",
+    "texte": "2. `is` contre `==`"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>==</code> compare les <strong>valeurs</strong> ; <code>is</code> compare l'<strong>identité</strong> (même objet en mémoire). Pour les nombres et les chaînes, utilisez toujours <code>==</code>. <code>is</code> ne sert guère qu'avec <code>None</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "a = [1, 2]\nb = [1, 2]\nprint(a == b, a is b)   # True False\nx = None\nprint(x is None)        # True"
+   },
+   {
+    "type": "h2",
+    "texte": "3. L'affectation chaînée sur un mutable"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>a = b = []</code> crée <strong>une seule liste</strong> avec deux noms. Modifier l'une modifie l'autre :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "a = b = []\na.append(1)\nprint(b)   # [1]\n\n# Deux listes séparées :\na, b = [], []\na.append(1)\nprint(b)   # []"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Modifier une liste pendant l'itération"
+   },
+   {
+    "type": "p",
+    "texte": "Retirer des éléments pendant qu'on parcourt la liste fait sauter l'élément suivant :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nombres = [2, 4, 6, 7]\nfor n in nombres:\n    if n % 2 == 0:\n        nombres.remove(n)\nprint(nombres)   # [4, 7]  <- le 4 a été sauté !"
+   },
+   {
+    "type": "p",
+    "texte": "Correction : construire une nouvelle liste, idéalement par compréhension."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nombres = [2, 4, 6, 7]\nnombres = [n for n in nombres if n % 2 != 0]\nprint(nombres)   # [7]"
+   },
+   {
+    "type": "h2",
+    "texte": "5. La liaison tardive des fermetures"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les fermetures capturent la <strong>variable</strong>, pas sa valeur au moment de la création. Dans une boucle, toutes voient la dernière valeur :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "fonctions = [lambda x: x + i for i in range(3)]\nprint([f(10) for f in fonctions])   # [12, 12, 12]"
+   },
+   {
+    "type": "p",
+    "texte": "Correction : figer la valeur dans un paramètre par défaut."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "fonctions = [lambda x, i=i: x + i for i in range(3)]\nprint([f(10) for f in fonctions])   # [10, 11, 12]"
+   },
+   {
+    "type": "h2",
+    "texte": "6. Les flottants ne sont pas exacts"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>0.1 + 0.2 == 0.3</code> est faux en binaire, comme dans presque tous les langages. Pour comparer, <code>math.isclose</code> ; pour l'argent, <code>Decimal</code> — sujet de mon article sur les nombres.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import math\nprint(0.1 + 0.2 == 0.3)              # False\nprint(math.isclose(0.1 + 0.2, 0.3))  # True"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-match-case",
+  "titre": "Python : match/case, bien plus qu'un switch",
+  "resume": "Le filtrage par motifs de Python 3.10+ : littéraux, capture de variables, tuples, listes, dictionnaires, gardes if et motifs OU — là où if/elif devient illisible.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "match-case",
+   "motifs",
+   "pattern-matching"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Depuis Python 3.10, <code>match/case</code> permet de filtrer une valeur par <strong>motifs</strong>. Pour de simples constantes, c'est un switch. Mais les motifs capturent aussi des morceaux de structures — et c'est là qu'il devient intéressant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le cas simple : des commandes"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def executer(commande):\n    match commande:\n        case \"demarrer\" | \"start\":\n            return \"Démarrage\"\n        case \"arreter\":\n            return \"Arrêt\"\n        case _:\n            return \"Commande inconnue\"\n\nprint(executer(\"start\"), executer(\"pause\"))\n# Démarrage Commande inconnue"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>|</code> combine plusieurs motifs, et <code>_</code> attrape tout le reste.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Capturer des morceaux : le point"
+   },
+   {
+    "type": "p",
+    "texte": "Un motif tuple peut capturer les éléments dans des variables, et les littéraux filtrent les cas particuliers :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def decrire_point(point):\n    match point:\n        case (0, 0):\n            return \"Origine\"\n        case (x, 0):\n            return f\"Sur l'axe X, x={x}\"\n        case (0, y):\n            return f\"Sur l'axe Y, y={y}\"\n        case (x, y):\n            return f\"Point ({x}, {y})\"\n\nprint(decrire_point((0, 0)), decrire_point((3, 0)), decrire_point((3, 4)))\n# Origine Sur l'axe X, x=3 Point (3, 4)"
+   },
+   {
+    "type": "h2",
+    "texte": "Listes de longueurs différentes"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def decrire(valeurs):\n    match valeurs:\n        case []:\n            return \"Vide\"\n        case [seul]:\n            return f\"Un élément : {seul}\"\n        case [premier, *reste]:\n            return f\"Premier {premier}, puis {len(reste)} autres\"\n\nprint(decrire([]), decrire([7]), decrire([1, 2, 3]))\n# Vide Un élément : 7 Premier 1, puis 2 autres"
+   },
+   {
+    "type": "html",
+    "html": "<p>Note : le motif liste accepte aussi les tuples — <code>decrire((1, 2))</code> fonctionne.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Dictionnaires et gardes"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un motif dictionnaire vérifie les clés demandées et capture leurs valeurs ; les clés supplémentaires sont acceptées. Une <strong>garde</strong> <code>if</code> ajoute une condition :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def saluer(personne):\n    match personne:\n        case {\"nom\": nom, \"age\": age} if age >= 18:\n            return f\"Bonjour {nom}, adulte\"\n        case {\"nom\": nom}:\n            return f\"Bonjour {nom}\"\n        case _:\n            return \"Fiche illisible\"\n\nprint(saluer({\"nom\": \"Yves\", \"age\": 55, \"ville\": \"La Sarre\"}))\nprint(saluer({\"nom\": \"Daisy\"}))\n# Bonjour Yves, adulte\n# Bonjour Daisy"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand l'utiliser"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>match</code> brille quand la <strong>forme</strong> des données décide : messages, commandes, structures imbriquées. Pour comparer des nombres ou des conditions quelconques, <code>if/elif</code> reste plus clair. Et si vous devez supporter Python 3.9 ou moins, <code>match</code> n'existe pas.</p>"
    }
   ],
   "source": "mon-blog"
