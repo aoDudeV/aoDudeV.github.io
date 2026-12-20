@@ -7575,6 +7575,1052 @@
   ]
  },
  {
+  "slug": "python-debuter-installation-premier-programme",
+  "titre": "Débuter en Python : installation, premier programme, print et input",
+  "resume": "Python est le langage que je garde en images depuis des années — 946 affiches sauvegardées ! On commence la série par le commencement : installer Python, écrire son premier programme, afficher avec print(), lire au clavier avec input() et comprendre l'indentation.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "debutant",
+   "installation",
+   "print",
+   "input",
+   "indentation"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Dans mes images sauvegardées de Facebook, le dossier Python est de loin le plus gros : 946 images accumulées au fil des années. Il était temps d'en faire une série d'articles. On commence par le commencement : c'est quoi Python, comment on l'installe, et comment on écrit un premier programme qui affiche quelque chose et qui pose une question."
+   },
+   {
+    "type": "h2",
+    "texte": "C'est quoi, Python ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Python a été créé par Guido van Rossum, qui a commencé à y travailler en 1989 ; la première version publique date de 1991. L'idée de départ tient toujours : un langage <strong>lisible</strong>, où le code ressemble presque à de l'anglais simple, pour qu'on passe son temps à résoudre le problème plutôt qu'à se battre avec la syntaxe.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Aujourd'hui, on s'en sert partout : sites web (Django, Flask, FastAPI), analyse de données (pandas, NumPy), intelligence artificielle, automatisation de tâches répétitives, scripts d'administration système, petits jeux (Pygame). C'est un langage <strong>interprété</strong> : on lance le fichier <code>.py</code> et l'interpréteur l'exécute ligne par ligne, sans étape de compilation séparée comme en C ou en Java.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Ses limites, pour être honnête : il est plus lent que les langages compilés pour le calcul intensif, et ce n'est pas le premier choix pour une application mobile. Pour apprendre, automatiser et traiter des données, c'est difficile à battre."
+   },
+   {
+    "type": "h2",
+    "texte": "Installer Python"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Windows</strong> : télécharge l'installeur sur <a href=\"https://www.python.org/downloads/\">python.org</a>. <strong>Coche la case « Add python.exe to PATH »</strong> avant de cliquer Installer — c'est l'oubli numéro un des débutants, et sans ça la commande <code>python</code> ne répond pas dans le terminal.</li><li><strong>Linux</strong> : Python 3 est presque toujours déjà là. Vérifie avec <code>python3 --version</code>. Sinon, le gestionnaire de paquets de ta distribution l'installe (<code>sudo apt install python3</code> sous Debian/Ubuntu).</li><li><strong>Mac</strong> : l'installeur de python.org fonctionne aussi ; la version livrée avec macOS est souvent vieille.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Ensuite, vérifie dans un terminal :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "python --version    # Windows\npython3 --version   # Linux / Mac"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tu devrais voir quelque chose comme <code>Python 3.12.x</code> ou plus récent. Tout ce qui suit suppose Python 3 — Python 2 est mort depuis 2020, et si une vieille affiche te montre <code>print \"bonjour\"</code> sans parenthèses, c'est du Python 2, à ne pas recopier.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour écrire le code, n'importe quel éditeur fait l'affaire : VS Code (gratuit, très répandu), PyCharm (plus complet, plus lourd), ou même IDLE, l'éditeur livré avec Python. L'important n'est pas l'outil, c'est d'écrire du code."
+   },
+   {
+    "type": "h2",
+    "texte": "Le premier programme"
+   },
+   {
+    "type": "html",
+    "html": "<p>Crée un fichier <code>bonjour.py</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(\"Bonjour, le monde !\")"
+   },
+   {
+    "type": "p",
+    "texte": "Lance-le depuis le terminal, dans le dossier du fichier :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "python bonjour.py"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et voilà, tu programmes en Python. <code>print()</code> affiche ce qu'on lui donne entre parenthèses. Les guillemets indiquent du texte — une <strong>chaîne de caractères</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "print() en pratique"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>print()</code> sait faire plus qu'afficher une phrase :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nom = \"Yves\"\nage = 50\n\nprint(nom)                    # Yves\nprint(\"Âge :\", age)           # Âge : 50\nprint(\"a\", \"b\", \"c\", sep=\"-\") # a-b-c\nprint(\"sans retour\", end=\" \")\nprint(\"à la ligne\")           # sans retour à la ligne"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux paramètres utiles : <code>sep</code> change le séparateur entre les éléments (un espace par défaut), et <code>end</code> change ce qui termine l'affichage (un retour à la ligne par défaut).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La façon moderne de mélanger texte et variables, ce sont les <strong>f-strings</strong> : un <code>f</code> devant les guillemets, et les variables entre accolades.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nom = \"Yves\"\nville = \"La Sarre\"\nprint(f\"{nom} habite à {ville}.\")   # Yves habite à La Sarre."
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est plus lisible que les anciennes méthodes (<code>%</code> ou <code>.format()</code>), qu'on croise encore dans les vieilles affiches. Retiens les f-strings.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "input() : poser une question"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>input()</code> affiche une question et attend que l'utilisateur tape quelque chose au clavier. <strong>Attention, le piège classique : <code>input()</code> retourne toujours du texte</strong>, même si l'utilisateur tape un nombre. Pour calculer, il faut convertir avec <code>int()</code> ou <code>float()</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nom = input(\"Ton nom ? \")\nannee = int(input(\"Ton année de naissance ? \"))\nprint(f\"Bonjour {nom}, tu as environ {2026 - annee} ans.\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans le <code>int()</code>, Python refuserait de soustraire un nombre d'un texte — et c'est très bien comme ça, il nous protège d'une erreur silencieuse.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les commentaires"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout ce qui suit un <code>#</code> sur une ligne est ignoré par Python. Les commentaires servent à expliquer le <em>pourquoi</em>, pas à répéter le <em>quoi</em> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Convertir en nombre, input() donne toujours du texte\nannee = int(input(\"Ton année de naissance ? \"))"
+   },
+   {
+    "type": "html",
+    "html": "<p>Petite précision, parce que beaucoup d'affiches disent le contraire : les triples guillemets <code>\"\"\"...\"\"\"</code> ne sont <strong>pas</strong> des commentaires. C'est une chaîne de caractères sur plusieurs lignes, qu'on utilise comme documentation (docstring) au début d'une fonction ou d'un fichier. Python n'a pas de commentaire de bloc.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'indentation : la règle qui surprend"
+   },
+   {
+    "type": "html",
+    "html": "<p>En Python, ce ne sont pas les accolades qui délimitent les blocs de code, c'est l'<strong>indentation</strong> — le décalage vers la droite, habituellement 4 espaces :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "age = 20\nif age >= 18:\n    print(\"Majeur\")      # dans le if, décalé de 4 espaces\n    print(\"Bienvenue\")\nprint(\"Fin\")             # hors du if, collé à gauche"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les deux lignes décalées font partie du <code>if</code> ; la dernière s'exécute toujours. Si l'indentation est incohérente — un mélange d'espaces et de tabulations, ou un décalage au hasard — Python refuse de démarrer avec une <code>IndentationError</code>. Au début, ça énerve ; très vite, on apprécie que le code de tout le monde ait la même allure.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La suite de la série"
+   },
+   {
+    "type": "html",
+    "html": "<p>Prochain article : les variables, les types de données et les opérateurs — de quoi faire de vrais petits calculs. D'ici là, installe Python, écris ton <code>bonjour.py</code>, et pose-lui des questions avec <code>input()</code>. C'est en tapant du code qu'on apprend, pas en regardant des affiches — même 946. 🙂</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Python.org — téléchargement : <a href=\"https://www.python.org/downloads/\">https://www.python.org/downloads/</a></li><li>Tutoriel officiel en français : <a href=\"https://docs.python.org/fr/3/tutorial/\">https://docs.python.org/fr/3/tutorial/</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-collections-listes-dictionnaires",
+  "titre": "Python : chaînes, listes, tuples, dictionnaires et ensembles",
+  "resume": "Quatrième article de la série Python : les collections qui gardent plusieurs valeurs — chaînes de caractères, listes, tuples, dictionnaires, ensembles — et les compréhensions, la façon pythonique de transformer une liste en une autre.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "debutant",
+   "listes",
+   "dictionnaires",
+   "tuples",
+   "ensembles",
+   "chaines",
+   "comprehensions"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Quatrième article de ma série Python. Jusqu'ici, chaque variable gardait une seule valeur. Les <strong>collections</strong> en gardent plusieurs : c'est là que les programmes deviennent vraiment utiles — une liste de livraisons, un dictionnaire de prix, un ensemble de villes visitées.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les chaînes de caractères"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une chaîne (<code>str</code>), c'est du texte entre guillemets. On peut l'indexer comme une liste de caractères — l'indexation commence à <strong>0</strong>, et les index négatifs partent de la fin :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "ville = \"La Sarre\"\nprint(ville[0])     # L\nprint(ville[-1])    # e\nprint(len(ville))   # 8\nprint(ville[3:])    # Sarre : le découpage (slicing) [début:fin]"
+   },
+   {
+    "type": "p",
+    "texte": "Les méthodes les plus utiles au quotidien :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "texte = \"  Bonjour Python  \"\nprint(texte.strip())              # Bonjour Python (espaces enlevés)\nprint(texte.strip().upper())      # BONJOUR PYTHON\nprint(\"a,b,c\".split(\",\"))         # ['a', 'b', 'c']\nprint(\"-\".join([\"2026\", \"12\", \"20\"]))  # 2026-12-20\nprint(\"python\" in \"j'aime python\")     # True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Point important : une chaîne est <strong>immuable</strong>. <code>texte.upper()</code> retourne une nouvelle chaîne, l'originale ne change pas. C'est vrai aussi pour les tuples, ci-dessous.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les listes : la collection de travail"
+   },
+   {
+    "type": "html",
+    "html": "<p>La liste (<code>list</code>) est ordonnée, modifiable, et accepte les doublons :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "livraisons = [\"La Sarre\", \"Amos\", \"Rouyn-Noranda\"]\nlivraisons.append(\"Normétal\")       # ajoute à la fin\nlivraisons.insert(1, \"Dupuy\")       # insère à la position 1\nprint(livraisons)\n# ['La Sarre', 'Dupuy', 'Amos', 'Rouyn-Noranda', 'Normétal']\n\nprint(livraisons[0])     # La Sarre\nprint(livraisons[-1])    # Normétal\nprint(livraisons[1:3])   # ['Dupuy', 'Amos']\nprint(len(livraisons))   # 5"
+   },
+   {
+    "type": "p",
+    "texte": "Trier, chercher, retirer :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nombres = [42, 7, 19, 7, 3]\nnombres.sort()\nprint(nombres)            # [3, 7, 7, 19, 42]\nprint(nombres.count(7))   # 2\nprint(19 in nombres)      # True\nnombres.remove(7)         # retire la première occurrence\nprint(nombres)            # [3, 7, 19, 42]"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>sort()</code> trie la liste sur place ; <code>sorted(liste)</code> retourne une nouvelle liste triée sans toucher l'originale. Même famille de distinction que pour les chaînes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les tuples : des listes figées"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un tuple (<code>tuple</code>) ressemble à une liste, mais il est <strong>immuable</strong> : une fois créé, on ne le modifie plus. Parfait pour des données qui ne doivent pas changer — des coordonnées, une date, un retour de fonction multiple :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "coordonnees = (48.81, -79.21)   # La Sarre, à peu près\nlatitude, longitude = coordonnees   # déballage (unpacking)\nprint(latitude, longitude)          # 48.81 -79.21"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le déballage est partout en Python : <code>a, b = b, a</code> échange deux variables sans variable temporaire — le fameux « swap » des affiches, en une ligne.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les dictionnaires : associer une clé à une valeur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le dictionnaire (<code>dict</code>) associe des <strong>clés</strong> à des <strong>valeurs</strong>, comme un vrai dictionnaire associe un mot à sa définition :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "prix = {\"pommes\": 3.50, \"pain\": 2.75, \"lait\": 4.25}\nprint(prix[\"pain\"])            # 2.75\nprix[\"oeufs\"] = 5.00           # ajout\nprix[\"pain\"] = 2.95            # modification\nprint(prix.get(\"beurre\", 0))   # 0 : get() évite l'erreur si la clé manque\nprint(list(prix.keys()))       # ['pommes', 'pain', 'lait', 'oeufs']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Depuis Python 3.7, les dictionnaires <strong>conservent l'ordre d'insertion</strong> — les vieilles affiches qui disent « non ordonné » datent d'avant. Parcourir un dictionnaire :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for produit, montant in prix.items():\n    print(f\"{produit} : {montant:.2f} $\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>:.2f</code> dans la f-string formate le nombre avec deux décimales — indispensable pour des prix.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les ensembles : sans doublons"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un ensemble (<code>set</code>) garde des valeurs <strong>uniques</strong>, sans ordre garanti. Son super-pouvoir : éliminer les doublons et tester l'appartenance très vite.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "villes = [\"Amos\", \"La Sarre\", \"Amos\", \"Dupuy\", \"La Sarre\"]\nuniques = set(villes)\nprint(len(uniques))        # 3\nprint(\"Amos\" in uniques)   # True\n\na = {1, 2, 3}\nb = {3, 4, 5}\nprint(a & b)   # {3} : intersection\nprint(a | b)   # {1, 2, 3, 4, 5} : union\nprint(a - b)   # {1, 2} : différence"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention : l'ordre d'affichage d'un ensemble n'est pas garanti. Si l'ordre compte, trie le résultat avec <code>sorted()</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les compréhensions : transformer en une ligne"
+   },
+   {
+    "type": "html",
+    "html": "<p>La <strong>compréhension de liste</strong> construit une nouvelle liste à partir d'une autre, avec transformation et filtre optionnel. C'est la signature du style Python :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nombres = [1, 2, 3, 4, 5, 6]\ncarres = [n * n for n in nombres]\nprint(carres)                    # [1, 4, 9, 16, 25, 36]\n\npairs = [n for n in nombres if n % 2 == 0]\nprint(pairs)                     # [2, 4, 6]\n\nvilles = [\"La Sarre\", \"Amos\"]\nprint([v.upper() for v in villes])   # ['LA SARRE', 'AMOS']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ça se lit : « pour chaque <code>n</code> dans <code>nombres</code>, garder <code>n * n</code> ». Il existe aussi des compréhensions de dictionnaire et d'ensemble, même principe. Si la compréhension devient longue ou imbriquée, reviens à une boucle <code>for</code> ordinaire — la lisibilité gagne toujours.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir la bonne collection"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Liste</strong> : une suite ordonnée qui va changer. Le choix par défaut.</li><li><strong>Tuple</strong> : une suite ordonnée qui ne doit pas changer.</li><li><strong>Dictionnaire</strong> : retrouver une valeur par une clé (un nom, un code).</li><li><strong>Ensemble</strong> : des valeurs uniques, tester « est-ce dedans ? », comparer des groupes.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Prochain article : les fonctions — emballer du code pour le réutiliser, avec paramètres, valeurs de retour, <code><em>args</code> et <code></em>*kwargs</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Tutoriel officiel, structures de données : <a href=\"https://docs.python.org/fr/3/tutorial/datastructures.html\">https://docs.python.org/fr/3/tutorial/datastructures.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-conditions-boucles",
+  "titre": "Python : conditions et boucles, décider et répéter",
+  "resume": "Troisième article de la série Python : if, elif, else, l'opérateur ternaire, les boucles for et while, range(), break, continue et pass — avec un petit programme complet qui combine tout.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "debutant",
+   "if",
+   "elif",
+   "for",
+   "while",
+   "range",
+   "break",
+   "continue"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Troisième article de ma série Python. Un programme qui affiche toujours la même chose ne sert pas à grand-chose : il faut qu'il <strong>décide</strong> selon la situation (les conditions) et qu'il <strong>répète</strong> sans qu'on recopie le code (les boucles).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "if, elif, else"
+   },
+   {
+    "type": "p",
+    "texte": "La condition de base se lit presque comme du français :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "temperature = -18\nif temperature < -10:\n    print(\"Habille-toi très chaudement\")\nelif temperature < 0:\n    print(\"Manteau d'hiver\")\nelif temperature < 15:\n    print(\"Petite veste\")\nelse:\n    print(\"Profite du beau temps\")\n# Habille-toi très chaudement"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le fonctionnement : Python teste les conditions de haut en bas et exécute <strong>la première</strong> branche vraie, puis saute le reste. <code>elif</code> (« sinon si ») est optionnel et on peut en mettre autant qu'on veut ; <code>else</code> attrape tout ce qui n'a matché aucune condition. Remarque les deux-points à la fin de chaque ligne de condition, et l'indentation de 4 espaces pour les blocs — c'est elle qui délimite, comme vu dans le premier article.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>On peut imbriquer des conditions, mais dès que ça devient profond, mieux vaut combiner avec <code>and</code> / <code>or</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "age = 20\npermis = True\nif age >= 18 and permis:\n    print(\"Tu peux conduire\")"
+   },
+   {
+    "type": "h2",
+    "texte": "L'opérateur ternaire : une condition en une ligne"
+   },
+   {
+    "type": "p",
+    "texte": "Pour choisir entre deux valeurs selon une condition, Python a une forme compacte :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "age = 20\nstatut = \"majeur\" if age >= 18 else \"mineur\"\nprint(statut)   # majeur"
+   },
+   {
+    "type": "html",
+    "html": "<p>À réserver aux cas simples : si la ligne devient difficile à lire, un vrai <code>if</code> est meilleur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La boucle for : répéter pour chaque élément"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>for</code> parcourt une suite — une liste, une chaîne, une plage de nombres — et exécute le bloc pour chaque élément :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "villes = [\"La Sarre\", \"Amos\", \"Rouyn-Noranda\"]\nfor ville in villes:\n    print(f\"Livraison à {ville}\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour répéter un nombre de fois précis, <code>range()</code> fabrique la suite de nombres :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for i in range(5):\n    print(i)          # 0, 1, 2, 3, 4\nprint(list(range(2, 11, 2)))   # [2, 4, 6, 8, 10]"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>range(5)</code> va de 0 à 4 — la borne de fin est <strong>exclue</strong>, c'est la convention partout en Python. <code>range(début, fin, pas)</code> permet de partir d'ailleurs et d'avancer par bonds.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand on a besoin à la fois de la position et de la valeur, <code>enumerate()</code> évite de gérer un compteur à la main :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for numero, ville in enumerate(villes, start=1):\n    print(numero, ville)\n# 1 La Sarre\n# 2 Amos\n# 3 Rouyn-Noranda"
+   },
+   {
+    "type": "h2",
+    "texte": "La boucle while : répéter tant que…"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>while</code> répète tant que sa condition reste vraie. C'est la boucle des situations où on ne sait pas d'avance combien de tours il faudra — attendre une saisie valide, par exemple :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "reponse = \"\"\nwhile reponse != \"oui\":\n    reponse = input(\"On continue ? (oui/non) \")\nprint(\"C'est parti !\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le danger du <code>while</code>, c'est la boucle infinie : si rien dans le bloc ne fait évoluer la condition vers faux, le programme tourne pour toujours. Chaque <code>while</code> doit contenir, quelque part, ce qui le fera arrêter. (Et si ça arrive quand même : Ctrl+C dans le terminal.)</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "break, continue, pass"
+   },
+   {
+    "type": "p",
+    "texte": "Trois mots pour contrôler les boucles de l'intérieur :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>break</code></strong> sort de la boucle immédiatement.</li><li><strong><code>continue</code></strong> saute à l'itération suivante, sans finir celle en cours.</li><li><strong><code>pass</code></strong> ne fait rien — un bouche-trou quand la syntaxe exige un bloc mais qu'on n'a rien à y mettre pour l'instant.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for n in range(1, 11):\n    if n % 2 == 0:\n        continue        # on saute les nombres pairs\n    if n > 7:\n        break           # on arrête après 7\n    print(n)\n# 1, 3, 5, 7"
+   },
+   {
+    "type": "h2",
+    "texte": "Les boucles imbriquées"
+   },
+   {
+    "type": "p",
+    "texte": "Une boucle dans une boucle : chaque tour de l'extérieure relance l'intérieure au complet. C'est comme ça qu'on parcourt une grille — ou qu'on affiche une table de multiplication :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "for ligne in range(1, 4):\n    for colonne in range(1, 4):\n        print(ligne * colonne, end=\" \")\n    print()\n# 1 2 3\n# 2 4 6\n# 3 6 9"
+   },
+   {
+    "type": "p",
+    "texte": "Attention au coût : 100 tours × 100 tours = 10 000 exécutions du bloc intérieur. Les boucles imbriquées grossissent vite — c'est la complexité dont parlait l'article sur la notation Big O."
+   },
+   {
+    "type": "h2",
+    "texte": "Un petit programme complet"
+   },
+   {
+    "type": "p",
+    "texte": "Conditions et boucles ensemble, un jeu de devinette :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "secret = 42\nessais = 0\ntrouve = False\n\nwhile not trouve:\n    proposition = int(input(\"Devine le nombre (1 à 100) : \"))\n    essais += 1\n    if proposition < secret:\n        print(\"Plus grand !\")\n    elif proposition > secret:\n        print(\"Plus petit !\")\n    else:\n        trouve = True\n\nprint(f\"Bravo, trouvé en {essais} essais !\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout y est : <code>while</code>, <code>if</code>/<code>elif</code>/<code>else</code>, conversion de <code>input()</code>, compteur avec <code>+=</code>, f-string. C'est petit, mais c'est un vrai programme.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Prochain article : les collections — chaînes, listes, tuples, dictionnaires et ensembles, pour garder plusieurs valeurs à la fois."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Tutoriel officiel, « Plus d'outils de contrôle du flux » : <a href=\"https://docs.python.org/fr/3/tutorial/controlflow.html\">https://docs.python.org/fr/3/tutorial/controlflow.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-fonctions",
+  "titre": "Python : les fonctions, des paramètres à *args et **kwargs",
+  "resume": "Cinquième article de la série Python : définir et appeler des fonctions, paramètres et valeurs par défaut, return, arguments nommés, *args et **kwargs, portée des variables, fonctions lambda et docstrings.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "debutant",
+   "fonctions",
+   "parametres",
+   "args",
+   "kwargs",
+   "lambda",
+   "portee"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Cinquième article de ma série Python. Dès qu'on copie-colle le même bout de code une deuxième fois, c'est le signal : ce bout de code veut devenir une <strong>fonction</strong> — un bloc nommé, qu'on appelle quand on en a besoin, avec des valeurs différentes à chaque fois.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Définir et appeler"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def saluer(nom):\n    print(f\"Bonjour {nom} !\")\n\nsaluer(\"Yves\")    # Bonjour Yves !\nsaluer(\"Daisy\")   # Bonjour Daisy !"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>def</code> définit la fonction, les parenthèses contiennent les <strong>paramètres</strong> (les entrées), et le bloc indenté est le corps. Définir ne fait rien exécuter : c'est l'<strong>appel</strong> — le nom suivi de parenthèses — qui lance le code.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "return : récupérer un résultat"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>print()</code> affiche ; <code>return</code> <strong>renvoie</strong> une valeur à l'appelant, qui peut la garder, la calculer, la tester. C'est la différence entre une fonction qui montre et une fonction qui sert dans un calcul :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def prix_avec_taxes(prix):\n    return prix * 1.14975   # TPS + TVQ au Québec\n\ntotal = prix_avec_taxes(100)\nprint(f\"{total:.2f} $\")    # 114.98 $"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une fonction sans <code>return</code> renvoie <code>None</code>. Et <code>return</code> arrête la fonction immédiatement : le code après n'est pas exécuté.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Une fonction peut retourner plusieurs valeurs — en réalité un tuple, qu'on déballe à l'arrivée :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def diviser(a, b):\n    return a // b, a % b\n\nquotient, reste = diviser(17, 5)\nprint(quotient, reste)   # 3 2"
+   },
+   {
+    "type": "h2",
+    "texte": "Paramètres par défaut et arguments nommés"
+   },
+   {
+    "type": "p",
+    "texte": "Un paramètre peut avoir une valeur par défaut, utilisée si l'appelant ne fournit rien :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def saluer(nom, politesse=\"Bonjour\"):\n    print(f\"{politesse} {nom} !\")\n\nsaluer(\"Yves\")                 # Bonjour Yves !\nsaluer(\"Yves\", \"Salut\")        # Salut Yves !\nsaluer(nom=\"Yves\", politesse=\"Allo\")   # arguments nommés, ordre libre"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les <strong>arguments nommés</strong> (<code>nom=\"Yves\"</code>) rendent les appels lisibles quand il y a plusieurs paramètres — on voit ce que chaque valeur signifie sans aller relire la définition.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Piège classique à connaître : ne jamais mettre une liste ou un dictionnaire comme valeur par défaut. Elle serait partagée entre tous les appels et accumulerait les modifications. Le patron correct, c'est <code>None</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def ajouter(element, liste=None):\n    if liste is None:\n        liste = []\n    liste.append(element)\n    return liste\n\nprint(ajouter(\"a\"))   # ['a']\nprint(ajouter(\"b\"))   # ['b'] et non ['a', 'b'] !"
+   },
+   {
+    "type": "h2",
+    "texte": "*args et **kwargs : un nombre variable d'arguments"
+   },
+   {
+    "type": "html",
+    "html": "<p><code><em>args</code> ramasse tous les arguments positionnels supplémentaires dans un tuple ; <code></em>*kwargs</code> ramasse les arguments nommés supplémentaires dans un dictionnaire :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def moyenne(*nombres):\n    return sum(nombres) / len(nombres)\n\nprint(moyenne(10, 20, 30))      # 20.0\nprint(moyenne(5, 15))           # 10.0\n\ndef decrire(**infos):\n    for cle, valeur in infos.items():\n        print(f\"{cle} : {valeur}\")\n\ndecrire(ville=\"La Sarre\", region=\"Abitibi-Ouest\")\n# ville : La Sarre\n# region : Abitibi-Ouest"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est exactement le mécanisme derrière <code>print()</code> et ses paramètres <code>sep</code>/<code>end</code> vus dans le premier article.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La portée des variables"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une variable créée <strong>dans</strong> une fonction y reste : elle n'existe pas à l'extérieur. Et une fonction peut lire les variables globales, mais pour les modifier il faut le déclarer — en pratique, on évite : mieux vaut passer des paramètres et retourner des résultats.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "compteur = 0\n\ndef incrementer(valeur):\n    return valeur + 1\n\ncompteur = incrementer(compteur)\nprint(compteur)   # 1"
+   },
+   {
+    "type": "html",
+    "html": "<p>Cette discipline — entrées en paramètres, sortie en <code>return</code> — rend les fonctions faciles à tester et à réutiliser. C'est ce qui sépare un script qui marche d'un programme qu'on peut faire grandir.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les docstrings : documenter"
+   },
+   {
+    "type": "html",
+    "html": "<p>La première ligne d'une fonction, entre triples guillemets, est sa <strong>docstring</strong> : la documentation que <code>help()</code> affiche. (Ce n'est pas un commentaire, malgré ce que disent beaucoup d'affiches — c'est une chaîne que Python conserve.)</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def prix_avec_taxes(prix):\n    \"\"\"Retourne le prix taxes incluses (TPS + TVQ, Québec).\"\"\"\n    return prix * 1.14975"
+   },
+   {
+    "type": "h2",
+    "texte": "Lambda : les mini-fonctions"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>lambda</code> crée une petite fonction anonyme en une ligne. Son usage principal : passer un critère à <code>sorted()</code> ou une transformation à appliquer :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "produits = [(\"pain\", 2.95), (\"lait\", 4.25), (\"pommes\", 3.50)]\npar_prix = sorted(produits, key=lambda p: p[1])\nprint(par_prix)\n# [('pain', 2.95), ('pommes', 3.5), ('lait', 4.25)]"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si la lambda devient compliquée, donne-lui un vrai nom avec <code>def</code> — la lisibilité d'abord.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Et la récursion ?"
+   },
+   {
+    "type": "p",
+    "texte": "Une fonction peut s'appeler elle-même : c'est la récursion, déjà traitée dans cette série d'articles sur les algorithmes (factorielle, Fibonacci, et pourquoi il faut un cas de base qui arrête les appels). Je n'y reviens pas ici."
+   },
+   {
+    "type": "html",
+    "html": "<p>Prochain et dernier article de cette première série : les modules, <code>pip</code> et les environnements virtuels — utiliser le code des autres sans casser le sien.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Tutoriel officiel, définition de fonctions : <a href=\"https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions\">https://docs.python.org/fr/3/tutorial/controlflow.html#defining-functions</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-modules-pip-environnements-virtuels",
+  "titre": "Python : modules, pip et environnements virtuels",
+  "resume": "Sixième et dernier article de la première série Python : importer des modules, la bibliothèque standard (math, random, datetime, os, json), installer des paquets avec pip, et isoler chaque projet dans un environnement virtuel avec venv.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "debutant",
+   "modules",
+   "pip",
+   "venv",
+   "bibliotheque-standard"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Sixième et dernier article de ma première série Python. Jusqu'ici, on a tout écrit nous-mêmes. La vraie force de Python, c'est l'écosystème : une <strong>bibliothèque standard</strong> énorme livrée avec le langage, et des centaines de milliers de paquets à installer. Encore faut-il les importer proprement et ne pas mélanger les projets.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Importer un module"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un module, c'est un fichier Python qui contient des fonctions et des classes réutilisables. On l'importe avec <code>import</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import math\n\nprint(math.sqrt(144))   # 12.0\nprint(math.pi)          # 3.141592653589793\nprint(math.ceil(4.2))   # 5 : arrondi vers le haut"
+   },
+   {
+    "type": "p",
+    "texte": "Deux autres formes courantes :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from random import randint\nprint(randint(1, 6))        # un dé : entre 1 et 6 inclus\n\nimport datetime as dt\nprint(dt.date(2026, 12, 20).strftime(\"%A\"))   # Sunday"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>from module import fonction</code> importe un seul nom ; <code>import module as alias</code> raccourcit un nom long. Ce qu'on évite : <code>from module import *</code>, qui déverse des dizaines de noms inconnus dans notre code et rend les collisions probables.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La bibliothèque standard : les incontournables"
+   },
+   {
+    "type": "p",
+    "texte": "Python arrive « batteries incluses ». Quelques modules qu'on utilise tout le temps :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>math</code></strong> : racines, arrondis, constantes.</li><li><strong><code>random</code></strong> : nombres aléatoires, choix, mélanges.</li><li><strong><code>datetime</code></strong> : dates et heures, calculs d'écarts.</li><li><strong><code>os</code> et <code>pathlib</code></strong> : fichiers, dossiers, chemins.</li><li><strong><code>json</code></strong> : lire et écrire du JSON, le format d'échange du web.</li><li><strong><code>collections</code></strong> : <code>Counter</code> pour compter, <code>defaultdict</code>, etc.</li><li><strong><code>itertools</code></strong> : outils pour boucles et combinaisons — il aura son moment dans une prochaine série.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from collections import Counter\nimport json\n\nmots = \"python python blog python images\".split()\nprint(Counter(mots))   # Counter({'python': 3, 'blog': 1, 'images': 1})\n\ndonnees = {\"ville\": \"La Sarre\", \"articles\": 272}\ntexte = json.dumps(donnees, ensure_ascii=False)\nprint(texte)                       # {\"ville\": \"La Sarre\", \"articles\": 272}\nprint(json.loads(texte)[\"ville\"])  # La Sarre"
+   },
+   {
+    "type": "p",
+    "texte": "Avant d'installer quoi que ce soit, vérifie si la bibliothèque standard ne le fait pas déjà. Souvent, oui."
+   },
+   {
+    "type": "h2",
+    "texte": "pip : installer des paquets"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ce que la bibliothèque standard ne couvre pas, <code>pip</code> l'installe depuis PyPI, le dépôt officiel :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "pip install requests        # requêtes HTTP\npip install pandas          # analyse de données\npip list                    # ce qui est installé\npip show requests           # détails d'un paquet"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sous Linux, la commande est souvent <code>pip3</code>, ou mieux : <code>python3 -m pip install ...</code>, qui garantit qu'on installe dans le bon Python quand il y en a plusieurs sur la machine.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les environnements virtuels : un projet, ses dépendances"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le problème : le projet A veut la version 2 d'une bibliothèque, le projet B veut la version 3, et les installer « globalement » les fait se marcher dessus. La solution, c'est l'<strong>environnement virtuel</strong> (<code>venv</code>) : un dossier qui contient un Python isolé, avec ses propres paquets, pour un seul projet.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "# Dans le dossier du projet\npython -m venv .venv\n\n# Activer (Linux / Mac)\nsource .venv/bin/activate\n# Activer (Windows PowerShell)\n.venv\\Scripts\\Activate.ps1\n\npip install requests     # s'installe dans .venv, pas dans le système\ndeactivate               # sortir de l'environnement"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une fois activé, le terminal affiche <code>(.venv)</code> au début de la ligne : c'est le signe qu'on travaille dans le bon environnement. On ne met jamais <code>.venv</code> dans Git — à la place, on note les dépendances dans un fichier <code>requirements.txt</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "pip freeze > requirements.txt     # enregistrer les versions exactes\npip install -r requirements.txt   # les réinstaller ailleurs, à l'identique"
+   },
+   {
+    "type": "p",
+    "texte": "C'est ce fichier qui permet de recréer le projet sur une autre machine, ou dans six mois, sans deviner quelles versions fonctionnaient ensemble."
+   },
+   {
+    "type": "h2",
+    "texte": "Créer son propre module"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un module, au fond, c'est juste un fichier <code>.py</code>. Si <code>outils.py</code> contient une fonction <code>saluer()</code>, un autre fichier du même dossier peut faire <code>import outils</code> puis <code>outils.saluer(\"Yves\")</code>. Et le patron qu'on voit partout :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def main():\n    print(\"Programme principal\")\n\nif __name__ == \"__main__\":\n    main()"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ce <code>if <strong>name</strong> == \"<strong>main</strong>\"</code> signifie : « exécute ceci seulement si le fichier est lancé directement, pas s'il est importé par un autre ». C'est ce qui permet à un même fichier d'être à la fois un programme et une bibliothèque.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Fin de la première série"
+   },
+   {
+    "type": "p",
+    "texte": "Six articles, des bases : premier programme, variables et types, conditions et boucles, collections, fonctions, modules. C'était la série 1 de mes images Python — il en reste dix dans le plan : structures de données en profondeur, fonctions et idiomes, POO et erreurs, fichiers et bases de données, automatisation, web et API, données avec numpy/pandas, projets, bibliothèques, et les 189 images sans dossier à classer. On continue à mon rythme — le dossier a attendu des années, il peut attendre entre deux articles. 🙂"
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Bibliothèque standard, vue d'ensemble : <a href=\"https://docs.python.org/fr/3/library/\">https://docs.python.org/fr/3/library/</a></li><li>venv, création d'environnements virtuels : <a href=\"https://docs.python.org/fr/3/library/venv.html\">https://docs.python.org/fr/3/library/venv.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-variables-types-operateurs",
+  "titre": "Python : variables, types de données et opérateurs",
+  "resume": "Deuxième article de la série Python : les variables et le typage dynamique, les types de base (int, float, str, bool, None), les conversions, les opérateurs arithmétiques, de comparaison et logiques, et les valeurs « truthy » et « falsy ».",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "debutant",
+   "variables",
+   "types",
+   "operateurs",
+   "conversions"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Deuxième article de ma série Python, tirée de mes 946 images sauvegardées. Après le premier programme, voici la matière première de tout programme : les <strong>variables</strong> pour garder des valeurs, les <strong>types</strong> pour savoir ce qu'elles sont, et les <strong>opérateurs</strong> pour calculer et comparer.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les variables : des étiquettes, pas des boîtes"
+   },
+   {
+    "type": "p",
+    "texte": "En Python, créer une variable, c'est coller une étiquette sur une valeur :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nom = \"Yves\"\nage = 50\nprix = 19.95"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pas besoin de déclarer le type à l'avance : Python le déduit de la valeur. C'est le <strong>typage dynamique</strong>. On peut même réutiliser le même nom pour un autre type — légal, mais rarement une bonne idée pour la lisibilité :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "x = 10        # un nombre entier\nx = \"dix\"     # maintenant du texte ; Python accepte\nprint(x)      # dix"
+   },
+   {
+    "type": "html",
+    "html": "<p>Règles de nommage : lettres, chiffres et <code>_</code>, mais jamais de chiffre au début (<code>2e_nom</code> est invalide), pas de tiret, pas d'espace. La convention Python, c'est le <code>snake_case</code> : des minuscules séparées par des soulignés, comme <code>annee_naissance</code>. Et certains mots sont réservés — les <strong>mots-clés</strong> comme <code>if</code>, <code>for</code>, <code>class</code>, <code>return</code> ne peuvent pas servir de noms de variables.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les types de base"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Type</th><th>Exemple</th><th>Pour quoi</th></tr></thead><tbody><tr><td><code>int</code></td><td><code>42</code>, <code>-7</code></td><td>nombres entiers, sans limite de taille</td></tr><tr><td><code>float</code></td><td><code>19.95</code>, <code>3.0</code></td><td>nombres à virgule (le point, en code)</td></tr><tr><td><code>str</code></td><td><code>\"bonjour\"</code></td><td>texte, entre guillemets simples ou doubles</td></tr><tr><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>vrai ou faux, avec majuscule</td></tr><tr><td><code>NoneType</code></td><td><code>None</code></td><td>« rien », l'absence de valeur</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La fonction <code>type()</code> dit ce qu'on a entre les mains :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(type(42))       # <class 'int'>\nprint(type(19.95))    # <class 'float'>\nprint(type(\"salut\"))  # <class 'str'>\nprint(type(True))     # <class 'bool'>\nprint(type(None))     # <class 'NoneType'>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Il existe aussi les <strong>collections</strong> — <code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code> — qui gardent plusieurs valeurs à la fois. Elles auront leur article dans cette série.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les conversions"
+   },
+   {
+    "type": "html",
+    "html": "<p>On convertit d'un type à l'autre avec <code>int()</code>, <code>float()</code> et <code>str()</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "age_texte = \"50\"\nage = int(age_texte)        # 50, un nombre\nprix = float(\"19.95\")       # 19.95\nmessage = \"Âge : \" + str(age)\nprint(message)              # Âge : 50\n\nprint(int(19.95))           # 19 : int() tronque, il n'arrondit pas\nprint(round(19.95))         # 20 : round() arrondit"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux pièges à connaître : <code>int(\"19.95\")</code> plante (il faut passer par <code>float</code> d'abord), et <code>int()</code> sur un nombre à virgule coupe la partie décimale sans arrondir. C'est exactement la conversion dont on avait besoin avec <code>input()</code> dans l'article précédent.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les opérateurs arithmétiques"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "a, b = 17, 5\nprint(a + b)    # 22   addition\nprint(a - b)    # 12   soustraction\nprint(a * b)    # 85   multiplication\nprint(a / b)    # 3.4  division, toujours un float\nprint(a // b)   # 3    division entière, on garde le quotient\nprint(a % b)    # 2    modulo, le reste de la division\nprint(a ** b)   # 1419857  puissance : 17 à la 5"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le modulo <code>%</code> est plus utile qu'il en a l'air : <code>n % 2 == 0</code> teste si un nombre est pair, et il sert partout où quelque chose « revient en boucle » (horloge, pagination, alternance de couleurs).</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Les affectations composées raccourcissent les mises à jour :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "total = 100\ntotal += 25     # total = total + 25 → 125\ntotal *= 2      # 250\nprint(total)"
+   },
+   {
+    "type": "h2",
+    "texte": "Comparaisons et logique"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les comparaisons produisent <code>True</code> ou <code>False</code> : <code>==</code> (égal), <code>!=</code> (différent), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>. Attention au classique : <code>=</code> affecte, <code>==</code> compare.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>On combine avec <code>and</code> (les deux), <code>or</code> (au moins un) et <code>not</code> (l'inverse) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "age = 20\npermis = True\nprint(age >= 18 and permis)     # True\nprint(age < 18 or permis)       # True\nprint(not permis)               # False\nprint(18 <= age < 65)           # True : Python chaine les comparaisons"
+   },
+   {
+    "type": "html",
+    "html": "<p>La dernière ligne est une élégance propre à Python : <code>18 &lt;= age &lt; 65</code> se lit comme en mathématiques.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux opérateurs reviennent souvent dans les affiches : <code>in</code> teste l'appartenance (« est-ce que c'est dedans ? »), et <code>is</code> teste l'identité (le <em>même</em> objet, pas juste une valeur égale). On utilise <code>is</code> presque uniquement avec <code>None</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(\"y\" in \"python\")   # True\nresultat = None\nprint(resultat is None)  # True"
+   },
+   {
+    "type": "h2",
+    "texte": "Truthy et falsy : ce qui compte comme faux"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans un <code>if</code>, Python accepte n'importe quelle valeur et la juge « vraie » ou « fausse ». Sont <strong>falsy</strong> (faux) : <code>False</code>, <code>None</code>, <code>0</code>, <code>0.0</code>, la chaîne vide <code>\"\"</code>, et les collections vides. Tout le reste est <strong>truthy</strong> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "nom = \"\"\nif nom:\n    print(f\"Bonjour {nom}\")\nelse:\n    print(\"Nom vide\")     # c'est cette branche qui s'exécute"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est ce qui permet d'écrire <code>if liste:</code> au lieu de <code>if len(liste) &gt; 0:</code> — plus court, plus lisible, très Python.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La priorité des opérateurs"
+   },
+   {
+    "type": "html",
+    "html": "<p>Comme en mathématiques, <code><em></code> et <code>/</code> passent avant <code>+</code> et <code>-</code>, et <code></em>*</code> avant tout le monde. Dans le doute, des parenthèses : elles ne coûtent rien et rendent l'intention évidente.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "print(2 + 3 * 4)      # 14\nprint((2 + 3) * 4)    # 20"
+   },
+   {
+    "type": "p",
+    "texte": "Prochain article : les conditions et les boucles — faire décider et répéter son programme."
+   },
+   {
+    "type": "h2",
+    "texte": "Liens"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Tutoriel officiel, « Une introduction informelle à Python » : <a href=\"https://docs.python.org/fr/3/tutorial/introduction.html\">https://docs.python.org/fr/3/tutorial/introduction.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "landing-page-saas-anatomie",
   "titre": "Anatomie d'une landing page SaaS : les 9 sections qui comptent",
   "resume": "Deux affiches de mes images sauvegardées découpent la page d'accueil d'un SaaS en 9 sections, de l'en-tête au pied de page. Voici le rôle de chacune, un squelette HTML propre, et le piège à éviter : les logos et témoignages fictifs des maquettes.",
