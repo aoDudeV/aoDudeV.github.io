@@ -7863,6 +7863,180 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-cache-lru-cache-performance",
+  "titre": "Python : cache, imports paresseux et réflexes de senior",
+  "resume": "Mettre en cache avec lru_cache sans se tirer dans le pied, imports paresseux de Python 3.15 (PEP 810), et les onze réflexes de senior — avec leurs limites.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "cache",
+   "lru_cache",
+   "functools",
+   "performance",
+   "lazy-imports"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Trois façons de ne pas payer deux fois : ne pas recalculer ce qu'on a déjà calculé (le cache), ne pas charger ce qu'on n'utilise pas (les imports paresseux), et écrire du code qui évite le travail inutile dès le départ (les réflexes de senior)."
+   },
+   {
+    "type": "h2",
+    "texte": "`lru_cache` : se souvenir des résultats"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le décorateur <code>functools.lru_cache</code> mémorise le résultat d'une fonction pour chaque jeu d'arguments. L'exemple classique est Fibonacci, dont la version naïve recalcule les mêmes valeurs un nombre exponentiel de fois :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(10))            # 55\nprint(fib.cache_info())\n# CacheInfo(hits=8, misses=11, maxsize=None, currsize=11)"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>cache_info()</code> dit tout : 11 calculs réels (<em>misses</em>, pour n de 0 à 10), 8 réponses servies par le cache (<em>hits</em>). Sans cache, <code>fib(35)</code> prend déjà des secondes ; avec, il est instantané. Pour un cache sans limite, Python 3.9+ offre aussi <code>@cache</code>, équivalent de <code>@lru_cache(maxsize=None)</code>. Sans argument, <code>@lru_cache</code> tout court garde 128 entrées par défaut.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le cache ne sert que si le calcul coûte quelque chose — un appel réseau, une lecture de disque, un vrai calcul. Mettre en cache <code>x * x</code> ou <code>texte.upper()</code> ajoute de la gestion pour rien : la recherche dans le cache coûte plus cher que l'opération.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Borner, inspecter, vider"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans borne, un cache qui reçoit des arguments toujours nouveaux grossit indéfiniment. <code>maxsize</code> limite le nombre d'entrées ; quand il est plein, l'entrée la moins récemment utilisée (<em>Least Recently Used</em>, d'où LRU) est évincée :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from functools import lru_cache\n\n@lru_cache(maxsize=2)\ndef calculer(x):\n    print(\"calcul\", x)\n    return x * 10\n\ncalculer(1)   # calcul 1\ncalculer(2)   # calcul 2\ncalculer(1)   # rien : servi par le cache, et 1 redevient « récent »\ncalculer(3)   # calcul 3 ; le cache plein évince 2, le moins récent\ncalculer(2)   # calcul 2 : il avait été évincé\nprint(calculer.cache_info())\n# CacheInfo(hits=1, misses=4, maxsize=2, currsize=2)\n\ncalculer.cache_clear()\nprint(calculer.cache_info())\n# CacheInfo(hits=0, misses=0, maxsize=2, currsize=0)"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>cache_clear()</code> vide tout — utile après un changement de données, et entre les tests pour repartir propre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les conditions : arguments hachables, fonction pure"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les arguments servent de clé : ils doivent être <strong>hachables</strong>. Une liste ne l'est pas ; convertissez-la en tuple :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef total(valeurs):\n    return sum(valeurs)\n\nprint(total((40, 25, 60)))   # 125\n\ntry:\n    total([40, 25, 60])\nexcept TypeError as erreur:\n    print(erreur)            # unhashable type: 'list'"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et la fonction doit être <em>pure</em> : même entrée, même sortie, sans effet de bord. Ne mettez pas en cache une fonction qui lit l'heure, tire un nombre aléatoire, écrit dans un fichier ou renvoie un objet mutable que l'appelant va modifier — le prochain appel recevrait l'objet modifié, ou une réponse périmée. Un cache n'a pas de date d'expiration : si les données changent, c'est à vous de vider.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les imports paresseux de Python 3.15"
+   },
+   {
+    "type": "html",
+    "html": "<p>Importer un gros module coûte du temps au démarrage, même si le programme ne s'en sert pas dans ce chemin-là. Python 3.15 (octobre 2026) ajoute les imports paresseux explicites, PEP 810 : le mot <code>lazy</code> devant un import retarde le chargement jusqu'au premier usage du nom.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Python 3.15 et plus seulement : SyntaxError avant\nlazy import json\nlazy from pathlib import Path"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>lazy</code> est un mot-clé doux, permis uniquement au niveau du module — pas dans une fonction, une classe ou un <code>try</code>. Les imports normaux restent immédiats par défaut. Attention aux chiffres des affiches (« 50 à 70 % plus rapide ») : le gain dépend entièrement de ce que votre programme importe et utilise réellement. Mesurez avec <code>python -X importtime votre_script.py</code> avant et après, plutôt que de croire un pourcentage.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Sur les versions antérieures, l'équivalent manuel reste l'import dans la fonction qui en a besoin — le module n'est chargé qu'au premier appel :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import sys\n\ndef convertir():\n    import colorsys                    # chargé seulement ici\n    return colorsys.rgb_to_hsv(1, 0, 0)\n\nprint(\"colorsys\" in sys.modules)       # False\nprint(convertir())                     # (0.0, 1.0, 1)\nprint(\"colorsys\" in sys.modules)       # True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autre pont entre versions : déclarer <code>__lazy_modules__ = [\"json\", \"pathlib\"]</code> en haut du module. Python 3.15 rend alors ces imports paresseux, et les versions antérieures ignorent simplement la liste.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Onze réflexes de senior, avec leurs limites"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Lisible d'abord.</strong> PEP 8, noms parlants, fonctions courtes à responsabilité unique. Le code se lit bien plus souvent qu'il ne s'écrit.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Compréhensions, sans en abuser.</strong> <code>[x**2 for x in range(10)]</code> est clair ; une compréhension de trois lignes avec conditions imbriquées ne l'est plus — repassez en boucle.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Générateurs pour les gros volumes.</strong> <code>yield</code> produit les valeurs une à une, sans construire la liste en mémoire. Limite : un générateur se consomme une seule fois.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>f-strings</strong> pour formater le texte ordinaire — sauf dans les journaux, où les arguments <code>%s</code> de <code>logging</code> évitent de formater un message filtré.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>La bibliothèque standard d'abord</strong> : <code>collections</code>, <code>itertools</code>, <code>functools</code> règlent bien des problèmes sans dépendance externe.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong><code>enumerate</code> plutôt que <code>range(len(...))</code></strong> quand il faut l'indice et la valeur, avec <code>start=1</code> si la numérotation humaine commence à 1.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong><code>zip</code> pour avancer en parallèle</strong>, avec <code>strict=True</code> (Python 3.10+) pour détecter les longueurs différentes au lieu de tronquer en silence :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "routes = [\"Nord\", \"Taschereau\"]\ncamions = [191, 154]\nfor numero, (route, camion) in enumerate(zip(routes, camions, strict=True), start=1):\n    print(numero, route, camion)\n# 1 Nord 191\n# 2 Taschereau 154\n\nprint(\"Nord\" in set(routes))   # True : test d'appartenance rapide, voir ci-dessous"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong><code>set</code> pour tester l'appartenance</strong> de façon répétée : chercher dans un ensemble est en temps constant moyen, contre un balayage linéaire pour une liste. En échange, on perd l'ordre et les doublons — et pour un seul test sur une petite liste, convertir coûte plus cher que chercher.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>EAFP, avec discernement.</strong> « Demander pardon plutôt que permission » : essayer, puis attraper l'exception précise. Mais pour un dictionnaire, <code>d.get(\"cle\", defaut)</code> est souvent plus lisible qu'un <code>try</code> — et n'attrapez jamais plus large que nécessaire.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong><code>dataclasses</code> pour les classes de données</strong> : <code><strong>init</strong></code>, <code><strong>repr</strong></code> et <code><strong>eq</strong></code> générés. Pour un champ mutable, <code>field(default_factory=list)</code>, jamais <code>= []</code> partagé.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from dataclasses import dataclass, field\n\n@dataclass\nclass Quart:\n    route: str\n    camion: int\n    arrets: list = field(default_factory=list)\n\nprint(Quart(\"Nord\", 191))\n# Quart(route='Nord', camion=191, arrets=[])"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Des tests, de vrais tests.</strong> Un <code>assert</code> isolé n'est pas un test unitaire — et <code>python -O</code> les retire à l'exécution. Utilisez <code>unittest</code> (bibliothèque standard) ou <code>pytest</code>, avec des cas limites : vide, zéro, négatif, doublons.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le fil conducteur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Cache, imports paresseux, générateurs, ensembles : chaque technique échange de la mémoire ou de la complexité contre du temps. Le réflexe de senior, c'est de mesurer d'abord — <code>cache_info</code>, <code>-X importtime</code>, un chronomètre — et de n'optimiser que ce qui coûte réellement.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-collections-listes-dictionnaires",
   "titre": "Python : chaînes, listes, tuples, dictionnaires et ensembles",
   "resume": "Quatrième article de la série Python : les collections qui gardent plusieurs valeurs — chaînes de caractères, listes, tuples, dictionnaires, ensembles — et les compréhensions, la façon pythonique de transformer une liste en une autre.",
@@ -8163,6 +8337,186 @@
    {
     "type": "p",
     "texte": "Prochaine série : fonctions, idiomes et notes de cours."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-classes-objets-poo",
+  "titre": "Python : classes et objets, la POO de base",
+  "resume": "Série Python, volet POO : créer une classe, instancier des objets avec __init__ et self, attributs d'instance et de classe, méthodes, __str__ et __repr__, encapsulation par convention, @property, @classmethod et @staticmethod.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "debutant",
+   "poo",
+   "classes",
+   "objets",
+   "encapsulation",
+   "proprietes"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Jusqu'ici, on a manipulé des données (listes, dictionnaires) et des fonctions séparées. La <strong>programmation orientée objet</strong> (POO) regroupe les deux : une <strong>classe</strong> décrit un type de chose — ses données (<strong>attributs</strong>) et ses comportements (<strong>méthodes</strong>) — et chaque <strong>objet</strong> créé à partir d'elle est un exemplaire concret, avec ses propres valeurs. La classe, c'est le plan ; l'objet, c'est la maison construite à partir du plan. On peut en construire autant qu'on veut.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Prenons un exemple de livraison : chaque colis a un destinataire, une ville, un poids, et on veut pouvoir calculer son prix d'expédition."
+   },
+   {
+    "type": "h2",
+    "texte": "Créer une classe, créer des objets"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Colis:\n    def __init__(self, destinataire, ville, poids_kg):\n        self.destinataire = destinataire\n        self.ville = ville\n        self.poids_kg = poids_kg\n\n    def prix_expedition(self):\n        return 8.00 + 1.50 * self.poids_kg\n\ncolis1 = Colis(\"Daisy\", \"La Sarre\", 2.0)\ncolis2 = Colis(\"Alex\", \"Amos\", 5.0)\n\nprint(colis1.destinataire, colis1.ville)   # Daisy La Sarre\nprint(f\"{colis1.prix_expedition():.2f} $\")  # 11.00 $\nprint(f\"{colis2.prix_expedition():.2f} $\")  # 15.50 $"
+   },
+   {
+    "type": "p",
+    "texte": "Plusieurs choses à remarquer :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Le nom de la classe est en <strong>PascalCase</strong> (<code>Colis</code>, <code>CompteBancaire</code>) : c'est la convention Python.</li><li><code><strong>init</strong></code> est une méthode spéciale appelée <strong>automatiquement</strong> à la création de l'objet. Elle sert à initialiser ses attributs. On ne l'appelle jamais directement : <code>Colis(\"Daisy\", ...)</code> s'en occupe.</li><li><code>self</code> désigne <strong>l'objet lui-même</strong>, celui en train d'être créé ou utilisé. Python le passe automatiquement : on le déclare en premier paramètre de chaque méthode, mais on ne le fournit jamais à l'appel. <code>colis1.prix_expedition()</code> veut dire « prix_expedition, pour colis1 ».</li><li><code>self.destinataire = destinataire</code> range la valeur <strong>dans l'objet</strong>. Sans le <code>self.</code>, ce serait une simple variable locale, perdue à la fin de <code><strong>init</strong></code>.</li><li>Le point (<code>.</code>) est le pont entre l'objet et ce qui lui appartient : <code>colis1.ville</code> lit un attribut, <code>colis1.prix_expedition()</code> appelle une méthode.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque objet est indépendant : modifier <code>colis1.poids_kg</code> ne touche pas <code>colis2</code>. Et une méthode peut en appeler une autre, ou modifier l'état de l'objet :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Compte:\n    def __init__(self, titulaire, solde=0.0):\n        self.titulaire = titulaire\n        self.solde = solde\n\n    def deposer(self, montant):\n        if montant > 0:\n            self.solde += montant\n        return self.solde\n\n    def retirer(self, montant):\n        if 0 < montant <= self.solde:\n            self.solde -= montant\n            return True\n        return False\n\ncompte = Compte(\"Yves\", 100.0)\ncompte.deposer(50.0)\nprint(compte.retirer(30.0), compte.solde)   # True 120.0\nprint(compte.retirer(500.0), compte.solde)  # False 120.0"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les règles de validation vivent <strong>dans</strong> la classe : impossible de retirer plus que le solde si on passe par les méthodes. C'est le cœur de l'<strong>encapsulation</strong> : regrouper données et règles au même endroit.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Attributs de classe et attributs d'instance"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un attribut défini dans <code><strong>init</strong></code> avec <code>self.</code> appartient à chaque objet. Un attribut défini directement dans le corps de la classe est <strong>partagé</strong> par tous les objets — utile pour une constante ou un compteur :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Colis:\n    entreprise = \"Livraison Abitibi\"   # attribut de classe, partagé\n    total_crees = 0\n\n    def __init__(self, destinataire):\n        self.destinataire = destinataire   # attribut d'instance\n        Colis.total_crees += 1\n\na = Colis(\"Daisy\")\nb = Colis(\"Alex\")\nprint(a.entreprise, b.entreprise)   # Livraison Abitibi Livraison Abitibi\nprint(Colis.total_crees)            # 2"
+   },
+   {
+    "type": "html",
+    "html": "<p>Piège à connaître : un attribut de classe <strong>modifiable</strong> (liste, dictionnaire) est partagé pour vrai — tous les objets voient les mêmes modifications. C'est presque toujours un bogue :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Panier:\n    articles = []   # partagé par TOUS les paniers : piège !\n\n    def ajouter(self, article):\n        self.articles.append(article)\n\np1 = Panier()\np2 = Panier()\np1.ajouter(\"pommes\")\nprint(p2.articles)   # ['pommes'] — p2 n'a rien ajouté, mais la liste est commune"
+   },
+   {
+    "type": "html",
+    "html": "<p>La correction : créer la liste dans <code><strong>init</strong></code> (<code>self.articles = []</code>), pour que chaque objet ait la sienne. Même réflexe qu'avec les valeurs par défaut modifiables des fonctions.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autre subtilité : assigner <code>a.entreprise = \"Autre\"</code> crée un attribut d'instance qui <strong>masque</strong> celui de la classe pour cet objet seulement, sans toucher aux autres.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Afficher un objet : __str__ et __repr__"
+   },
+   {
+    "type": "html",
+    "html": "<p>Par défaut, <code>print(colis)</code> affiche quelque chose comme <code>&lt;<strong>main</strong>.Colis object at 0x...&gt;</code> — inutilisable. Deux méthodes spéciales règlent ça :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code><strong>str</strong></code> : la représentation <strong>lisible</strong>, pour l'utilisateur (<code>print</code>, f-strings).</li><li><code><strong>repr</strong></code> : la représentation <strong>technique</strong>, pour le débogage ; idéalement, elle ressemble au code qui recréerait l'objet.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Colis:\n    def __init__(self, destinataire, ville, poids_kg):\n        self.destinataire = destinataire\n        self.ville = ville\n        self.poids_kg = poids_kg\n\n    def __str__(self):\n        return f\"Colis pour {self.destinataire} ({self.ville}, {self.poids_kg} kg)\"\n\n    def __repr__(self):\n        return f\"Colis({self.destinataire!r}, {self.ville!r}, {self.poids_kg!r})\"\n\ncolis = Colis(\"Daisy\", \"La Sarre\", 2.0)\nprint(colis)        # Colis pour Daisy (La Sarre, 2.0 kg)\nprint(repr(colis))  # Colis('Daisy', 'La Sarre', 2.0)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ces méthodes entourées de doubles soulignés s'appellent des <strong>méthodes spéciales</strong> (ou « dunder », pour <em>double underscore</em>). Python les appelle tout seul dans les bonnes situations : <code><strong>len</strong></code> pour <code>len(objet)</code>, <code><strong>eq</strong></code> pour <code>objet1 == objet2</code>, <code><strong>add</strong></code> pour <code>objet1 + objet2</code>… On s'en sert dans l'article suivant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Encapsulation : les conventions _ et __"
+   },
+   {
+    "type": "html",
+    "html": "<p>En Python, il n'y a pas de vrai <code>private</code> comme en Java ou C++. On signale l'intention par le nom :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>nom</code> : public, libre d'accès.</li><li><code>_nom</code> : « protégé » par convention — usage interne, on n'y touche pas de l'extérieur, mais rien ne l'empêche techniquement.</li><li><code>__nom</code> : Python <strong>renomme</strong> l'attribut en <code>_NomDeLaClasse__nom</code> (c'est le <em>name mangling</em>). Ça évite les collisions accidentelles entre classes parentes et enfants, mais ce n'est <strong>pas</strong> un coffre-fort : l'attribut reste accessible sous son nom renommé.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Compte:\n    def __init__(self, solde):\n        self._solde = solde        # protégé par convention\n        self.__code = \"1234\"       # renommé en _Compte__code\n\ncompte = Compte(100.0)\nprint(compte._solde)         # 100.0 — accessible, mais déconseillé\nprint(compte._Compte__code)  # 1234 — le __ ne protège pas vraiment"
+   },
+   {
+    "type": "html",
+    "html": "<p>La philosophie Python : « nous sommes tous des adultes consentants ». Le <code>_</code> dit « ceci est un détail interne, ça peut changer sans préavis » ; à l'utilisateur de respecter le panneau. Le vrai outil pour contrôler l'accès, c'est <code>@property</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "@property : un attribut contrôlé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une <strong>propriété</strong> se lit et s'écrit comme un attribut, mais passe par des méthodes — parfait pour valider une valeur ou calculer quelque chose à la volée :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius   # passe déjà par le setter ci-dessous\n\n    @property\n    def celsius(self):\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, valeur):\n        if valeur < -273.15:\n            raise ValueError(\"Température sous le zéro absolu\")\n        self._celsius = valeur\n\n    @property\n    def fahrenheit(self):\n        return self._celsius * 9 / 5 + 32\n\ntemp = Temperature(-20)          # un matin d'hiver à La Sarre\nprint(temp.celsius)              # -20\nprint(temp.fahrenheit)           # -4.0\ntemp.celsius = 25\nprint(temp.fahrenheit)           # 77.0"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>temp.fahrenheit</code> n'est pas stocké : il est <strong>calculé</strong> à chaque lecture, donc toujours à jour. Et le setter rejette les valeurs impossibles. C'est aussi l'outil pour faire évoluer une classe sans casser le code existant : on commence avec un attribut simple, on le remplace plus tard par une propriété du même nom, et les utilisateurs ne voient aucune différence. Pas besoin de <code>get_x()</code> / <code>set_x()</code> à la Java en Python.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "@classmethod et @staticmethod"
+   },
+   {
+    "type": "p",
+    "texte": "Deux autres sortes de méthodes :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>@classmethod</code> reçoit la <strong>classe</strong> (<code>cls</code>) au lieu d'un objet. Usage typique : un <strong>constructeur alternatif</strong>, une autre façon de créer un objet.</li><li><code>@staticmethod</code> ne reçoit ni objet ni classe : c'est une fonction ordinaire rangée dans la classe parce qu'elle s'y rattache logiquement.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Facture:\n    taux_taxes = 0.14975   # TPS + TVQ au Québec\n\n    def __init__(self, client, sous_total):\n        self.client = client\n        self.sous_total = sous_total\n\n    @classmethod\n    def depuis_lignes(cls, client, lignes):\n        return cls(client, sum(lignes))\n\n    @staticmethod\n    def formater(montant):\n        return f\"{montant:.2f} $\".replace(\".\", \",\")\n\n    def total(self):\n        return self.sous_total * (1 + Facture.taux_taxes)\n\nfacture = Facture.depuis_lignes(\"Daisy\", [10.00, 25.50, 4.50])\nprint(facture.sous_total)                    # 40.0\nprint(Facture.formater(facture.total()))     # 45,99 $"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>Facture.depuis_lignes(...)</code> crée une facture à partir d'une liste de montants, sans qu'on ait à additionner avant. Notez que <code>cls(...)</code> plutôt que <code>Facture(...)</code> : si une sous-classe hérite de <code>Facture</code>, le constructeur alternatif créera un objet de la sous-classe — c'est le comportement qu'on veut presque toujours.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Une classe est un plan ; un objet (une <strong>instance</strong>) est un exemplaire concret, avec ses propres attributs.</li><li><code><strong>init</strong></code> initialise l'objet à la création ; <code>self</code> désigne l'objet en cours, passé automatiquement.</li><li>Attributs d'instance dans <code><strong>init</strong></code> ; attributs de classe partagés — attention aux listes et dictionnaires partagés.</li><li><code><strong>str</strong></code> pour l'affichage lisible, <code><strong>repr</strong></code> pour le débogage.</li><li><code>_nom</code> = interne par convention, <code>__nom</code> = renommé, pas vraiment privé. Le contrôle d'accès passe par <code>@property</code>.</li><li><code>@classmethod</code> pour les constructeurs alternatifs, <code>@staticmethod</code> pour les fonctions utilitaires rattachées à la classe.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Dans l'article suivant : l'héritage, le polymorphisme, les classes abstraites et les dataclasses — comment réutiliser et spécialiser une classe sans tout réécrire."
    }
   ],
   "source": "mon-blog"
@@ -8658,6 +9012,421 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-exceptions-try-except",
+  "titre": "Python : gérer les erreurs avec try, except, else et finally",
+  "resume": "Attraper les erreurs prévisibles sans masquer les bogues : try/except/else/finally, exceptions multiples, raise, exceptions personnalisées, délais d'attente (timeout), et quatre erreurs qui ralentissent le code.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "exceptions",
+   "try-except",
+   "raise",
+   "debogage",
+   "performance"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Certaines erreurs sont prévisibles : un utilisateur tape « douze » au lieu d'un nombre, un fichier n'existe pas encore, un service réseau ne répond pas. Plutôt que de laisser le programme planter, on <strong>attrape</strong> ces exceptions pour réagir proprement. C'est le rôle de <code>try</code> / <code>except</code>, complété par <code>else</code> et <code>finally</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Les quatre blocs"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def partager(total, personnes):\n    try:\n        part = total / personnes\n    except ZeroDivisionError:\n        print(\"Impossible de partager entre zéro personne\")\n    else:\n        print(f\"Part de chacun : {part:.2f} $\")\n    finally:\n        print(\"Calcul terminé\")\n\npartager(120, 4)\npartager(120, 0)"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Part de chacun : 30.00 $\nCalcul terminé\nImpossible de partager entre zéro personne\nCalcul terminé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>try</code> : le code risqué, le plus court possible.</li><li><code>except</code> : exécuté seulement si l'exception nommée survient.</li><li><code>else</code> : exécuté seulement si <strong>aucune</strong> exception n'est survenue. Y mettre la suite du traitement évite d'attraper par accident une erreur de cette suite.</li><li><code>finally</code> : exécuté <strong>toujours</strong>, succès ou échec. Idéal pour fermer une ressource — même si, pour les fichiers, le <code>with</code> fait ce travail tout seul.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Plusieurs exceptions, et le message d'origine"
+   },
+   {
+    "type": "html",
+    "html": "<p>On peut enchaîner les <code>except</code>, du plus précis au plus général, et récupérer l'objet d'exception avec <code>as</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def lire_quantite(texte):\n    try:\n        quantite = int(texte)\n        if quantite <= 0:\n            raise ValueError(\"La quantité doit être positive\")\n    except ValueError as e:\n        print(f\"Quantité refusée ({texte!r}) : {type(e).__name__}\")\n    else:\n        print(f\"Quantité acceptée : {quantite}\")\n\nfor saisie in [\"12\", \"douze\", \"0\"]:\n    lire_quantite(saisie)"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Quantité acceptée : 12\nQuantité refusée ('douze') : ValueError\nQuantité refusée ('0') : ValueError"
+   },
+   {
+    "type": "html",
+    "html": "<p>Notez le <code>raise</code> : on peut déclencher soi-même une exception quand une valeur est inacceptable, même si Python ne s'en plaint pas. Le code qui appelle la fonction n'a alors qu'un seul type d'erreur à gérer.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Deux règles d'or :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Attrapez des exceptions précises.</strong> Un <code>except:</code> nu attrape tout, y compris les fautes de frappe (<code>NameError</code>) et même l'interruption clavier : les bogues deviennent invisibles.</li><li><strong>Ne avalez pas l'erreur en silence.</strong> Un <code>except: pass</code> sans commentaire transforme un problème clair en comportement mystérieux plus loin. Au minimum, journalisez le contexte — sans jamais y mettre de mot de passe ni de jeton.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Créer ses propres exceptions"
+   },
+   {
+    "type": "p",
+    "texte": "Quand un programme grandit, ses propres types d'erreur rendent le code plus lisible : l'appelant distingue un stock insuffisant d'une simple valeur invalide, et l'exception peut transporter des données utiles."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class StockInsuffisant(Exception):\n    def __init__(self, produit, demande, disponible):\n        super().__init__(\n            f\"{produit} : {demande} demandés, {disponible} en stock\"\n        )\n        self.produit = produit\n        self.demande = demande\n        self.disponible = disponible\n\ndef reserver(produit, demande, disponible):\n    if demande > disponible:\n        raise StockInsuffisant(produit, demande, disponible)\n    return disponible - demande\n\ntry:\n    reserver(\"boîtes\", 10, 4)\nexcept StockInsuffisant as e:\n    print(e)\n    print(f\"Il manque {e.demande - e.disponible} boîtes\")\n\nprint(reserver(\"boîtes\", 3, 4))"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "boîtes : 10 demandés, 4 en stock\nIl manque 6 boîtes\n1"
+   },
+   {
+    "type": "html",
+    "html": "<p>On hérite d'<code>Exception</code> (jamais de <code>BaseException</code>, réservée au système), on appelle <code>super().<strong>init</strong></code> avec un message clair, et on range les détails dans des attributs.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Transformer une erreur sans perdre la cause"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand on convertit une erreur technique en erreur métier, <code>raise ... from e</code> conserve la cause d'origine pour le débogage :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def lire_prix(texte):\n    try:\n        return float(texte.replace(\",\", \".\"))\n    except ValueError as e:\n        raise ValueError(f\"Prix illisible : {texte!r}\") from e\n\nprint(lire_prix(\"4,50\"))\n\ntry:\n    lire_prix(\"gratuit\")\nexcept ValueError as e:\n    print(e)\n    print(\"Cause d'origine :\", type(e.__cause__).__name__)"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "4.5\nPrix illisible : 'gratuit'\nCause d'origine : ValueError"
+   },
+   {
+    "type": "html",
+    "html": "<p>Au passage, le <code>replace(\",\", \".\")</code> accepte la virgule décimale qu'on tape naturellement au Québec.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Fichiers : essayer d'abord, réagir ensuite"
+   },
+   {
+    "type": "html",
+    "html": "<p>Python favorise souvent le style « essayer, puis gérer l'échec » plutôt que « vérifier, puis agir » — entre le test d'existence et l'ouverture, le fichier pourrait disparaître. Avec <code>with</code>, la fermeture est garantie :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pathlib import Path\n\nchemin = Path(\"livraisons_absentes.txt\")\ntry:\n    with chemin.open(encoding=\"utf-8\") as fichier:\n        contenu = fichier.read()\nexcept FileNotFoundError:\n    print(f\"{chemin} introuvable : on part d'une liste vide\")\n    contenu = \"\"\n\nprint(repr(contenu))"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "livraisons_absentes.txt introuvable : on part d'une liste vide\n''"
+   },
+   {
+    "type": "h2",
+    "texte": "6. Délais d'attente : le TimeoutError"
+   },
+   {
+    "type": "p",
+    "texte": "Une opération réseau ou une base de données peut prendre trop de temps. La parade : fixer un délai maximal raisonnable et attraper l'exception de dépassement, plutôt que de laisser le programme pendre indéfiniment."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def appeler_service(delai_reponse, delai_max=5):\n    if delai_reponse > delai_max:\n        raise TimeoutError(\"Le service n'a pas répondu à temps\")\n    return \"Réponse reçue\"\n\nfor delai in [2, 8]:\n    try:\n        print(appeler_service(delai))\n    except TimeoutError as e:\n        print(e)"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Réponse reçue\nLe service n'a pas répondu à temps"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec la bibliothèque <code>requests</code>, le principe est le même, mais l'exception à attraper est celle de la bibliothèque, <code>requests.exceptions.Timeout</code>, et non le <code>TimeoutError</code> intégré :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "import requests\n\ntry:\n    reponse = requests.get(\"https://example.com\", timeout=5)\n    print(reponse.status_code)\nexcept requests.exceptions.Timeout:\n    print(\"Le serveur a pris trop de temps à répondre\")"
+   },
+   {
+    "type": "p",
+    "texte": "Un délai trop court (par exemple 0,001 seconde) échoue presque toujours ; un délai réaliste, combiné à quelques réessais espacés de plus en plus (backoff), donne un programme à la fois patient et robuste. Attention toutefois à ne pas réessayer aveuglément une opération qui a peut-être déjà réussi côté serveur, comme un paiement."
+   },
+   {
+    "type": "h2",
+    "texte": "7. Quatre erreurs qui ne plantent pas… mais ralentissent"
+   },
+   {
+    "type": "p",
+    "texte": "Toutes les « erreurs » ne lèvent pas d'exception. Quatre habitudes reviennent souvent dans les listes de pièges de performance :"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>1. Chercher dans une liste plutôt que dans un ensemble.</strong> Tester <code>x in liste</code> parcourt la liste élément par élément ; <code>x in ensemble</code> (ou dans les clés d'un dictionnaire) est en moyenne quasi instantané, quelle que soit la taille.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>2. Réinventer les fonctions intégrées.</strong> <code>sorted</code>, <code>sum</code>, <code>max</code>, <code>min</code> sont écrites en C et battent presque toujours une boucle manuelle équivalente.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>3. Abuser des variables globales.</strong> En plus de rendre le code difficile à suivre, l'accès global est plus lent que l'accès local. Passez des paramètres et retournez des valeurs.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>4. Appeler des fonctions et résoudre des attributs en boucle serrée.</strong> Dans une boucle critique, sortez ce qui ne change pas : par exemple <code>ajouter = resultat.append</code> une fois, puis <code>ajouter(x)</code> à chaque tour. Et itérez directement sur les éléments (<code>for ville in villes</code>) plutôt que par indices (<code>for i in range(len(villes))</code>).</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "codes_liste = list(range(10000))\ncodes_ensemble = set(codes_liste)\nprint(9999 in codes_liste, 9999 in codes_ensemble)\n\nprix = [12, 5, 20, 5]\nprint(sorted(prix), sum(prix), max(prix))\n\ndef ajouter_montant(total, montant):\n    return total + montant\n\ntotal = 0\nfor montant in prix:\n    total = ajouter_montant(total, montant)\nprint(total)\n\nresultat = []\najouter = resultat.append\nfor ville in [\"La Sarre\", \"Amos\", \"Rouyn-Noranda\"]:\n    ajouter(ville)\nprint(resultat)"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "True True\n[5, 5, 12, 20] 42 20\n42\n['La Sarre', 'Amos', 'Rouyn-Noranda']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ces optimisations comptent surtout sur de gros volumes : sur une liste de cinq éléments, la lisibilité gagne toujours. Mesurez avant d'optimiser (<code>timeit</code> est fait pour ça).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>try</code> court, <code>except</code> précis, <code>else</code> pour la suite sans erreur, <code>finally</code> pour le nettoyage garanti.</li><li><code>raise</code> pour signaler une valeur inacceptable ; une classe d'exception maison quand l'appelant doit réagir différemment.</li><li><code>raise ... from e</code> pour transformer sans perdre la cause.</li><li>Un délai maximal sur tout appel réseau, avec la bonne exception à attraper.</li><li>Et pour la vitesse : ensembles plutôt que listes pour chercher, fonctions intégrées, paramètres plutôt que globales, boucles directes.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-poo-heritage-polymorphisme",
+  "titre": "Python : héritage, polymorphisme et dataclasses",
+  "resume": "Deuxième volet POO de la série Python : hériter d'une classe, super(), redéfinir une méthode, polymorphisme et duck typing, classes abstraites avec ABC, composition contre héritage, héritage multiple et MRO, et les dataclasses pour les classes de données.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "poo",
+   "heritage",
+   "polymorphisme",
+   "dataclasses",
+   "abstraction",
+   "composition"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Suite de l'article sur les classes et les objets. Une fois qu'on sait créer une classe, la question suivante arrive vite : comment réutiliser une classe existante en la spécialisant, sans copier-coller son code ? C'est l'<strong>héritage</strong>. Et comment traiter uniformément des objets de classes différentes ? C'est le <strong>polymorphisme</strong>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Hériter : « est un »"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une classe enfant hérite des attributs et méthodes de sa classe parente, et peut en ajouter ou en modifier. La relation à retenir : l'enfant <strong>est un</strong> parent. Un camion de livraison <em>est un</em> véhicule ; un colis prioritaire <em>est un</em> colis.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Vehicule:\n    def __init__(self, numero):\n        self.numero = numero\n\n    def decrire(self):\n        return f\"Véhicule {self.numero}\"\n\nclass Camion(Vehicule):\n    def __init__(self, numero, capacite_kg):\n        super().__init__(numero)       # initialise la partie Vehicule\n        self.capacite_kg = capacite_kg\n\n    def decrire(self):                 # redéfinition (override)\n        return f\"Camion {self.numero}, capacité {self.capacite_kg} kg\"\n\ncamion = Camion(191, 1500)\nprint(camion.decrire())          # Camion 191, capacité 1500 kg\nprint(isinstance(camion, Vehicule))   # True\nprint(isinstance(camion, Camion))     # True"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>class Camion(Vehicule)</code> déclare l'héritage.</li><li><code>super().<strong>init</strong>(numero)</code> appelle le <code><strong>init</strong></code> du parent : on réutilise son initialisation au lieu de la recopier. Sans cet appel, <code>self.numero</code> n'existerait pas.</li><li>Redéfinir <code>decrire</code> dans l'enfant <strong>remplace</strong> la version du parent pour les objets <code>Camion</code>. C'est la redéfinition de méthode (<em>overriding</em>).</li><li><code>isinstance</code> répond vrai pour la classe de l'objet <strong>et</strong> toutes ses parentes.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>super()</code> sert aussi dans les autres méthodes, pour étendre un comportement plutôt que le remplacer :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Employe:\n    def __init__(self, nom, salaire):\n        self.nom = nom\n        self.salaire = salaire\n\n    def fiche(self):\n        return f\"{self.nom}, {self.salaire} $/an\"\n\nclass Gerant(Employe):\n    def __init__(self, nom, salaire, departement):\n        super().__init__(nom, salaire)\n        self.departement = departement\n\n    def fiche(self):\n        return super().fiche() + f\", département {self.departement}\"\n\nprint(Gerant(\"Alice\", 80000, \"Livraison\").fiche())\n# Alice, 80000 $/an, département Livraison"
+   },
+   {
+    "type": "h2",
+    "texte": "Polymorphisme : même appel, comportements différents"
+   },
+   {
+    "type": "p",
+    "texte": "Le polymorphisme, c'est quand le même code fonctionne sur des objets de classes différentes, chacun répondant à sa façon :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Colis:\n    def __init__(self, poids_kg):\n        self.poids_kg = poids_kg\n\n    def prix(self):\n        return 8.00 + 1.50 * self.poids_kg\n\nclass ColisPrioritaire(Colis):\n    def prix(self):\n        return super().prix() * 1.5\n\nclass ColisFragile(Colis):\n    def prix(self):\n        return super().prix() + 5.00\n\nenvois = [Colis(2.0), ColisPrioritaire(2.0), ColisFragile(2.0)]\nfor envoi in envois:\n    print(f\"{envoi.prix():.2f} $\")\n# 11.00 $\n# 16.50 $\n# 16.00 $"
+   },
+   {
+    "type": "html",
+    "html": "<p>La boucle ne sait pas — et n'a pas besoin de savoir — à quelle classe exacte appartient chaque envoi. Ajouter demain un <code>ColisRefrigere</code> ne demandera aucun changement à la boucle. C'est ce qui rend le code extensible.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Python pousse l'idée plus loin avec le <strong>duck typing</strong> : « si ça marche comme un canard et cancane comme un canard, c'est un canard ». Pas besoin d'hériter d'une classe commune ; il suffit que l'objet ait la méthode attendue :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Courriel:\n    def envoyer(self, message):\n        return f\"Courriel : {message}\"\n\nclass Texto:\n    def envoyer(self, message):\n        return f\"Texto : {message}\"\n\ndef aviser(canal, message):\n    print(canal.envoyer(message))\n\naviser(Courriel(), \"Votre colis arrive demain\")\naviser(Texto(), \"Votre colis arrive demain\")\n# Courriel : Votre colis arrive demain\n# Texto : Votre colis arrive demain"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>Courriel</code> et <code>Texto</code> n'ont aucun parent commun, et ça ne dérange pas Python. Au passage : Python n'a <strong>pas</strong> de surcharge de méthode au sens Java/C++ (plusieurs méthodes du même nom avec des paramètres différents). La deuxième définition écraserait la première. L'équivalent Python, ce sont les paramètres par défaut et <code>*args</code> — vus dans l'article sur les fonctions.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Classes abstraites : imposer un contrat"
+   },
+   {
+    "type": "html",
+    "html": "<p>Parfois, la classe parente ne doit jamais être instanciée telle quelle : elle définit un <strong>contrat</strong> — « toute forme doit savoir calculer son aire » — et chaque enfant fournit l'implémentation. Le module <code>abc</code> sert exactement à ça :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from abc import ABC, abstractmethod\nimport math\n\nclass Forme(ABC):\n    @abstractmethod\n    def aire(self):\n        ...\n\n    def decrire(self):\n        return f\"Aire : {self.aire():.2f}\"\n\nclass Rectangle(Forme):\n    def __init__(self, largeur, hauteur):\n        self.largeur = largeur\n        self.hauteur = hauteur\n\n    def aire(self):\n        return self.largeur * self.hauteur\n\nclass Cercle(Forme):\n    def __init__(self, rayon):\n        self.rayon = rayon\n\n    def aire(self):\n        return math.pi * self.rayon ** 2\n\nprint(Rectangle(5, 10).decrire())   # Aire : 50.00\nprint(Cercle(7).decrire())          # Aire : 153.94\n# Forme()  -> TypeError : impossible d'instancier une classe abstraite"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tant qu'une classe n'implémente pas toutes les méthodes abstraites, Python refuse de l'instancier — l'erreur arrive tôt, à la création, plutôt que plus tard au premier appel. Notez que <code>decrire</code> est une méthode ordinaire de la parente qui s'appuie sur <code>aire()</code> : le code commun est écrit une fois, le code spécifique dans chaque enfant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Composition : « a un » plutôt que « est un »"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'héritage n'est pas toujours le bon outil. Si la relation est « <strong>a un</strong> » plutôt que « est un », on met un objet <strong>dans</strong> un autre : c'est la <strong>composition</strong>. Une tournée de livraison <em>a des</em> colis ; elle n'<em>est pas</em> un colis.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Tournee:\n    def __init__(self, ville):\n        self.ville = ville\n        self.colis = []\n\n    def ajouter(self, colis):\n        self.colis.append(colis)\n\n    def __len__(self):\n        return len(self.colis)\n\n    def poids_total(self):\n        return sum(c.poids_kg for c in self.colis)\n\nclass Colis:\n    def __init__(self, destinataire, poids_kg):\n        self.destinataire = destinataire\n        self.poids_kg = poids_kg\n\ntournee = Tournee(\"La Sarre\")\ntournee.ajouter(Colis(\"Daisy\", 2.0))\ntournee.ajouter(Colis(\"Alex\", 5.0))\nprint(len(tournee), tournee.poids_total())   # 2 7.0"
+   },
+   {
+    "type": "p",
+    "texte": "En pratique, la composition est souvent préférable : elle couple moins les classes entre elles, et on peut changer un composant sans toucher au reste. Réservez l'héritage aux vraies relations « est un » où l'enfant doit pouvoir remplacer le parent partout."
+   },
+   {
+    "type": "h2",
+    "texte": "Héritage multiple et MRO"
+   },
+   {
+    "type": "p",
+    "texte": "Python permet d'hériter de plusieurs classes :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Volant:\n    def voler(self):\n        return \"Je vole\"\n\nclass Nageant:\n    def nager(self):\n        return \"Je nage\"\n\nclass Canard(Volant, Nageant):\n    def cancaner(self):\n        return \"Coin !\"\n\ncanard = Canard()\nprint(canard.voler(), canard.nager(), canard.cancaner())\n# Je vole Je nage Coin !"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand plusieurs parentes définissent la même méthode, Python suit un ordre de résolution précis, le <strong>MRO</strong> (<em>Method Resolution Order</em>), consultable avec <code>Classe.<strong>mro</strong></code>. C'est aussi cet ordre que suit <code>super()</code>. L'héritage multiple est puissant pour les petites classes « capacités » comme ci-dessus, mais devient vite illisible si les parentes sont grosses et se recouvrent — dans le doute, composition.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Méthodes spéciales : faire de vos objets des citoyens de première classe"
+   },
+   {
+    "type": "p",
+    "texte": "Les méthodes « dunder » permettent à vos objets de réagir aux opérateurs et fonctions intégrées. Exemple classique : un vecteur qu'on peut additionner."
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Vecteur:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __add__(self, autre):\n        return Vecteur(self.x + autre.x, self.y + autre.y)\n\n    def __eq__(self, autre):\n        return self.x == autre.x and self.y == autre.y\n\n    def __repr__(self):\n        return f\"Vecteur({self.x}, {self.y})\"\n\nv1 = Vecteur(2, 3)\nv2 = Vecteur(4, 5)\nprint(v1 + v2)              # Vecteur(6, 8)\nprint(v1 == Vecteur(2, 3))  # True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans <code><strong>eq</strong></code>, <code>==</code> comparerait les adresses mémoire : deux vecteurs identiques seraient « différents ». Les plus utiles au quotidien : <code><strong>str</strong></code>, <code><strong>repr</strong></code>, <code><strong>eq</strong></code>, <code><strong>len</strong></code>, <code><strong>add</strong></code>, <code><strong>contains</strong></code> (pour <code>x in objet</code>) et <code><strong>iter</strong></code> (pour boucler sur l'objet).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Dataclasses : moins de code répétitif"
+   },
+   {
+    "type": "html",
+    "html": "<p>Beaucoup de classes ne font que stocker des données. Écrire <code><strong>init</strong></code>, <code><strong>repr</strong></code> et <code><strong>eq</strong></code> à la main pour chacune, c'est du code répétitif et une source d'erreurs. Depuis Python 3.7, le décorateur <code>@dataclass</code> les génère :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from dataclasses import dataclass, field\n\n@dataclass\nclass Colis:\n    destinataire: str\n    ville: str\n    poids_kg: float = 1.0\n    etiquettes: list = field(default_factory=list)\n\n    def prix(self):\n        return 8.00 + 1.50 * self.poids_kg\n\na = Colis(\"Daisy\", \"La Sarre\", 2.0)\nb = Colis(\"Daisy\", \"La Sarre\", 2.0)\nprint(a)          # Colis(destinataire='Daisy', ville='La Sarre', poids_kg=2.0, etiquettes=[])\nprint(a == b)     # True — __eq__ compare les valeurs\nprint(f\"{a.prix():.2f} $\")   # 11.00 $"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Les attributs sont déclarés avec des <strong>annotations de type</strong> (<code>str</code>, <code>float</code>) ; une valeur après <code>=</code> devient la valeur par défaut.</li><li><code>field(default_factory=list)</code> est obligatoire pour les listes : chaque objet reçoit <strong>sa propre</strong> liste — le piège de l'attribut partagé, réglé proprement.</li><li>On obtient gratuitement <code><strong>init</strong></code>, <code><strong>repr</strong></code> et <code><strong>eq</strong></code>. Options utiles : <code>@dataclass(frozen=True)</code> pour des objets immuables (modification interdite, utilisables comme clés de dictionnaire), <code>order=True</code> pour pouvoir trier les objets.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Règle pratique : classe surtout composée de données → dataclass. Comportement riche, validations complexes, héritage profond → classe ordinaire (ou dataclass quand même, elle n'empêche ni les méthodes ni l'héritage)."
+   },
+   {
+    "type": "h2",
+    "texte": "Résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Héritage = « est un » : l'enfant réutilise et spécialise le parent ; <code>super()</code> appelle la version parente.</li><li>Polymorphisme : même appel, comportements selon la classe réelle de l'objet. En Python, le duck typing suffit souvent, sans parent commun.</li><li>Pas de surcharge de méthode à la Java : paramètres par défaut et <code>*args</code> à la place.</li><li><code>ABC</code> + <code>@abstractmethod</code> pour imposer un contrat et interdire l'instanciation de la classe de base.</li><li>Composition (« a un ») souvent préférable à l'héritage ; héritage multiple possible, ordre régi par le MRO.</li><li>Méthodes spéciales (<code><strong>add</strong></code>, <code><strong>eq</strong></code>, <code><strong>len</strong></code>…) pour brancher vos objets sur les opérateurs du langage.</li><li><code>@dataclass</code> pour les classes de données : <code><strong>init</strong></code>, <code><strong>repr</strong></code> et <code><strong>eq</strong></code> générés, <code>default_factory</code> pour les listes.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-itertools",
   "titre": "Python : itertools, la boîte à outils des itérateurs",
   "resume": "count, cycle, accumulate, chain, compress, dropwhile/takewhile, product, permutations, combinations, groupby et islice pour dompter les itérateurs infinis.",
@@ -9049,6 +9818,196 @@
    {
     "type": "p",
     "texte": "Prochain article : les nombres, précision et pièges."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-erreurs-courantes",
+  "titre": "Python : les erreurs courantes et comment les corriger",
+  "resume": "SyntaxError, NameError, TypeError, ValueError, IndexError, KeyError, AttributeError, ImportError, FileNotFoundError, ZeroDivisionError, récursion et erreurs logiques : reconnaître chaque message et appliquer la bonne correction.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "erreurs",
+   "exceptions",
+   "debogage",
+   "traceback"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Quand Python refuse d'exécuter un programme, son message n'est pas une punition : c'est un diagnostic. La dernière ligne donne le <strong>type d'erreur</strong> et une courte explication, et les lignes au-dessus indiquent le fichier et la ligne concernés. Apprendre à reconnaître les erreurs les plus fréquentes fait gagner beaucoup de temps.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Lire un traceback"
+   },
+   {
+    "type": "p",
+    "texte": "Voici un extrait simplifié du message produit par une division par zéro :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Traceback (most recent call last):\n  File \"exemple.py\", line 4, in <module>\n    print(moyenne(120, 0))\n  File \"exemple.py\", line 2, in moyenne\n    return total / nombre\nZeroDivisionError: division by zero"
+   },
+   {
+    "type": "html",
+    "html": "<p>Lisez-le de bas en haut : l'erreur est un <code>ZeroDivisionError</code>, elle s'est produite à la ligne 2, dans la fonction <code>moyenne</code>, appelée depuis la ligne 4. C'est presque toujours la dernière ligne du traceback qui dit <em>quoi</em>, et les lignes au-dessus qui disent <em>où</em>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Les erreurs de syntaxe : Python ne comprend pas le code"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une <code>SyntaxError</code> survient avant même l'exécution : deux-points manquant après un <code>if</code>, parenthèse ou guillemet non fermé, etc. Sa cousine <code>IndentationError</code> concerne les retraits : Python utilise l'indentation pour délimiter les blocs, donc un bloc mal aligné ou absent après un <code>if</code>, un <code>for</code> ou un <code>def</code> est rejeté.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "# Incorrect : deux-points manquant, puis bloc non indenté\nif temperature < -15\nprint(\"Habillez-vous chaudement\")"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "temperature = -18\nif temperature < -15:\n    print(\"Habillez-vous chaudement à La Sarre\")\n# Sortie : Habillez-vous chaudement à La Sarre"
+   },
+   {
+    "type": "p",
+    "texte": "Conseil : quatre espaces par niveau, jamais de mélange tabulations/espaces, et un éditeur qui indente automatiquement."
+   },
+   {
+    "type": "h2",
+    "texte": "3. Les erreurs d'exécution les plus fréquentes"
+   },
+   {
+    "type": "p",
+    "texte": "Le programme ci-dessous provoque volontairement les classiques, en attrapant chaque erreur pour afficher son message exact :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def montrer(nom, operation):\n    try:\n        operation()\n    except Exception as e:\n        print(f\"{nom} : {type(e).__name__} - {e}\")\n\nvilles = [\"La Sarre\", \"Amos\", \"Rouyn-Noranda\"]\nclient = {\"nom\": \"Client A\", \"ville\": \"La Sarre\"}\n\nmontrer(\"Indice\", lambda: villes[5])\nmontrer(\"Clé\", lambda: client[\"age\"])\nmontrer(\"Valeur\", lambda: int(\"douze\"))\nmontrer(\"Type\", lambda: 5 + \"3\")\nmontrer(\"Attribut\", lambda: (10).append(5))\nmontrer(\"Nom\", lambda: variable_inexistante)\nmontrer(\"Division\", lambda: 10 / 0)"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Indice : IndexError - list index out of range\nClé : KeyError - 'age'\nValeur : ValueError - invalid literal for int() with base 10: 'douze'\nType : TypeError - unsupported operand type(s) for +: 'int' and 'str'\nAttribut : AttributeError - 'int' object has no attribute 'append'\nNom : NameError - name 'variable_inexistante' is not defined\nDivision : ZeroDivisionError - division by zero"
+   },
+   {
+    "type": "p",
+    "texte": "En résumé :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Erreur</th><th>Cause typique</th><th>Correction</th></tr></thead><tbody><tr><td><code>IndexError</code></td><td>Indice hors de la liste, du tuple ou de la chaîne</td><td>Vérifier <code>len()</code>, boucler directement sur les éléments</td></tr><tr><td><code>KeyError</code></td><td>Clé absente d'un dictionnaire</td><td><code>.get(cle, defaut)</code> ou tester avec <code>in</code></td></tr><tr><td><code>ValueError</code></td><td>Bonne fonction, mauvaise valeur (<code>int(\"douze\")</code>)</td><td>Valider la saisie, attraper l'exception</td></tr><tr><td><code>TypeError</code></td><td>Types incompatibles (<code>5 + \"3\"</code>), mauvais nombre d'arguments</td><td>Convertir (<code>int()</code>, <code>str()</code>, <code>float()</code>), vérifier avec <code>type()</code></td></tr><tr><td><code>AttributeError</code></td><td>Méthode ou attribut inexistant sur l'objet</td><td>Vérifier le type de l'objet et l'orthographe</td></tr><tr><td><code>NameError</code></td><td>Variable utilisée avant définition, faute de frappe, casse différente</td><td>Définir avant usage ; Python distingue majuscules et minuscules</td></tr><tr><td><code>ZeroDivisionError</code></td><td>Division par zéro, souvent une variable devenue 0</td><td>Tester le dénominateur ou attraper l'exception</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Prévenir plutôt que subir"
+   },
+   {
+    "type": "p",
+    "texte": "Plusieurs de ces erreurs s'évitent avec un test simple :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "villes = [\"La Sarre\", \"Amos\", \"Rouyn-Noranda\"]\nclient = {\"nom\": \"Client A\", \"ville\": \"La Sarre\"}\n\nindex = 5\nif 0 <= index < len(villes):\n    print(villes[index])\nelse:\n    print(\"Indice hors limites\")\n\nprint(client.get(\"age\", \"Non renseigné\"))\nprint(int(\"12\") + 1)"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Indice hors limites\nNon renseigné\n13"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Import et fichier introuvables"
+   },
+   {
+    "type": "p",
+    "texte": "Deux erreurs très courantes quand on débute un projet :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "try:\n    import module_qui_nexiste_pas\nexcept ModuleNotFoundError as e:\n    print(f\"Module introuvable : {e.name}\")\n\nfrom math import sqrt\nprint(sqrt(81))\n\ntry:\n    with open(\"livraisons_absentes.txt\", encoding=\"utf-8\") as fichier:\n        contenu = fichier.read()\nexcept FileNotFoundError:\n    print(\"Fichier introuvable : vérifiez le nom et le chemin\")"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Module introuvable : module_qui_nexiste_pas\n9.0\nFichier introuvable : vérifiez le nom et le chemin"
+   },
+   {
+    "type": "p",
+    "texte": "Précisions utiles :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Un module absent donne <code>ModuleNotFoundError</code> (une sous-classe d'<code>ImportError</code>) ; importer un nom inexistant d'un module existant, comme <code>from math import sqr</code>, donne un <code>ImportError</code>. Dans les deux cas : vérifiez l'orthographe, installez le paquet avec <code>pip</code> dans le bon environnement virtuel, et assurez-vous que votre propre fichier ne porte pas le nom d'un module standard (un <code>math.py</code> maison, par exemple).</li><li>Pour un fichier : vérifiez le nom, l'extension et le dossier courant. Un chemin construit avec <code>pathlib</code> évite bien des surprises.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "6. Récursion sans fin et erreurs logiques"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une fonction récursive sans condition d'arrêt finit par épuiser la pile d'appels : Python lève alors un <code>RecursionError</code> (sous-classe de <code>RuntimeError</code>) avec le message « maximum recursion depth exceeded ». La correction est toujours la même : un cas de base qui arrête la récursion.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def compte_a_rebours(n):\n    if n == 0:\n        print(\"Départ !\")\n        return\n    print(n)\n    compte_a_rebours(n - 1)\n\ncompte_a_rebours(3)"
+   },
+   {
+    "type": "p",
+    "texte": "Sortie :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "3\n2\n1\nDépart !"
+   },
+   {
+    "type": "html",
+    "html": "<p>Reste la catégorie la plus sournoise : l'<strong>erreur logique</strong>. Le programme tourne sans aucun message, mais le résultat est faux — parenthèses oubliées, condition inversée, mauvaise formule. Aucun traceback ne viendra vous aider ; il faut tester avec des valeurs dont on connaît la réponse.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "notes = [80, 90, 100]\nmauvaise = 80 + 90 + 100 / 3     # la division passe avant les additions\nbonne = sum(notes) / len(notes)\nprint(round(mauvaise, 2), bonne)\n# 203.33 90.0"
+   },
+   {
+    "type": "p",
+    "texte": "Pour traquer ce genre d'erreur : affichez les valeurs intermédiaires, découpez le code en petites fonctions, et testez avec plusieurs entrées, y compris les cas limites (liste vide, zéro, valeur négative)."
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Lisez la dernière ligne du traceback en premier.</li><li><code>SyntaxError</code> et <code>IndentationError</code> : le code n'a même pas démarré.</li><li>Les autres erreurs d'exécution ont chacune leur cause et leur correction types.</li><li>L'erreur logique ne produit aucun message : seuls les tests la révèlent.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans l'article suivant, on voit comment gérer proprement les erreurs prévisibles avec <code>try</code>, <code>except</code>, <code>else</code> et <code>finally</code>, et comment créer ses propres exceptions.</p>"
    }
   ],
   "source": "mon-blog"
@@ -9942,6 +10901,159 @@
     "type": "code",
     "lang": "python",
     "texte": "import math\nprint(0.1 + 0.2 == 0.3)              # False\nprint(math.isclose(0.1 + 0.2, 0.3))  # True"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-logging-journaux",
+  "titre": "Python : logging, des journaux utiles sans `print` partout",
+  "resume": "Niveaux, handlers console et fichier, format, exceptions, mesure de durée, rotation quotidienne, configuration par dictionnaire ou YAML, et la place du patron observateur.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "logging",
+   "journaux",
+   "rotation",
+   "monitoring"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Un <code>print</code> dit quelque chose une fois, puis disparaît. Un journal (<em>log</em>) dit <strong>quand</strong>, <strong>où</strong>, <strong>avec quelle gravité</strong>, et il peut aller à la console, dans un fichier, ou les deux — sans changer le code qui émet les messages. C'est le rôle du module <code>logging</code>, dans la bibliothèque standard.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les niveaux : filtrer par gravité"
+   },
+   {
+    "type": "html",
+    "html": "<p>Cinq niveaux, du plus bavard au plus grave : <code>DEBUG</code>, <code>INFO</code>, <code>WARNING</code>, <code>ERROR</code>, <code>CRITICAL</code>. On règle un seuil, et tout ce qui est en dessous est ignoré :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import logging\n\nlogging.basicConfig(level=logging.INFO,\n                    format=\"%(levelname)s %(name)s %(message)s\")\nlog = logging.getLogger(\"livraison\")\n\nlog.debug(\"Détail de débogage\")                 # invisible : sous le seuil INFO\nlog.info(\"Départ route %s, camion %d\", \"Nord\", 191)\nlog.warning(\"Retard possible à %s\", \"Dupuy\")\n# INFO livraison Départ route Nord, camion 191\n# WARNING livraison Retard possible à Dupuy"
+   },
+   {
+    "type": "p",
+    "texte": "Deux habitudes à prendre tout de suite :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>getLogger(<strong>name</strong>)</code></strong> dans chaque module, plutôt que le logger racine : le nom dit d'où vient le message, et on peut régler les niveaux module par module.</li><li><strong>Les arguments en <code>%s</code>, pas en f-string</strong> : <code>log.info(\"route %s\", route)</code> ne formate le texte que si le message est réellement émis. Avec une f-string, le formatage a lieu même si le niveau est filtré.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "`basicConfig` ne configure qu'une fois"
+   },
+   {
+    "type": "html",
+    "html": "<p>Piège classique des carnets et des affiches : appeler <code>basicConfig</code> une deuxième fois — par exemple pour passer de la console à un fichier, ou pour changer le format — ne fait <strong>rien</strong> si le logger racine a déjà un handler. Le nouvel appel est silencieusement ignoré, et la sortie garde l'ancien format. Dans un vrai programme, configurez une seule fois, au démarrage, dans le point d'entrée — jamais dans une bibliothèque. (<code>force=True</code> existe pour reconfigurer, mais c'est un outil de test, pas une habitude.)</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Des handlers différents pour la console et le fichier"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <em>handler</em> décide où va le message et à partir de quel niveau. On peut donc envoyer <code>INFO</code> et plus à la console, mais ne garder que <code>ERROR</code> et plus dans un fichier :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import logging\nimport sys\nfrom pathlib import Path\n\nlogger = logging.getLogger(\"app.exemple\")\nlogger.setLevel(logging.DEBUG)\nlogger.propagate = False          # ne pas remonter au logger racine (doublons)\n\nformatteur = logging.Formatter(\"%(levelname)s %(name)s %(message)s\")\n\nconsole = logging.StreamHandler(sys.stdout)\nconsole.setLevel(logging.INFO)\nconsole.setFormatter(formatteur)\n\nfichier = logging.FileHandler(\"erreurs.log\", encoding=\"utf-8\")\nfichier.setLevel(logging.ERROR)\nfichier.setFormatter(formatteur)\n\nif not logger.handlers:           # éviter les doublons si le module est réimporté\n    logger.addHandler(console)\n    logger.addHandler(fichier)\n\nlogger.info(\"Démarrage\")\nlogger.error(\"Échec de connexion\")\n# INFO app.exemple Démarrage\n# ERROR app.exemple Échec de connexion\n\nfichier.flush()\nprint(Path(\"erreurs.log\").read_text(encoding=\"utf-8\").strip())\n# ERROR app.exemple Échec de connexion"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le garde-fou <code>if not logger.handlers</code> et <code>propagate = False</code> évitent le symptôme le plus fréquent : chaque ligne affichée deux ou trois fois.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Journaliser une exception, mesurer une durée"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans un <code>except</code>, <code>logger.exception(...)</code> ajoute automatiquement la trace complète (<em>traceback</em>) au message — bien plus utile qu'un simple « ça a planté » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import logging\nimport time\n\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlog = logging.getLogger(\"calcul\")\n\ntry:\n    resultat = 120 / 0\nexcept ZeroDivisionError:\n    log.exception(\"Calcul impossible\")\n# ERROR Calcul impossible\n# Traceback (most recent call last):\n#   ...\n# ZeroDivisionError: division by zero\n\ndebut = time.perf_counter()\ntotal = sum(range(100_000))\nlog.info(\"Total %d en %.3f s\", total, time.perf_counter() - debut)\n# INFO Total 4999950000 en 0.00x s   (la durée varie)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour mesurer, <code>time.perf_counter()</code> plutôt que <code>time.time()</code> : c'est une horloge monotone faite pour les durées, insensible aux ajustements de l'heure système.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Un « battement de cœur » de surveillance suit le même principe — mais bornez la boucle dans vos exemples et vos tests, sinon le programme ne s'arrête jamais :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import logging\nimport time\n\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlog = logging.getLogger(\"service\")\n\nfor _ in range(2):               # en production : while True, arrêté proprement\n    log.info(\"Heartbeat\")\n    time.sleep(1)\n# INFO Heartbeat\n# INFO Heartbeat"
+   },
+   {
+    "type": "h2",
+    "texte": "Rotation : ne pas laisser le fichier grossir sans fin"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un service qui tourne des semaines remplit son disque si personne ne fait le ménage. <code>TimedRotatingFileHandler</code> renomme le fichier à intervalle régulier — ici chaque minuit, en gardant 14 jours :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import logging\nfrom logging.handlers import TimedRotatingFileHandler\nfrom pathlib import Path\n\ndossier = Path(\"logs\")\ndossier.mkdir(exist_ok=True)\n\nlogger = logging.getLogger(\"service.rotation\")\nlogger.setLevel(logging.INFO)\nlogger.propagate = False\n\nif not logger.handlers:\n    handler = TimedRotatingFileHandler(\n        dossier / \"app.log\",\n        when=\"midnight\",          # rotation chaque jour à minuit\n        backupCount=14,           # garder 14 anciens fichiers\n        encoding=\"utf-8\",\n        utc=True,                 # minuit UTC : pas de surprise aux changements d'heure\n    )\n    handler.setFormatter(logging.Formatter(\n        \"%(asctime)s | %(levelname)s | %(name)s | %(message)s\",\n        datefmt=\"%Y-%m-%d %H:%M:%S\"))\n    logger.addHandler(handler)\n\nlogger.info(\"Service démarré\")\nlogger.debug(\"Ceci ne paraîtra pas : le niveau est INFO\")"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le lendemain, vous trouverez <code>logs/app.log</code> (le jour courant) et <code>logs/app.log.2026-12-20</code> (la veille), et ainsi de suite jusqu'à 14 fichiers. Notez le piège de l'exemple : avec un niveau <code>INFO</code>, les <code>debug</code> sont filtrés — si vos lignes de débogage « disparaissent », vérifiez d'abord le seuil. Pour une rotation selon la <strong>taille</strong> plutôt que le temps, c'est <code>RotatingFileHandler(maxBytes=..., backupCount=...)</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Configurer par dictionnaire — ou par YAML"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand la configuration grossit, on la sort du code : <code>logging.config.dictConfig</code> prend un dictionnaire décrivant formateurs, handlers et loggers :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import logging\nimport logging.config\n\nconfig = {\n    \"version\": 1,                              # obligatoire\n    \"disable_existing_loggers\": False,\n    \"formatters\": {\n        \"simple\": {\"format\": \"%(levelname)s %(name)s %(message)s\"},\n    },\n    \"handlers\": {\n        \"console\": {\"class\": \"logging.StreamHandler\",\n                    \"formatter\": \"simple\", \"level\": \"DEBUG\"},\n    },\n    \"loggers\": {\n        \"livraison\": {\"handlers\": [\"console\"], \"level\": \"DEBUG\"},\n    },\n}\nlogging.config.dictConfig(config)\n\nlog = logging.getLogger(\"livraison\")\nlog.debug(\"Configuration chargée\")\n# DEBUG livraison Configuration chargée"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le même dictionnaire peut vivre dans un fichier YAML, chargé avec <code>yaml.safe_load</code> (PyYAML, à installer — ce n'est pas la bibliothèque standard) puis passé à <code>dictConfig</code>. Sans le fichier de configuration, l'exemple ne peut pas fonctionner : c'est lui qui définit le format et le niveau, et la clé <code>version: 1</code> y est obligatoire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Journaliser n'est pas notifier : le patron observateur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Parfois, un événement doit déclencher plusieurs réactions indépendantes : écrire au journal, alimenter un audit, mettre à jour une interface. Le patron <em>observateur</em> découple l'émetteur des abonnés :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "class Evenements:\n    def __init__(self):\n        self._abonnes = []\n\n    def abonner(self, fonction):\n        if fonction not in self._abonnes:\n            self._abonnes.append(fonction)\n\n    def notifier(self, message):\n        for fonction in list(self._abonnes):   # copie : un abonné peut se désabonner\n            try:\n                fonction(message)\n            except Exception as erreur:        # un abonné en panne n'arrête pas les autres\n                print(f\"Abonné en échec : {erreur}\")\n\n\ninscriptions = Evenements()\ninscriptions.abonner(lambda m: print(f\"Journal : {m}\"))\ninscriptions.abonner(lambda m: print(f\"Audit : {m}\"))\ninscriptions.notifier(\"Nouvelle inscription\")\n# Journal : Nouvelle inscription\n# Audit : Nouvelle inscription"
+   },
+   {
+    "type": "html",
+    "html": "<p>En production, ces abonnés écriraient avec <code>logging</code> plutôt qu'avec <code>print</code> — les deux mécanismes se complètent : l'observateur distribue, le journal conserve.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Configurez <strong>une fois</strong>, au démarrage ; les bibliothèques se contentent de <code>getLogger(<strong>name</strong>)</code>.</li><li>Niveaux par handler : bavard à la console en développement, sobre en production, erreurs conservées dans un fichier rotatif.</li><li>Arguments en <code>%s</code>, <code>logger.exception</code> dans les <code>except</code>, <code>perf_counter</code> pour les durées.</li><li><strong>Jamais de secret dans un journal</strong> : mots de passe, jetons et données personnelles n'ont rien à y faire — un journal se copie, se partage et se conserve longtemps.</li></ul>"
    }
   ],
   "source": "mon-blog"
