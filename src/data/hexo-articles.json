@@ -7762,6 +7762,122 @@
   "source": "mon-blog"
  },
  {
+  "slug": "python-frameworks-web-flask-fastapi-django",
+  "titre": "Flask, FastAPI ou Django : choisir son framework web Python",
+  "resume": "Après le serveur maison en `http.server`, les trois frameworks Python les plus connus, comparés honnêtement sur le même mini-exemple : Flask le minimaliste qu'on assemble soi-même, FastAPI le spécialiste des API validées et documentées, Django le tout-en-un avec ORM, admin et authentification. Avec les critères de choix et les pièges de développement à ne pas emporter en production.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "flask",
+   "fastapi",
+   "django",
+   "framework web",
+   "api",
+   "backend"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dans l'article précédent, <code>python-serveur-web-http-server</code>, on a construit un serveur à la main : routes, JSON, validation d'un POST, tout y était… et tout était à écrire soi-même. Un <strong>framework web</strong> reprend ces mêmes principes et fournit les morceaux répétitifs : routage, requêtes et réponses, gabarits, formulaires, accès à la base de données.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "En Python, trois noms reviennent sans cesse. Petite honnêteté sur mes sources : mes images sauvegardées montrent Flask en détail et Django en deux affiches, tandis que FastAPI n'y est que nommé. L'aperçu FastAPI ci-dessous est donc complété au minimum, avec le même exemple que les deux autres, pour comparer à armes égales : lister des villes de l'Abitibi et recevoir une inscription validée."
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th></th><th>Flask</th><th>FastAPI</th><th>Django</th></tr></thead><tbody><tr><td>Philosophie</td><td>Minimaliste : un noyau, des extensions au choix</td><td>API d'abord : validation et documentation automatiques</td><td>Tout-en-un : « piles incluses »</td></tr><tr><td>Inclus d'emblée</td><td>Routes, requêtes/réponses, gabarits Jinja</td><td>Routes, validation par types, doc OpenAPI interactive</td><td>ORM, admin, auth, formulaires, gabarits, migrations</td></tr><tr><td>À ajouter soi-même</td><td>Base de données, auth, validation… via extensions</td><td>Base de données, auth, pages HTML</td><td>Surtout la logique métier; API REST via une extension</td></tr><tr><td>Courbe d'apprentissage</td><td>Douce, peu de concepts</td><td>Moyenne, les types Python sont centraux</td><td>Plus raide au départ, très guidée ensuite</td></tr><tr><td>Idéal pour</td><td>Petit site, outil interne, prototype sur mesure</td><td>API pour application mobile ou frontend séparé</td><td>Site complet avec comptes, contenu et administration</td></tr><tr><td>Production</td><td>Serveur WSGI (gunicorn) + reverse proxy</td><td>Serveur ASGI (uvicorn) + reverse proxy</td><td>Serveur WSGI/ASGI (gunicorn/uvicorn) + reverse proxy</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Installation, dans un environnement virtuel par projet — jamais en vrac dans le Python du système. Ici les trois ensemble pour l'article; en vrai, un seul par projet :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "python3 -m venv .venv\nsource .venv/bin/activate\npip install flask fastapi uvicorn django httpx"
+   },
+   {
+    "type": "html",
+    "html": "<p>(<code>httpx</code> sert au client de test de FastAPI; <code>uvicorn</code> est son serveur de développement.)</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Flask : le minimaliste qu'on assemble"
+   },
+   {
+    "type": "html",
+    "html": "<p>Flask fait exactement ce que nos affiches promettaient : les routes deviennent des décorateurs, <code>jsonify</code> sérialise le JSON, et le code de validation reste le vôtre — c'est sa force et sa limite. Rien n'est imposé : pas de base de données, pas de comptes, pas de structure de projet obligatoire. Pour un petit outil interne à La Sarre, c'est souvent parfait; pour un gros site, chaque morceau ajouté est un choix à faire et à maintenir.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from flask import Flask, jsonify, request\n\napp = Flask(__name__)\nvilles = [{\"id\": 1, \"nom\": \"La Sarre\"}, {\"id\": 2, \"nom\": \"Amos\"}]\n\n@app.get(\"/api/villes\")\ndef lister_villes():\n    return jsonify(villes)\n\n@app.post(\"/api/inscriptions\")\ndef creer_inscription():\n    objet = request.get_json(silent=True)\n    if not isinstance(objet, dict):\n        return jsonify(erreur=\"JSON invalide\"), 400\n    nom = objet.get(\"nom\")\n    courriel = objet.get(\"courriel\")\n    if not isinstance(nom, str) or not nom.strip():\n        return jsonify(erreur=\"nom requis\"), 400\n    if not isinstance(courriel, str) or \"@\" not in courriel:\n        return jsonify(erreur=\"courriel invalide\"), 400\n    # Démo seulement : rien n'est enregistré dans une base de données.\n    return jsonify(nom=nom.strip(), courriel=courriel, ville=\"La Sarre\"), 201\n\nclient = app.test_client()  # tester sans ouvrir de port\nprint(\"GET :\", client.get(\"/api/villes\").status_code,\n      client.get(\"/api/villes\").get_json())\n# GET : 200 [{'id': 1, 'nom': 'La Sarre'}, {'id': 2, 'nom': 'Amos'}]\nreponse = client.post(\"/api/inscriptions\",\n                      json={\"nom\": \" Marie \", \"courriel\": \"marie@example.com\"})\nprint(\"POST valide :\", reponse.status_code, reponse.get_json())\n# POST valide : 201 {'courriel': 'marie@example.com', 'nom': 'Marie',\n#                    'ville': 'La Sarre'}\nreponse = client.post(\"/api/inscriptions\", json={\"nom\": \" \"})\nprint(\"POST invalide :\", reponse.status_code, reponse.get_json())\n# POST invalide : 400 {'erreur': 'nom requis'}\nprint(\"Route inconnue :\", client.get(\"/inconnue\").status_code)\n# Route inconnue : 404\n# Pour développer seulement, dans le vrai fichier :\n# app.run(host=\"127.0.0.1\", port=8000, debug=False)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège classique des affiches : <code>app.run(debug=True)</code>. Le mode débogage de Flask recharge le code tout seul et affiche des pages d'erreur détaillées — avec, historiquement, une console de débogage dans le navigateur. En local sur <code>127.0.0.1</code>, c'est un confort; exposé au réseau, c'est une porte ouverte. Réflexe : <code>debug</code> seulement chez soi, jamais en production, et l'hôte <code>127.0.0.1</code> par défaut plutôt que <code>0.0.0.0</code>. Même prudence pour la liste en mémoire des affiches : elle disparaît au redémarrage, ce n'est pas une base de données.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "FastAPI : l'API validée et documentée"
+   },
+   {
+    "type": "html",
+    "html": "<p>FastAPI part du même décorateur de route, mais la validation change de camp : on <strong>déclare</strong> la forme attendue avec des types Python (via Pydantic), et le framework refuse tout ce qui ne correspond pas, avec un code <strong>422</strong> et le détail des erreurs. Bonus très concret : une documentation interactive est générée automatiquement à partir de ces déclarations (la page <code>/docs</code>, et le fichier <code>/openapi.json</code>). Pour une API consommée par une application mobile ou un frontend React séparé, c'est un vrai gain.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field, field_validator\n\napp = FastAPI(title=\"Inscriptions — Abitibi\")\n\nclass Inscription(BaseModel):\n    nom: str = Field(min_length=2, max_length=80)\n    courriel: str\n\n    @field_validator(\"nom\")\n    @classmethod\n    def nom_non_vide(cls, valeur):\n        valeur = valeur.strip()\n        if len(valeur) < 2:\n            raise ValueError(\"nom trop court\")\n        return valeur\n\n    @field_validator(\"courriel\")\n    @classmethod\n    def courriel_plausible(cls, valeur):\n        if \"@\" not in valeur:\n            raise ValueError(\"courriel invalide\")\n        return valeur\n\n@app.get(\"/api/villes\")\ndef lister_villes():\n    return [{\"id\": 1, \"nom\": \"La Sarre\"}, {\"id\": 2, \"nom\": \"Amos\"}]\n\n@app.post(\"/api/inscriptions\", status_code=201)\ndef creer_inscription(inscription: Inscription):\n    # Démo seulement : rien n'est enregistré dans une base de données.\n    return {\"nom\": inscription.nom, \"courriel\": inscription.courriel,\n            \"ville\": \"La Sarre\"}\n\nclient = TestClient(app)  # tester sans ouvrir de port\nprint(\"GET :\", client.get(\"/api/villes\").status_code,\n      client.get(\"/api/villes\").json())\n# GET : 200 [{'id': 1, 'nom': 'La Sarre'}, {'id': 2, 'nom': 'Amos'}]\nreponse = client.post(\"/api/inscriptions\",\n                      json={\"nom\": \" Marie \", \"courriel\": \"marie@example.com\"})\nprint(\"POST valide :\", reponse.status_code, reponse.json())\n# POST valide : 201 {'nom': 'Marie', 'courriel': 'marie@example.com',\n#                    'ville': 'La Sarre'}\nreponse = client.post(\"/api/inscriptions\", json={\"nom\": \" \"})\nprint(\"POST invalide :\", reponse.status_code,\n      reponse.json()[\"detail\"][0][\"type\"])\n# POST invalide : 422 string_too_short\nprint(\"Doc OpenAPI :\", sorted(client.get(\"/openapi.json\").json()[\"paths\"]))\n# Doc OpenAPI : ['/api/inscriptions', '/api/villes']\n# Pour développer seulement :\n# uvicorn app:app --host 127.0.0.1 --port 8000 --reload"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux précisions pour ne pas survendre. FastAPI ne fournit ni ORM, ni admin, ni pages HTML toutes faites : c'est un spécialiste des API, on lui adjoint le reste. Et son côté asynchrone (<code>async def</code>) aide quand le serveur attend beaucoup de services externes; pour du code classique bloquant, des fonctions <code>def</code> normales, comme ci-dessus, sont le bon choix — mélanger les deux sans comprendre peut ralentir au lieu d'accélérer. Le contrôle du courriel reste ici minimal (<code>@</code> présent) : une validation complète demanderait un type dédié et, au fond, un courriel de confirmation.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Django : le tout-en-un guidé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Django joue dans l'autre catégorie : un cadre complet, avec ses conventions. L'architecture dite <strong>MTV</strong> — Modèle (les données et l'ORM), Template (les gabarits HTML), Vue (la logique qui répond) — vient avec l'administration automatique, l'authentification, les formulaires protégés contre le CSRF et les migrations de base de données. Le prix : plus de concepts au départ, et une structure de projet à respecter (<code>django-admin startproject</code>, puis des applications avec <code>startapp</code>, déclarées dans <code>INSTALLED_APPS</code>).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'exemple suivant compresse modèle, vue et gabarit en un seul fichier pour les voir ensemble; un vrai projet les répartit dans <code>models.py</code>, <code>views.py</code>, <code>urls.py</code> et un dossier de gabarits, et crée les tables par <code>makemigrations</code> puis <code>migrate</code>, pas à la main comme ici.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# Démo Django en un fichier : modèle + vue + gabarit ensemble.\n# Un vrai projet utilise startproject/startapp, settings.py et des migrations.\nimport os\n\nimport django\nfrom django.conf import settings\n\nsettings.configure(\n    DEBUG=False,\n    SECRET_KEY=os.environ.get(\"DJANGO_SECRET_KEY\", \"demo-locale-non-secrete\"),\n    ALLOWED_HOSTS=[\"testserver\", \"127.0.0.1\"],\n    ROOT_URLCONF=__name__,\n    DATABASES={\"default\": {\"ENGINE\": \"django.db.backends.sqlite3\",\n                           \"NAME\": \":memory:\"}},\n    INSTALLED_APPS=[\"django.contrib.contenttypes\"],\n    TEMPLATES=[{\"BACKEND\": \"django.template.backends.django.DjangoTemplates\",\n                \"DIRS\": [], \"APP_DIRS\": False, \"OPTIONS\": {}}],\n)\ndjango.setup()\n\nfrom django.db import connection, models\nfrom django.http import HttpResponse, JsonResponse\nfrom django.template import engines\nfrom django.test import Client\nfrom django.urls import path\n\nclass Article(models.Model):\n    nom = models.CharField(max_length=100)\n    description = models.TextField(blank=True)\n\n    class Meta:\n        app_label = \"demo\"\n\nwith connection.schema_editor() as editeur:\n    editeur.create_model(Article)  # en vrai : makemigrations + migrate\n\nArticle.objects.create(nom=\"Cours à La Sarre\", description=\"Débutants\")\nArticle.objects.create(nom=\"Atelier à Amos\", description=\"Pratique\")\n\ndef liste_articles(request):\n    articles = Article.objects.all().order_by(\"nom\")\n    # En vrai : render(request, \"articles.html\", {\"articles\": articles})\n    gabarit = engines[\"django\"].from_string(\n        \"<h1>Articles</h1><ul>{% for a in articles %}\"\n        \"<li>{{ a.nom }} — {{ a.description }}</li>{% endfor %}</ul>\")\n    return HttpResponse(gabarit.render({\"articles\": articles}, request))\n\ndef api_villes(request):\n    return JsonResponse([{\"id\": 1, \"nom\": \"La Sarre\"},\n                         {\"id\": 2, \"nom\": \"Amos\"}], safe=False)\n\nurlpatterns = [path(\"articles/\", liste_articles, name=\"articles\"),\n               path(\"api/villes/\", api_villes, name=\"api-villes\")]\n\nclient = Client()\nreponse = client.get(\"/articles/\")\nprint(\"GET /articles/ :\", reponse.status_code,\n      \"Cours à La Sarre\" in reponse.content.decode(\"utf-8\"))\n# GET /articles/ : 200 True\nreponse = client.get(\"/api/villes/\")\nprint(\"GET /api/villes/ :\", reponse.status_code, reponse.json())\n# GET /api/villes/ : 200 [{'id': 1, 'nom': 'La Sarre'},\n#                          {'id': 2, 'nom': 'Amos'}]\nprint(\"ORM filtre :\", list(Article.objects.filter(\n    nom__contains=\"Amos\").values_list(\"nom\", flat=True)))\n# ORM filtre : ['Atelier à Amos']"
+   },
+   {
+    "type": "html",
+    "html": "<p>On y voit la promesse Django : le modèle décrit la table, l'ORM interroge sans écrire de SQL (<code>filter(nom__contains=...)</code>, avec le double souligné des affiches), le gabarit échappe le HTML par défaut, et la même application peut aussi répondre en JSON. Pour une vraie API REST complète, on ajoute en général Django REST Framework plutôt que d'écrire chaque vue JSON à la main.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les réglages de production, eux, ne sont pas optionnels : <code>DEBUG=False</code>, une <code>SECRET_KEY</code> secrète lue dans l'environnement (celle de la démo est un bouche-trou local, jamais une vraie clé), <code>ALLOWED_HOSTS</code> limité à vos domaines, et <code>python manage.py runserver</code> réservé au développement — l'affiche qui le présente sans le dire oublie l'essentiel. En production : gunicorn ou uvicorn derrière un reverse proxy en HTTPS, fichiers statiques servis à part.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir, concrètement"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Un petit outil, un prototype, un service interne</strong> dont vous voulez maîtriser chaque pièce : <strong>Flask</strong>. Vous ajouterez base de données et authentification par extensions quand le besoin viendra.</li><li><strong>Une API pour une application mobile ou un frontend séparé</strong>, avec validation stricte et documentation à jour sans effort : <strong>FastAPI</strong>. Prévoyez d'ajouter ORM et authentification.</li><li><strong>Un site complet</strong> — comptes utilisateurs, contenu à administrer, formulaires, base de données — par exemple une plateforme de formation pour l'Abitibi avec inscriptions et espace d'administration : <strong>Django</strong>, dont l'admin et l'auth évitent des semaines de réinvention.</li><li><strong>Juste des fichiers statiques</strong> : aucun des trois; le <code>http.server</code> de l'article précédent en local, un hébergement statique en public.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et les réflexes communs aux trois : environnement virtuel et dépendances figées, secrets hors du code, serveur de développement jamais exposé, tests avec le client de test intégré (aucun des exemples ci-dessus n'a ouvert de port pour se vérifier), et une vraie base de données dès que les données doivent survivre à un redémarrage. Le middleware — ce code entre la requête et la réponse — est le même concept que dans les articles <code>middleware-web</code> et <code>middleware-express</code>, appliqué ici côté Python.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-args-kwargs-deballage",
   "titre": "Python : *args, **kwargs et le déballage",
   "resume": "Recevoir un nombre variable d'arguments avec *args et **kwargs, déballer listes et dictionnaires à l'appel, paramètres uniquement par mot-clé, et transmettre les arguments dans un décorateur.",
@@ -7858,6 +7974,202 @@
    {
     "type": "html",
     "html": "<p>Le couple <code><em>args, </em>*kwargs</code> permet d'envelopper n'importe quelle fonction sans connaître sa signature — c'est ce que font les décorateurs, vus dans l'article précédent.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-api-openai-cle-securite",
+  "titre": "Python : appeler l'API OpenAI sans exposer sa clé",
+  "resume": "Installer le client officiel OpenAI, garder sa clé dans une variable d'environnement ou un `.env` ignoré par Git, faire un premier appel avec la Responses API, reconnaître l'ancien code Chat Completions et le très ancien `openai.ChatCompletion`, et savoir quoi faire si une clé fuit.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "openai",
+   "api",
+   "clé api",
+   "variables d'environnement",
+   "sécurité",
+   "responses api"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Les affiches sur l'API OpenAI montrent presque toutes la même recette : installer le paquet, mettre sa clé dans une variable d'environnement, puis appeler un modèle. C'est un bon début. Mais une clé d'API, ce n'est pas un simple mot de passe de démonstration : c'est comme une carte de crédit pour votre compte. Celui qui la possède peut faire des demandes à vos frais."
+   },
+   {
+    "type": "html",
+    "html": "<p>Règle de base, sans exception : <strong>la clé ne va jamais dans le code</strong>, ni dans une capture d'écran, ni dans un article, ni dans un dépôt Git — même privé. Dans cet article, toutes les clés sont fictives et masquées, du genre <code>sk-...</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Installer le client officiel"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "python -m pip install openai python-dotenv"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>python -m pip</code> plutôt que <code>pip</code> tout court : on est certain d'installer dans le bon environnement virtuel, celui de l'interpréteur qu'on va lancer.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour le nom du modèle, méfiez-vous des affiches : celles que j'ai gardées parlent des modèles populaires « 2024/2025 ». Les modèles arrivent, changent de prix et finissent par être retirés. Le bon réflexe : choisir le modèle dans la documentation et la page des prix <strong>le jour même</strong>, selon la tâche (qualité, vitesse, coût), et mettre son nom dans la configuration, pas en dur partout dans le code. Comme ça, le jour où il faut changer de modèle, on change une ligne.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Où mettre la clé : l'environnement, pas le code"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le client officiel lit tout seul la variable d'environnement <code>OPENAI_API_KEY</code>. On n'a donc même pas besoin de passer la clé en argument. Deux façons courantes de la fournir en développement local :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Variable d'environnement du système</strong> ou du service qui lance le programme (le choix normal en production, souvent via le gestionnaire de secrets de l'hébergeur).</li><li><strong>Fichier <code>.env</code></strong> à la racine du projet, lu par <code>python-dotenv</code>, pour le développement local seulement.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le fichier <code>.env</code> contient la vraie valeur, par exemple <code>OPENAI_API_KEY=sk-...</code> avec votre vraie clé à la place des points. Il doit être ignoré par Git <strong>avant</strong> le premier commit. Dans <code>.gitignore</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": ".env\n*.env\n!.env.example"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et on versionne un <code>.env.example</code> qui liste les noms, sans valeurs :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "OPENAI_API_KEY=\nOPENAI_MODEL="
+   },
+   {
+    "type": "p",
+    "texte": "Quelques pièges à connaître :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Un <code>.env</code> n'est pas chiffré. C'est un fichier texte : protégez-le comme un secret, ne le partagez pas, ne le mettez pas dans une sauvegarde publique.</li><li>Si la clé a déjà été commitée, l'ajouter au <code>.gitignore</code> après coup ne suffit pas : elle reste dans l'historique Git. Il faut la révoquer (voir plus bas).</li><li>Ne tapez pas la clé directement dans une commande du terminal si vous pouvez l'éviter : elle peut rester dans l'historique du shell.</li><li>Côté navigateur ou application mobile, jamais de clé. Tout ce qui part chez l'utilisateur peut être lu par l'utilisateur. L'application appelle <strong>votre serveur</strong>, et c'est le serveur qui appelle OpenAI avec la clé. Attention aussi aux variables préfixées pour le frontend (du genre <code>VITE_...</code> ou <code>NEXT_PUBLIC_...</code>) : elles sont copiées dans le code livré au navigateur, donc publiques.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Côté compte, ajoutez les protections offertes : une clé par projet et par environnement (développement, test, production), permissions limitées au nécessaire, date d'expiration quand c'est offert, et une limite de dépense sur le projet. Si quelque chose dérape, la facture a un plafond."
+   },
+   {
+    "type": "h2",
+    "texte": "Charger la configuration sans afficher la clé"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\n\nfrom dotenv import load_dotenv\n\n\ndef charger_config():\n    load_dotenv()  # lit .env en local; en production, l'environnement gagne\n    cle = os.getenv(\"OPENAI_API_KEY\", \"\").strip()\n    modele = os.getenv(\"OPENAI_MODEL\", \"\").strip()\n    if not cle:\n        raise RuntimeError(\"OPENAI_API_KEY manquante dans l'environnement\")\n    if not modele:\n        raise RuntimeError(\"OPENAI_MODEL manquant : choisissez un modèle actuel\")\n    return modele  # on ne retourne jamais la clé pour l'afficher\n\n\nmodele = charger_config()\nprint(\"Configuration chargée, modèle :\", modele)\nprint(\"Clé présente : oui (valeur non affichée)\")\n# Configuration chargée, modèle : modele-test\n# Clé présente : oui (valeur non affichée)"
+   },
+   {
+    "type": "p",
+    "texte": "Notez ce que le code ne fait pas : il n'affiche pas la clé, même « juste le début ». Les journaux et les captures d'écran sont des endroits classiques où les secrets fuient."
+   },
+   {
+    "type": "h2",
+    "texte": "Premier appel : la Responses API"
+   },
+   {
+    "type": "html",
+    "html": "<p>Aujourd'hui, pour du nouveau code, OpenAI recommande la <strong>Responses API</strong> : <code>client.responses.create(...)</code>, avec <code>instructions</code> pour le comportement général, <code>input</code> pour la demande, et le texte de la réponse dans <code>response.output_text</code>. On met l'appel dans une fonction qui reçoit le client : c'est plus facile à tester, et on verra pourquoi dans les notes de cet article.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def demander(client, modele, question):\n    question = question.strip()\n    if not question:\n        raise ValueError(\"Question vide : aucun appel payant à faire\")\n    if len(question) > 4000:\n        raise ValueError(\"Question trop longue pour cet exemple\")\n    reponse = client.responses.create(\n        model=modele,\n        instructions=\"Réponds en français simple, en quelques phrases.\",\n        input=question,\n        max_output_tokens=300,\n    )\n    return reponse.output_text\n\n\n# Utilisation réelle (syntaxe vérifiée, aucun appel fait ici) :\n# from openai import OpenAI\n# client = OpenAI(timeout=30.0, max_retries=2)  # lit OPENAI_API_KEY tout seul\n# print(demander(client, modele, \"Explique la neige en une phrase.\"))"
+   },
+   {
+    "type": "p",
+    "texte": "Avec un faux client de test, la fonction donne :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "Bonjour de La Sarre (réponse simulée)."
+   },
+   {
+    "type": "p",
+    "texte": "Trois détails qui comptent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>max_output_tokens</code> borne la longueur de la réponse, donc une partie du coût. Sans borne, une réponse peut être beaucoup plus longue que prévu.</li><li><code>timeout=30.0</code> : par défaut, le client peut attendre très longtemps (jusqu'à 10 minutes). Pour un programme interactif, un délai raisonnable vaut mieux qu'un programme figé.</li><li>Valider l'entrée <strong>avant</strong> l'appel : une question vide ou un fichier énorme envoyé par erreur, c'est du temps et de l'argent pour rien. Et rappelez-vous que le texte envoyé part chez OpenAI : n'envoyez pas de données personnelles ou confidentielles sans y réfléchir.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Chat Completions et l'ancien code : s'y retrouver"
+   },
+   {
+    "type": "html",
+    "html": "<p>Vous verrez encore beaucoup de code avec <code>client.chat.completions.create(...)</code> et une liste <code>messages</code> avec des rôles (<code>system</code>, <code>user</code>, <code>assistant</code>). C'est l'API Chat Completions : toujours supportée, très répandue dans les tutoriels et les bibliothèques. Pas besoin de réécrire du code qui fonctionne, mais pour du nouveau code, partez sur Responses.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def demander_chat(client, modele, question):\n    completion = client.chat.completions.create(\n        model=modele,\n        messages=[\n            {\"role\": \"system\", \"content\": \"Réponds en français simple.\"},\n            {\"role\": \"user\", \"content\": question},\n        ],\n    )\n    return completion.choices[0].message.content\n# Avec un faux client : Bonjour de La Sarre (chat simulé)."
+   },
+   {
+    "type": "p",
+    "texte": "Et si vous tombez sur du très vieux code, d'avant la version 1.0 du SDK (fin 2023), il ne fonctionnera plus tel quel :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Ancien style (SDK 0.x, à migrer)</th><th>Style actuel</th></tr></thead><tbody><tr><td><code>openai.api_key = \"...\"</code></td><td><code>client = OpenAI()</code> + variable d'environnement</td></tr><tr><td><code>openai.ChatCompletion.create(...)</code></td><td><code>client.responses.create(...)</code> ou <code>client.chat.completions.create(...)</code></td></tr><tr><td><code>reponse[\"choices\"][0][\"message\"][\"content\"]</code></td><td><code>reponse.output_text</code> ou <code>completion.choices[0].message.content</code></td></tr><tr><td><code>openai.error.RateLimitError</code></td><td><code>openai.RateLimitError</code></td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'erreur typique est <code>APIRemovedInV1</code>. La solution n'est pas de figer une vieille version du paquet pour toujours, mais de migrer vers le client moderne — c'est mécanique.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Vérifier ses fichiers avant de partager"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un petit balayage local avant de publier un projet ou d'envoyer un fichier peut attraper une clé collée par distraction. Le script affiche seulement les <strong>noms de fichiers</strong> suspects, jamais le contenu :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import re\nfrom pathlib import Path\n\nMOTIF_CLE = re.compile(r\"sk-[A-Za-z0-9_-]{16,}\")\n\n\ndef fichiers_suspects(dossier):\n    suspects = []\n    for chemin in sorted(Path(dossier).rglob(\"*.py\")):\n        if MOTIF_CLE.search(chemin.read_text(encoding=\"utf-8\", errors=\"ignore\")):\n            suspects.append(chemin.name)\n    return suspects\n\n\nprint(fichiers_suspects(\"projet-demo\"))\n# ['suspect.py']"
+   },
+   {
+    "type": "p",
+    "texte": "C'est un filet de sécurité, pas une garantie : les outils spécialisés de détection de secrets et la protection des dépôts (par exemple le blocage des secrets à la poussée sur GitHub) font ce travail plus sérieusement. Mais le principe reste : on cherche le motif, on n'imprime jamais la valeur."
+   },
+   {
+    "type": "h2",
+    "texte": "Si une clé a fui : révoquer d'abord"
+   },
+   {
+    "type": "p",
+    "texte": "Une clé apparue dans un dépôt public, une capture, un forum ou un fichier partagé doit être considérée comme compromise, même si vous la supprimez ensuite. L'ordre des gestes :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Révoquer la clé</strong> dans la console OpenAI, tout de suite. C'est ce qui arrête les dégâts.</li><li>Créer une nouvelle clé, la mettre dans l'environnement, vérifier que le programme repart.</li><li>Regarder l'usage et la facturation du projet pour repérer une activité qui n'est pas la vôtre.</li><li>Nettoyer ensuite : historique Git, journaux, captures. Nettoyer sans révoquer ne sert à rien, car des robots balayent les dépôts publics à la recherche de clés en quelques minutes.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Même logique pour une clé qu'on vous « donne » gratuitement sur Internet : elle appartient au compte de quelqu'un d'autre, son partage est contraire aux règles d'OpenAI, et elle peut être coupée sans préavis. N'installez pas votre programme là-dessus."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>La clé est un moyen de paiement : jamais dans le code, Git, les captures, les journaux ou le navigateur.</li><li><code>OPENAI_API_KEY</code> dans l'environnement; <code>.env</code> en local seulement, ignoré par Git dès le départ, avec un <code>.env.example</code> sans valeurs.</li><li>Une clé par projet et par environnement, permissions limitées, expiration et limite de dépense quand c'est offert.</li><li>Nouveau code : <code>client.responses.create(...)</code> et <code>response.output_text</code>. Chat Completions reste supportée pour l'existant. Le style <code>openai.ChatCompletion</code> d'avant la 1.0 est à migrer.</li><li>Le nom du modèle vit dans la configuration et se vérifie dans la documentation du jour; les affiches vieillissent vite.</li><li>Borner les appels : <code>max_output_tokens</code>, <code>timeout</code>, validation de l'entrée avant de payer, et réflexion sur les données envoyées.</li><li>Fuite suspectée : révoquer d'abord, remplacer, vérifier la facture, nettoyer ensuite.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -8272,6 +8584,165 @@
    {
     "type": "html",
     "html": "<p>Cache, imports paresseux, générateurs, ensembles : chaque technique échange de la mémoire ou de la complexité contre du temps. Le réflexe de senior, c'est de mesurer d'abord — <code>cache_info</code>, <code>-X importtime</code>, un chronomètre — et de n'optimiser que ce qui coûte réellement.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-cartes-geolocalisation-folium",
+  "titre": "Python : cartes interactives et géolocalisation avec folium et geopy",
+  "resume": "Placer La Sarre, Amos et Rouyn-Noranda sur une carte interactive avec `folium`, calculer des distances à vol d'oiseau avec `geopy`, transformer une adresse en coordonnées avec Nominatim (sans abuser du service gratuit), retrouver les informations d'un pays avec `countryinfo` et colorer des pays avec Plotly — en distinguant ce qui est approximatif de ce qui est exact.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "folium",
+   "geopy",
+   "cartes",
+   "géolocalisation",
+   "openstreetmap",
+   "countryinfo",
+   "plotly"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Une carte vaut souvent mieux qu'un tableau de coordonnées. Les affiches de ce lot montrent presque toutes la même recette : <code>folium</code> pour dessiner une carte web interactive (fond OpenStreetMap, marqueurs cliquables), <code>geopy</code> pour les distances et le géocodage (adresse → coordonnées), plus deux cousins : <code>countryinfo</code> pour les fiches de pays et Plotly pour colorer des pays entiers.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Fil rouge : l'Abitibi-Ouest. On place La Sarre, Amos et Rouyn-Noranda sur la carte, on mesure les distances entre elles, et on garde en tête la différence entre <strong>à vol d'oiseau</strong> et <strong>par la route</strong> — en hiver, ce n'est pas un détail.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Installation :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "pip install folium geopy countryinfo plotly pandas"
+   },
+   {
+    "type": "h2",
+    "texte": "Des coordonnées et des distances : `geopy`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout commence par des couples (latitude, longitude), en degrés décimaux. Latitude positive vers le nord, longitude négative vers l'ouest de Greenwich — donc négative au Québec. La fonction <code>geodesic</code> de <code>geopy</code> calcule la distance sur l'ellipsoïde terrestre, plus juste qu'une simple formule sur sphère :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from geopy.distance import geodesic\n\nvilles = {\n    \"La Sarre\": (48.8000, -79.2000),\n    \"Amos\": (48.5667, -78.1167),\n    \"Rouyn-Noranda\": (48.2333, -79.0167),\n}\n\nfor depart, arrivee in [(\"La Sarre\", \"Amos\"),\n                        (\"La Sarre\", \"Rouyn-Noranda\"),\n                        (\"Amos\", \"Rouyn-Noranda\")]:\n    distance = geodesic(villes[depart], villes[arrivee])\n    print(f\"{depart} -> {arrivee} : {distance.km:.1f} km à vol d'oiseau\")\n# La Sarre -> Amos : 83.9 km à vol d'oiseau\n# La Sarre -> Rouyn-Noranda : 64.5 km à vol d'oiseau\n# Amos -> Rouyn-Noranda : 76.3 km à vol d'oiseau"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention à l'interprétation : ce sont des lignes droites sur la Terre, pas des trajets. La route réelle est plus longue, suit les rangs et les rivières, et son temps dépend de la météo. Pour un itinéraire routier, il faut un service de routage (OSRM, par exemple), pas <code>geodesic</code>.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Deux pièges classiques des affiches : inverser latitude et longitude (on se retrouve dans l'océan ou sur un autre continent, sans erreur levée), et recopier des coordonnées sans vérifier la ville — une des affiches étiquette même sa ville « Tokoyo ». Vérifiez toujours le marqueur sur la carte avant de publier."
+   },
+   {
+    "type": "h2",
+    "texte": "La carte interactive : `folium`"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>folium</code> génère une page HTML autonome (Leaflet + tuiles OpenStreetMap) qu'on ouvre dans un navigateur ou qu'on affiche dans un carnet Jupyter. Les affiches utilisent <code>display()</code> de Jupyter; en script ordinaire, on sauvegarde le fichier :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import folium\nfrom pathlib import Path\n\ncarte = folium.Map(location=villes[\"La Sarre\"], zoom_start=8)\n\nfor nom, coordonnees in villes.items():\n    folium.Marker(\n        coordonnees,\n        popup=nom,                 # texte au clic\n        tooltip=nom,               # texte au survol\n        icon=folium.Icon(color=\"blue\", icon=\"info-sign\"),\n    ).add_to(carte)\n\n# Relier les trois villes (ligne droite, pas la route !)\nfolium.PolyLine(list(villes.values()), color=\"red\", weight=2).add_to(carte)\n\ncarte.save(\"abitibi.html\")\nprint(\"carte écrite :\", Path(\"abitibi.html\").exists(),\n      \"| marqueurs :\", len(villes))\n# carte écrite : True | marqueurs : 3"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>zoom_start</code> se choisit selon l'échelle : autour de 5 pour un pays, 8 pour une région comme l'Abitibi, 12-15 pour une ville, 16 et plus pour un quartier. Les affiches zoomées à 15-16 sur une grande ville ne montrent que quelques rues — parfait pour une adresse, inutile pour situer une région.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Trois précisions que les affiches omettent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>La carte a besoin d'Internet à l'affichage</strong> : les tuiles OpenStreetMap se téléchargent quand on ouvre la page. Le fichier HTML seul ne contient pas les images de fond.</li><li><strong>L'attribution est obligatoire</strong> : folium affiche « © OpenStreetMap contributors », laissez-la en place, c'est la licence des données.</li><li><strong>Le texte des popups est du HTML</strong> : n'y injectez jamais une saisie d'utilisateur sans l'échapper, sinon c'est une faille XSS dans votre propre page.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "D'une adresse aux coordonnées : Nominatim, avec politesse"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand on n'a pas les coordonnées, un géocodeur transforme « La Sarre, Québec » en latitude/longitude. <code>geopy</code> parle à Nominatim, le service d'OpenStreetMap. Il est gratuit, mais avec des règles strictes : un <code>user_agent</code> qui identifie votre application (pas le générique des exemples), <strong>au maximum une requête par seconde</strong>, pas de géocodage massif en boucle, et mise en cache des résultats.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "L'exemple ci-dessous est exécuté avec un faux géocodeur (aucun appel réseau pendant les tests); dans votre script, remplacez-le par le vrai, construit une seule fois :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from types import SimpleNamespace\n\nfrom geopy.geocoders import Nominatim\n\n# Vrai service (construit ici, mais pas appelé dans ce test) :\n# le user_agent doit identifier VOTRE application.\ngeocodeur_reel = Nominatim(user_agent=\"mon-blog-cartes-exemple\", timeout=10)\n\nclass FauxGeocodeur:\n    \"\"\"Simule Nominatim pour tester sans réseau.\"\"\"\n    def geocode(self, adresse):\n        if \"La Sarre\" in adresse:\n            return SimpleNamespace(latitude=48.8000, longitude=-79.2000)\n        return None\n\ndef coordonnees(adresse, geocodeur):\n    lieu = geocodeur.geocode(adresse)\n    if lieu is None:\n        return None            # adresse introuvable : le dire, pas inventer\n    return (lieu.latitude, lieu.longitude)\n\nprint(coordonnees(\"La Sarre, Québec\", FauxGeocodeur()))\nprint(coordonnees(\"Ville-Qui-N-Existe-Pas\", FauxGeocodeur()))\n# (48.8, -79.2)\n# None"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une affiche, quand l'adresse est introuvable, place silencieusement le marqueur sur un lieu par défaut à l'autre bout du continent. C'est le pire réflexe : la carte a l'air correcte et elle est fausse. Retournez <code>None</code>, affichez un message, et laissez l'humain corriger l'adresse. Pensez aussi au cache : géocoder « La Sarre » mille fois donne mille fois la même réponse; un petit dictionnaire ou un fichier JSON évite de marteler le service. Pour de gros volumes, hébergez votre propre Nominatim ou passez par un fournisseur commercial.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le géocodage inverse (<code>reverse</code>) fait l'inverse — coordonnées → adresse approximative — avec les mêmes règles de politesse.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Fiche d'un pays sans réseau : `countryinfo`"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>countryinfo</code> embarque une base de données de pays dans le paquet : aucun appel réseau, réponse immédiate. Pratique pour enrichir une carte ou un formulaire :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from countryinfo import CountryInfo\nfrom countryinfo.exceptions import CountryNotFoundError\n\ncanada = CountryInfo(\"Canada\")\nprint(\"capitale :\", canada.capital())\nprint(\"monnaies :\", canada.currencies())\nprint(\"langues :\", canada.languages())\nprint(\"frontières :\", canada.borders())\nprint(\"fuseaux :\", len(canada.timezones()), \"entrées\")\n# capitale : Ottawa\n# monnaies : ['CAD']\n# langues : ['en', 'fr']\n# frontières : ['USA']\n# fuseaux : 6 entrées\n\ntry:\n    CountryInfo(\"Atlantide\").capital()\nexcept CountryNotFoundError:\n    print(\"pays introuvable : on le signale, on n'invente rien\")\n# pays introuvable : on le signale, on n'invente rien"
+   },
+   {
+    "type": "html",
+    "html": "<p>Limites à connaître : les noms de pays s'attendent en anglais ou en code ISO (<code>CA</code>, <code>CAN</code>), et les chiffres (population, superficie) sont une photographie datée de la base embarquée, pas des statistiques en direct. Pour un affichage public, vérifiez la date de la donnée; pour un exercice ou un prototype, c'est parfait.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Colorer des pays entiers : Plotly"
+   },
+   {
+    "type": "p",
+    "texte": "Pour une carte choroplèthe (pays colorés selon une valeur), Plotly fait le travail. Les affiches colorent un seul pays avec la valeur 100 — joli, mais une échelle de couleur pour une seule valeur n'apprend rien. Avec plusieurs pays, ça devient un vrai graphique :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import plotly.express as px\nfrom pathlib import Path\n\ndonnees = {\"pays\": [\"Canada\", \"France\"], \"valeur\": [1, 2]}\nfig = px.choropleth(donnees, locations=\"pays\",\n                    locationmode=\"country names\", color=\"valeur\",\n                    title=\"Exemple : deux pays, deux valeurs\")\nfig.write_html(\"pays.html\")\nprint(\"pays tracés :\", list(fig.data[0].locations),\n      \"| fichier :\", Path(\"pays.html\").exists())\n# pays tracés : ['Canada', 'France'] | fichier : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les noms de pays doivent correspondre à ceux que Plotly connaît (en anglais, ou codes ISO-3 avec <code>locationmode=\"ISO-3\"</code>, plus fiable). Un pays mal orthographié disparaît silencieusement de la carte : comptez les pays tracés, comme ci-dessus, avant de publier.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Et la « localisation par IP » ?"
+   },
+   {
+    "type": "p",
+    "texte": "Une affiche promet de trouver pays, ville et fournisseur d'une adresse IP via une API. C'est vrai, mais approximatif : la base associe l'IP au point de sortie du fournisseur, souvent une grande ville à des centaines de kilomètres. Utile pour des statistiques grossières (quel pays visite mon site), trompeur pour localiser une personne. L'article sur les API web montre comment appeler ce genre de service proprement, avec délai maximal et gestion d'erreurs — les affiches, elles, n'en mettent aucun."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Coordonnées = (latitude, longitude); au Québec, longitude négative. Vérifiez le marqueur avant de publier.</li><li><code>geodesic</code> = vol d'oiseau, pas un itinéraire. La route, c'est un autre service.</li><li><code>folium</code> produit du HTML qui charge ses tuiles OpenStreetMap en ligne; gardez l'attribution, échappez le texte des popups.</li><li>Nominatim gratuit = <code>user_agent</code> identifiable, 1 requête/seconde maximum, cache, et <code>None</code> assumé quand l'adresse est introuvable — jamais un lieu par défaut silencieux.</li><li><code>countryinfo</code> répond hors ligne, avec des données datées; noms en anglais ou codes ISO.</li><li>Plotly colore des pays; vérifiez qu'aucun pays n'a disparu à cause d'une orthographe.</li><li>La géolocalisation par IP donne une région approximative, pas une adresse.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -9285,6 +9756,354 @@
    {
     "type": "html",
     "html": "<ul><li>Configuration et données sont deux problèmes : INI/JSON/environnement pour l'une, le tableau ci-dessus pour l'autre.</li><li>Toujours <code>with</code> et un <code>encoding</code> explicite ; un fichier non fermé est une donnée peut-être perdue.</li><li>Convertir et valider la configuration au démarrage, avec des messages clairs.</li><li>pickle et shelve : jamais sur un fichier d'origine inconnue.</li><li>SQLite : paramètres <code>?</code>, transaction validée, schéma typé dès le départ.</li><li>Écriture atomique (<code>os.replace</code>) pour les fichiers qu'on réécrit souvent.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-requests-api-web",
+  "titre": "Python : consommer une API web avec requests, sans se faire piéger",
+  "resume": "Appeler une API web proprement avec `requests` : délai maximal toujours, statut vérifié, JSON lu sans planter, erreurs réseau distinguées, reprises limitées avec `Session`, clé d'API en variable d'environnement, équivalent `httpx`, et le côté serveur avec FastAPI — le tout testé contre un serveur local, sans dépendre d'un service externe.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "requests",
+   "httpx",
+   "api",
+   "json",
+   "fastapi",
+   "timeout",
+   "erreurs"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>« Trouver l'IP publique », « localiser une IP », « note d'un film », « temps de réponse d'un site » : les affiches de ce lot font toutes la même chose, un appel HTTP suivi d'un affichage. Et presque toutes commettent la même faute : <strong>aucun délai maximal</strong>. Si le serveur ne répond jamais, votre script attend… pour toujours.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Cet article montre la version fiable. Pour que les exemples soient reproductibles, ils parlent à un <strong>mini-serveur local</strong> lancé dans le premier bloc : mêmes gestes qu'avec une vraie API, sans dépendre d'Internet ni d'une clé payante. Dans votre script, remplacez l'adresse locale par celle de l'API choisie.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Installation : <code>pip install requests httpx</code> (et <code>fastapi</code> pour la dernière partie).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le serveur de démonstration"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import json\nimport threading\nimport time\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom urllib.parse import urlparse, parse_qs\n\ncompteur_instable = {\"appels\": 0}\n\nclass Gestionnaire(BaseHTTPRequestHandler):\n    def log_message(self, *args):\n        pass  # silence dans la console\n\n    def repondre_json(self, code, objet):\n        corps = json.dumps(objet).encode(\"utf-8\")\n        self.send_response(code)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.send_header(\"Content-Length\", str(len(corps)))\n        self.end_headers()\n        self.wfile.write(corps)\n\n    def do_GET(self):\n        chemin = urlparse(self.path).path\n        parametres = parse_qs(urlparse(self.path).query)\n        if chemin == \"/pays\":\n            nom = parametres.get(\"nom\", [\"\"])[0]\n            self.repondre_json(200, {\"nom\": nom, \"capitale\": \"Ottawa\",\n                                     \"monnaie\": \"CAD\"})\n        elif chemin == \"/films\":\n            self.repondre_json(200, {\"resultats\": [\n                {\"titre\": \"Exemple, le film\", \"annee\": 1997, \"note\": 7.9},\n                {\"titre\": \"Exemple, le retour\", \"annee\": 2020, \"note\": 5.1},\n            ]})\n        elif chemin == \"/instable\":\n            compteur_instable[\"appels\"] += 1\n            if compteur_instable[\"appels\"] < 3:\n                self.repondre_json(503, {\"erreur\": \"réessayez\"})\n            else:\n                self.repondre_json(200, {\"ok\": True})\n        elif chemin == \"/lent\":\n            time.sleep(2)\n            self.repondre_json(200, {\"ok\": True})\n        elif chemin == \"/texte\":\n            corps = b\"ceci n'est pas du JSON\"\n            self.send_response(200)\n            self.send_header(\"Content-Length\", str(len(corps)))\n            self.end_headers()\n            self.wfile.write(corps)\n        else:\n            self.repondre_json(404, {\"erreur\": \"introuvable\"})\n\nclass Serveur(HTTPServer):\n    def handle_error(self, request, client_address):\n        pass  # un client qui abandonne (timeout) n'est pas une panne\n\nserveur = Serveur((\"127.0.0.1\", 0), Gestionnaire)\nthreading.Thread(target=serveur.serve_forever, daemon=True).start()\nbase = f\"http://127.0.0.1:{serveur.server_address[1]}\"\nprint(\"serveur local prêt :\", base.startswith(\"http://127.0.0.1:\"))\n# serveur local prêt : True"
+   },
+   {
+    "type": "h2",
+    "texte": "Un appel propre : paramètres, délai, statut, JSON"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quatre réflexes, dans l'ordre : passer les paramètres avec <code>params=</code> (requests encode les accents et les espaces à votre place), mettre un <code>timeout</code>, vérifier le statut avec <code>raise_for_status()</code>, puis seulement lire le JSON :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import requests\n\nreponse = requests.get(f\"{base}/pays\", params={\"nom\": \"Canada\"},\n                       timeout=5)\nreponse.raise_for_status()          # lève une erreur si statut >= 400\npays = reponse.json()\nprint(pays[\"nom\"], \"-\", pays[\"capitale\"], \"-\", pays[\"monnaie\"])\n# Canada - Ottawa - CAD"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ne construisez jamais l'URL par concaténation avec une saisie (<code>\"...?nom=\" + saisie</code>) : un <code>&amp;</code> ou un accent dans le texte casse la requête, et c'est la porte aux injections de paramètres. <code>params=</code> fait l'encodage correctement.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>timeout</code> mérite son paragraphe : c'est le réglage que toutes les affiches oublient. Sans lui, <code>requests</code> attend indéfiniment. Avec <code>timeout=5</code>, l'appel échoue proprement après 5 secondes. On peut même distinguer connexion et lecture : <code>timeout=(3, 10)</code> = 3 secondes pour se connecter, 10 pour recevoir la réponse.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les erreurs, une par une"
+   },
+   {
+    "type": "p",
+    "texte": "Une API peut échouer de quatre façons différentes, et chacune se traite différemment :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "# 1) Statut d'erreur (404, 500, 503...) : HTTPError\ntry:\n    requests.get(f\"{base}/introuvable\", timeout=5).raise_for_status()\nexcept requests.HTTPError as e:\n    print(\"statut d'erreur :\", e.response.status_code)\n\n# 2) Trop lent : Timeout\ntry:\n    requests.get(f\"{base}/lent\", timeout=0.2)\nexcept requests.Timeout:\n    print(\"délai dépassé : on abandonne proprement\")\n\n# 3) Réponse qui n'est pas du JSON : ValueError sur .json()\nreponse = requests.get(f\"{base}/texte\", timeout=5)\ntry:\n    reponse.json()\nexcept ValueError:\n    print(\"JSON invalide, reçu :\", reponse.text[:20])\n\n# 4) Serveur injoignable : ConnectionError\ntry:\n    requests.get(\"http://127.0.0.1:9/\", timeout=2)\nexcept requests.ConnectionError:\n    print(\"connexion refusée ou impossible\")\n# statut d'erreur : 404\n# délai dépassé : on abandonne proprement\n# JSON invalide, reçu : ceci n'est pas du JS\n# connexion refusée ou impossible"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'ordre compte : <code>Timeout</code> et <code>ConnectionError</code> sont des sous-classes de <code>RequestException</code>; attrapez les cas précis d'abord, et gardez un <code>except requests.RequestException</code> en filet de sécurité si vous voulez un message générique. Et ne confondez pas <code>requests.Timeout</code> avec le <code>TimeoutError</code> intégré de Python : ce sont deux classes différentes.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Autre piège des affiches : prendre <code>resultats[0]</code> les yeux fermés. Une recherche de film renvoie souvent plusieurs titres (remake, suite, homonyme) : filtrez sur l'année ou l'identifiant avant de lire la note, et prévoyez la liste vide.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "reponse = requests.get(f\"{base}/films\", params={\"titre\": \"Exemple\"},\n                       timeout=5)\nreponse.raise_for_status()\nresultats = reponse.json()[\"resultats\"]\nchoisi = next((f for f in resultats if f[\"annee\"] == 1997), None)\nprint(\"film choisi :\", choisi[\"titre\"], choisi[\"annee\"], choisi[\"note\"])\n# film choisi : Exemple, le film 1997 7.9"
+   },
+   {
+    "type": "h2",
+    "texte": "Session et reprises : insister, mais poliment"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour plusieurs appels au même service, une <code>Session</code> réutilise la connexion et les en-têtes. Elle permet aussi des <strong>reprises automatiques limitées</strong> sur les erreurs temporaires (503, coupures) avec un délai croissant entre essais — le « backoff ». Notre serveur de démonstration échoue deux fois avant de répondre :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from requests.adapters import HTTPAdapter\nfrom urllib3.util.retry import Retry\n\nsession = requests.Session()\nreprises = Retry(total=3, backoff_factor=0.1,\n                 status_forcelist=[429, 500, 502, 503, 504])\nsession.mount(\"http://\", HTTPAdapter(max_retries=reprises))\nsession.mount(\"https://\", HTTPAdapter(max_retries=reprises))\n\nreponse = session.get(f\"{base}/instable\", timeout=5)\nprint(\"après reprises :\", reponse.json(), \"| appels serveur :\",\n      compteur_instable[\"appels\"])\n# après reprises : {'ok': True} | appels serveur : 3"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les règles de politesse : reprenez seulement les erreurs temporaires (429 « trop de requêtes », 5xx) et les requêtes idempotentes (GET); respectez l'en-tête <code>Retry-After</code> quand le service le fournit; et ne transformez pas la reprise en martelage — trois essais avec délai croissant, pas cent en boucle serrée. Un 404 ou un 401 ne se répare pas en réessayant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Clés d'API : en variable d'environnement, jamais dans le code"
+   },
+   {
+    "type": "p",
+    "texte": "Beaucoup d'API demandent une clé. Elle ne va ni dans le code, ni dans le dépôt Git, ni dans une capture d'écran : elle vit dans une variable d'environnement, et le code la lit au démarrage :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\n\n# Dans la vraie vie : export CLE_API=\"...\" dans le terminal,\n# ou le gestionnaire de secrets de votre hébergeur.\nos.environ.setdefault(\"CLE_API\", \"cle-fictive-de-demonstration\")\n\ndef entetes_api():\n    cle = os.environ.get(\"CLE_API\")\n    if not cle:\n        raise RuntimeError(\"CLE_API absente de l'environnement\")\n    return {\"Authorization\": f\"Bearer {cle}\",\n            \"User-Agent\": \"mon-blog-exemple/1.0\"}\n\nentetes = entetes_api()\nprint(\"en-têtes prêts :\", sorted(entetes),\n      \"| clé masquée :\", entetes[\"Authorization\"][:13] + \"•••\")\n# en-têtes prêts : ['Authorization', 'User-Agent'] | clé masquée : Bearer cle-fi•••"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>User-Agent</code> identifiable fait partie de la politesse : il permet au service de vous contacter au lieu de vous bloquer si votre script dérape. Et si une clé a déjà été collée dans un fichier partagé ou une image, considérez-la publique : révoquez-la et créez-en une nouvelle.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire une réponse sans planter : l'exemple « IP »"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches de localisation d'IP lisent <code>data['city']</code>, <code>data['org']</code> en supposant que tout est toujours là. En vrai, un champ peut manquer, et l'IP saisie peut être invalide. Version défensive, avec une réponse simulée :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import ipaddress\n\ndef valider_ip(texte):\n    try:\n        return str(ipaddress.ip_address(texte))\n    except ValueError:\n        return None\n\nprint(\"IP valide :\", valider_ip(\"8.8.8.8\"))\nprint(\"IP invalide :\", valider_ip(\"999.1.2.3\"))\n\nreponse_simulee = {\"ip\": \"8.8.8.8\", \"country_name\": \"United States\",\n                   \"region\": \"California\"}   # pas de ville, pas d'org\nprint(\"pays :\", reponse_simulee.get(\"country_name\", \"inconnu\"),\n      \"| ville :\", reponse_simulee.get(\"city\", \"inconnue\"))\n# IP valide : 8.8.8.8\n# IP invalide : None\n# pays : United States | ville : inconnue"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>.get()</code> avec valeur par défaut évite le <code>KeyError</code> qui plante le script à 3 h du matin. Et rappelez-vous que la localisation d'IP est approximative (voir l'article cartes) : une région, pas une adresse.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le même appel avec `httpx`"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>httpx</code> est le cousin moderne de <code>requests</code> : API presque identique, plus le mode asynchrone et HTTP/2 en option. Le délai y est même obligatoire par défaut (5 secondes) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import httpx\n\n# trust_env=False : ignorer les proxys de l'environnement pour ce test local\nwith httpx.Client(base_url=base, timeout=5, trust_env=False) as client:\n    reponse = client.get(\"/pays\", params={\"nom\": \"Canada\"})\n    reponse.raise_for_status()\n    print(\"httpx :\", reponse.json()[\"capitale\"])\n# httpx : Ottawa"
+   },
+   {
+    "type": "p",
+    "texte": "Choisissez l'un ou l'autre et restez cohérent dans un projet; les réflexes (timeout, statut, JSON défensif) sont les mêmes."
+   },
+   {
+    "type": "h2",
+    "texte": "L'autre côté du miroir : servir une API avec FastAPI"
+   },
+   {
+    "type": "p",
+    "texte": "Consommer, c'est la moitié de l'histoire. FastAPI sert des API avec validation automatique : les paramètres de pagination et de filtres de l'affiche deviennent des modèles Pydantic, et une valeur invalide reçoit un 422 explicite au lieu de planter le serveur :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from typing import Annotated\n\nfrom fastapi import FastAPI, Query\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass Pagination(BaseModel):\n    limit: int = Field(default=10, ge=1, le=100)   # borné, pas infini\n    offset: int = Field(default=0, ge=0)\n\nclass Filtres(BaseModel):\n    tags: list[str] = Field(default_factory=list)\n\n@app.get(\"/items/\")\ndef lire_items(pagination: Annotated[Pagination, Query()],\n               filtres: Annotated[Filtres, Query()],\n               search: str | None = None):\n    return {\"pagination\": pagination, \"filtres\": filtres,\n            \"search\": search}\n\nclient = TestClient(app)   # teste sans lancer de vrai serveur\nok = client.get(\"/items/?limit=5&tags=python&tags=fastapi\"\n                \"&search=documentaire\")\nprint(\"réponse :\", ok.json())\nprint(\"limit=0 refusé avec le statut :\",\n      client.get(\"/items/?limit=0\").status_code)\n# réponse : {'pagination': {'limit': 5, 'offset': 0},\n#            'filtres': {'tags': ['python', 'fastapi']},\n#            'search': 'documentaire'}\n# limit=0 refusé avec le statut : 422"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux ajouts par rapport à l'affiche : <code>le=100</code> borne la taille de page (sinon <code>limit=10000000</code> devient une attaque par épuisement), et le test se fait avec <code>TestClient</code>, sans serveur à lancer. En production, on sert avec <code>uvicorn</code> derrière un vrai serveur web, avec authentification dès que les données ne sont pas publiques.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Scraping et bibliothèques « magiques » : le cadre"
+   },
+   {
+    "type": "p",
+    "texte": "Une affiche récupère la note d'un film avec une bibliothèque qui aspire le site d'une base de films, sans clé ni permission. Ça peut fonctionner un temps, puis casser au premier changement de page — ou contrevenir aux conditions d'utilisation du site. L'ordre de préférence responsable :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>API officielle</strong> du service, avec sa clé et ses limites.</li><li><strong>Jeux de données publics</strong> publiés par le service, quand ils existent.</li><li><strong>Scraping seulement si les conditions le permettent</strong> : lire <code>robots.txt</code> et les conditions d'utilisation, s'identifier avec un <code>User-Agent</code> honnête, espacer les requêtes, mettre en cache, et ne jamais contourner connexion, captcha ou limite de débit.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même logique pour « temps de réponse d'un site » et « IP publique » des affiches : un appel occasionnel à votre propre site ou à un service prévu pour ça, avec <code>timeout</code>, c'est de la mesure; des milliers d'appels en boucle sur le site d'autrui, c'est un déni de service artisanal.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Toujours un <code>timeout</code> (ou <code>(connexion, lecture)</code>); sans lui, attente infinie possible.</li><li><code>params=</code> pour les paramètres, jamais de concaténation avec une saisie.</li><li><code>raise_for_status()</code> avant <code>.json()</code>, et erreurs distinguées : <code>HTTPError</code>, <code>Timeout</code>, <code>ConnectionError</code>, JSON invalide.</li><li>Ne prenez pas <code>resultats[0]</code> les yeux fermés : filtrez, prévoyez la liste vide, lisez avec <code>.get()</code>.</li><li><code>Session</code> + reprises limitées avec backoff sur 429/5xx seulement; respectez <code>Retry-After</code>.</li><li>Clé d'API en variable d'environnement, <code>User-Agent</code> identifiable, clé exposée = clé à révoquer.</li><li><code>httpx</code> fait la même chose en moderne; FastAPI sert l'API avec validation et bornes (<code>le=100</code>).</li><li>API officielle d'abord; scraping seulement dans les règles du site, espacé et identifié.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-serveur-web-http-server",
+  "titre": "Python : créer son propre serveur web avec http.server",
+  "resume": "Comprendre ce qu'un serveur web fait vraiment, en construisant le sien avec la bibliothèque standard : servir des fichiers statiques sans les exposer à tout le réseau, écrire ses routes HTML avec `BaseHTTPRequestHandler`, répondre en JSON, recevoir un POST validé et limité en taille, puis reconnaître le moment où il faut passer à un framework et à un vrai serveur de production.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "http.server",
+   "serveur web",
+   "routes",
+   "json",
+   "api",
+   "localhost"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Un serveur web n'a rien de magique : c'est un programme qui <strong>écoute</strong> sur un port, reçoit une requête HTTP, décide quoi répondre, et renvoie une réponse avec un code de statut (200, 404, 201…), des en-têtes et un corps. Le navigateur envoie par exemple <code>GET /a-propos</code>, le serveur répond du HTML; une application mobile envoie <code>GET /api/villes</code>, le serveur répond du JSON.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Python contient déjà tout ce qu'il faut pour apprendre ce mécanisme, sans rien installer : le module <code>http.server</code>. Fil rouge : une petite page de formation à La Sarre, avec des voisines comme Amos et Rouyn-Noranda dans les exemples.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un avertissement dès le départ, parce que les affiches le taisent souvent : <code>http.server</code> sert à <strong>apprendre</strong> et à <strong>développer en local</strong>. Ce n'est pas un serveur de production : pas de HTTPS intégré simplement, pas d'authentification, pas de protection contre les abus. On verra à la fin par quoi le remplacer quand le site devient public.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 1 : servir des fichiers statiques, en restant chez soi"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le plus simple : un dossier avec un <code>index.html</code>, et une commande. Attention au piège : lancée sans précision, la commande écoute sur <strong>toutes les interfaces réseau</strong> de la machine (on voit <code>0.0.0.0</code> dans le journal). Sur le Wi-Fi de la maison, les autres appareils peuvent alors parcourir le dossier servi — y compris la liste des fichiers quand il n'y a pas d'<code>index.html</code>. Pour travailler chez soi, on précise donc <code>--bind 127.0.0.1</code> : seul votre ordinateur peut se connecter. Et on sert un dossier <strong>dédié</strong> au site, jamais le dossier personnel au complet.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "mkdir -p site-demo\ncat > site-demo/index.html <<'HTML'\n<!doctype html>\n<html lang=\"fr\">\n<head><meta charset=\"utf-8\"><title>Formation à La Sarre</title></head>\n<body><h1>Bonjour de La Sarre</h1><p>Mon premier serveur Python.</p></body>\n</html>\nHTML\npython3 -m http.server 8000 --bind 127.0.0.1 --directory site-demo\n# Puis ouvrir http://127.0.0.1:8000 dans le navigateur. Ctrl+C pour arrêter."
+   },
+   {
+    "type": "html",
+    "html": "<p>Sur certains systèmes, la commande s'appelle <code>python</code> plutôt que <code>python3</code>. Le serveur affiche chaque requête reçue dans le terminal : c'est votre journal, regardez-le, il raconte ce que le navigateur demande (page, images, <code>favicon.ico</code>…).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le même service, écrit en Python, permet de le tester automatiquement. Ici le port <code>0</code> veut dire « choisis un port libre » : parfait pour un test sans conflit, le programme s'arrête tout seul après ses vérifications.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import threading\nimport urllib.error\nimport urllib.request\nfrom functools import partial\nfrom http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer\nfrom pathlib import Path\n\nsite = Path(\"site-demo\")\nsite.mkdir(exist_ok=True)\n(site / \"index.html\").write_text(\n    \"<!doctype html><html lang='fr'><head><meta charset='utf-8'>\"\n    \"<title>Formation à La Sarre</title></head><body>\"\n    \"<h1>Bonjour de La Sarre</h1></body></html>\\n\", encoding=\"utf-8\")\n(site / \"notes.txt\").write_text(\"Amos\\nRouyn-Noranda\\n\", encoding=\"utf-8\")\n\nclass GestionnaireFichiers(SimpleHTTPRequestHandler):\n    def log_message(self, format, *args):\n        pass  # silencieux pour la démo; en vrai, gardez le journal\n\ngestionnaire = partial(GestionnaireFichiers, directory=str(site))\nserveur = ThreadingHTTPServer((\"127.0.0.1\", 0), gestionnaire)\nthreading.Thread(target=serveur.serve_forever, daemon=True).start()\nbase = f\"http://127.0.0.1:{serveur.server_address[1]}\"\ntry:\n    with urllib.request.urlopen(base + \"/\") as reponse:\n        print(\"GET / :\", reponse.status,\n              \"La Sarre\" in reponse.read().decode(\"utf-8\"))\n    # GET / : 200 True\n    with urllib.request.urlopen(base + \"/notes.txt\") as reponse:\n        print(\"GET /notes.txt :\", reponse.status,\n              reponse.read().decode(\"utf-8\").splitlines())\n    # GET /notes.txt : 200 ['Amos', 'Rouyn-Noranda']\n    try:\n        urllib.request.urlopen(base + \"/absent.html\")\n    except urllib.error.HTTPError as erreur:\n        print(\"GET /absent.html :\", erreur.code)\n    # GET /absent.html : 404\nfinally:\n    serveur.shutdown()\n    serveur.server_close()"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>ThreadingHTTPServer</code> traite chaque visiteur dans son propre fil d'exécution : un client lent ne bloque pas les autres, contrairement au <code>HTTPServer</code> de base des affiches, qui sert une requête à la fois. Pour apprendre, les deux se ressemblent; pour ne pas rester bloqué, préférez la version « threading ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 2 : vos propres routes HTML"
+   },
+   {
+    "type": "html",
+    "html": "<p>Servir des fichiers, c'est bien; décider de la réponse selon l'adresse demandée, c'est le cœur du métier. Ça s'appelle le <strong>routage</strong> : <code>/</code> donne l'accueil, <code>/a-propos</code> une autre page, et tout le reste un honnête <strong>404</strong>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux classes se partagent le travail : le serveur écoute, et <code>BaseHTTPRequestHandler</code> décrit comment traiter chaque requête. Une méthode <code>do_GET</code> répond aux GET, <code>do_POST</code> aux POST. Dans la réponse, trois gestes dans l'ordre : <code>send_response(statut)</code>, les en-têtes avec <code>send_header</code> (dont <code>Content-Type</code> et <code>Content-Length</code>, la longueur exacte du corps en octets), <code>end_headers()</code>, puis le corps en <strong>octets</strong> dans <code>self.wfile</code> — d'où le <code>.encode(\"utf-8\")</code>, indispensable dès qu'il y a des accents.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Détail que les affiches oublient : <code>self.path</code> contient aussi la partie après le <code>?</code>. Sans <code>urlparse</code>, l'adresse <code>/a-propos?ville=amos</code> ne correspond à aucune route et tombe en 404. On compare donc le chemin nettoyé.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import threading\nimport urllib.error\nimport urllib.request\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom urllib.parse import urlparse\n\nPAGES = {\n    \"/\": \"<h1>Accueil — La Sarre</h1><p>Bienvenue en Abitibi-Ouest.</p>\",\n    \"/a-propos\": \"<h1>À propos</h1><p>Un petit serveur écrit en Python.</p>\",\n    \"/contact\": \"<h1>Contact</h1><p>Écrivez-nous avant de passer.</p>\",\n}\n\nclass Gestionnaire(BaseHTTPRequestHandler):\n    def do_GET(self):\n        chemin = urlparse(self.path).path  # ignore ?ville=... pour la route\n        corps = PAGES.get(chemin)\n        statut = 200 if corps is not None else 404\n        if corps is None:\n            corps = \"<h1>404 — Page introuvable</h1>\"\n        donnees = corps.encode(\"utf-8\")\n        self.send_response(statut)\n        self.send_header(\"Content-Type\", \"text/html; charset=utf-8\")\n        self.send_header(\"Content-Length\", str(len(donnees)))\n        self.end_headers()\n        self.wfile.write(donnees)\n\n    def log_message(self, format, *args):\n        pass  # silencieux pour la démo; en vrai, gardez un journal\n\nserveur = ThreadingHTTPServer((\"127.0.0.1\", 0), Gestionnaire)\nthreading.Thread(target=serveur.serve_forever, daemon=True).start()\nbase = f\"http://127.0.0.1:{serveur.server_address[1]}\"\ntry:\n    for chemin in (\"/\", \"/a-propos?ville=amos\", \"/contact\", \"/inconnue\"):\n        try:\n            with urllib.request.urlopen(base + chemin) as reponse:\n                titre = reponse.read().decode(\"utf-8\").split(\"<\")[1]\n                print(chemin, \"->\", reponse.status, titre)\n        except urllib.error.HTTPError as erreur:\n            titre = erreur.read().decode(\"utf-8\").split(\"<\")[1]\n            print(chemin, \"->\", erreur.code, titre)\n    # / -> 200 h1>Accueil — La Sarre\n    # /a-propos?ville=amos -> 200 h1>À propos\n    # /contact -> 200 h1>Contact\n    # /inconnue -> 404 h1>404 — Page introuvable\nfinally:\n    serveur.shutdown()\n    serveur.server_close()"
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 3 : répondre en JSON et recevoir un POST"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un serveur ne renvoie pas que du HTML. Pour une application ou un autre programme, le <strong>JSON</strong> est le format d'échange : même mécanisme, <code>Content-Type: application/json</code>, et <code>json.dumps</code> pour transformer un dictionnaire Python en texte.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Recevoir des données demande plus de prudence. Un POST arrive avec un corps dont la longueur est annoncée par l'en-tête <code>Content-Length</code> : on lit <strong>exactement</strong> ce nombre d'octets dans <code>self.rfile</code>, jamais plus. Et avant de croire le contenu, on vérifie, dans l'ordre : la route, le type annoncé, une taille raisonnable (ici 10 Ko maximum, sinon <strong>413</strong>), un JSON valide, puis les champs un par un — un nom vide ou fait d'espaces est refusé (<strong>400</strong>), même si c'est bien une chaîne de caractères. Les erreurs repartent aussi en JSON, pour que le programme client puisse les lire.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import json\nimport threading\nimport urllib.error\nimport urllib.request\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom urllib.parse import urlparse\n\nVILLES = [{\"id\": 1, \"nom\": \"La Sarre\"}, {\"id\": 2, \"nom\": \"Amos\"},\n          {\"id\": 3, \"nom\": \"Rouyn-Noranda\"}]\nTAILLE_MAX = 10_240  # 10 Ko : largement assez pour une inscription\n\nclass Api(BaseHTTPRequestHandler):\n    def repondre_json(self, statut, objet):\n        donnees = json.dumps(objet, ensure_ascii=False).encode(\"utf-8\")\n        self.send_response(statut)\n        self.send_header(\"Content-Type\", \"application/json; charset=utf-8\")\n        self.send_header(\"Content-Length\", str(len(donnees)))\n        self.end_headers()\n        self.wfile.write(donnees)\n\n    def do_GET(self):\n        if urlparse(self.path).path == \"/api/villes\":\n            self.repondre_json(200, VILLES)\n        else:\n            self.repondre_json(404, {\"erreur\": \"route introuvable\"})\n\n    def do_POST(self):\n        if urlparse(self.path).path != \"/api/inscriptions\":\n            self.repondre_json(404, {\"erreur\": \"route introuvable\"})\n            return\n        if \"application/json\" not in self.headers.get(\"Content-Type\", \"\"):\n            self.repondre_json(415, {\"erreur\": \"JSON requis\"})\n            return\n        try:\n            longueur = int(self.headers.get(\"Content-Length\", 0))\n        except ValueError:\n            longueur = 0\n        if longueur <= 0:\n            self.repondre_json(400, {\"erreur\": \"corps vide\"})\n            return\n        if longueur > TAILLE_MAX:\n            self.repondre_json(413, {\"erreur\": \"corps trop gros\"})\n            return\n        try:\n            objet = json.loads(self.rfile.read(longueur))\n        except (json.JSONDecodeError, UnicodeDecodeError):\n            self.repondre_json(400, {\"erreur\": \"JSON invalide\"})\n            return\n        nom = objet.get(\"nom\") if isinstance(objet, dict) else None\n        courriel = objet.get(\"courriel\") if isinstance(objet, dict) else None\n        if not isinstance(nom, str) or not nom.strip():\n            self.repondre_json(400, {\"erreur\": \"nom requis\"})\n            return\n        if not isinstance(courriel, str) or \"@\" not in courriel:\n            self.repondre_json(400, {\"erreur\": \"courriel invalide\"})\n            return\n        # Démo seulement : rien n'est enregistré dans une base de données.\n        self.repondre_json(201, {\"nom\": nom.strip(), \"courriel\": courriel,\n                                 \"ville\": \"La Sarre\"})\n\n    def log_message(self, format, *args):\n        pass\n\nserveur = ThreadingHTTPServer((\"127.0.0.1\", 0), Api)\nthreading.Thread(target=serveur.serve_forever, daemon=True).start()\nbase = f\"http://127.0.0.1:{serveur.server_address[1]}\"\n\ndef appel(chemin, objet=None, brut=None, type_contenu=\"application/json\"):\n    donnees = brut if brut is not None else (\n        json.dumps(objet).encode(\"utf-8\") if objet is not None else None)\n    requete = urllib.request.Request(\n        base + chemin, data=donnees,\n        headers={\"Content-Type\": type_contenu},\n        method=\"POST\" if donnees is not None else \"GET\")\n    try:\n        with urllib.request.urlopen(requete) as reponse:\n            return reponse.status, json.loads(reponse.read())\n    except urllib.error.HTTPError as erreur:\n        return erreur.code, json.loads(erreur.read())\n\ntry:\n    print(\"GET villes :\", appel(\"/api/villes\"))\n    # GET villes : (200, [{'id': 1, 'nom': 'La Sarre'}, {'id': 2, 'nom': 'Amos'},\n    #              {'id': 3, 'nom': 'Rouyn-Noranda'}])\n    print(\"POST valide :\", appel(\n        \"/api/inscriptions\",\n        {\"nom\": \"  Marie  \", \"courriel\": \"marie@example.com\"}))\n    # POST valide : (201, {'nom': 'Marie', 'courriel': 'marie@example.com',\n    #                      'ville': 'La Sarre'})\n    print(\"POST nom vide :\", appel(\n        \"/api/inscriptions\", {\"nom\": \" \", \"courriel\": \"marie@example.com\"}))\n    # POST nom vide : (400, {'erreur': 'nom requis'})\n    print(\"POST JSON invalide :\", appel(\"/api/inscriptions\", brut=b\"{pas json\"))\n    # POST JSON invalide : (400, {'erreur': 'JSON invalide'})\n    print(\"POST trop gros :\", appel(\"/api/inscriptions\", brut=b\"x\" * 10_241))\n    # POST trop gros : (413, {'erreur': 'corps trop gros'})\n    print(\"POST mauvais type :\", appel(\n        \"/api/inscriptions\",\n        {\"nom\": \"Marie\", \"courriel\": \"marie@example.com\"},\n        type_contenu=\"text/plain\"))\n    # POST mauvais type : (415, {'erreur': 'JSON requis'})\n    print(\"GET inconnue :\", appel(\"/api/inconnue\"))\n    # GET inconnue : (404, {'erreur': 'route introuvable'})\nfinally:\n    serveur.shutdown()\n    serveur.server_close()"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois honnêtetés sur cette démo. D'abord, l'inscription n'est <strong>enregistrée nulle part</strong> : elle est validée puis renvoyée en écho, comme dans les affiches. Un vrai service l'écrirait dans une base de données, avec une confirmation par courriel. Ensuite, vérifier qu'un courriel contient un <code>@</code> est un contrôle de forme minimal, pas une validation complète. Enfin, renvoyer les données reçues telles quelles mérite réflexion : ne renvoyez jamais un mot de passe ou un champ sensible « pour confirmer ».</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour essayer à la main, quand votre serveur roule sur le port 8000, <code>curl</code> fait un excellent client de test :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl http://127.0.0.1:8000/api/villes\ncurl -X POST http://127.0.0.1:8000/api/inscriptions \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"nom\":\"Marie\",\"courriel\":\"marie@example.com\"}'"
+   },
+   {
+    "type": "h2",
+    "texte": "Le serveur complet, à garder sous la main"
+   },
+   {
+    "type": "html",
+    "html": "<p>Voici la version « fichier <code>serveur.py</code> » des routes HTML : port 8000, écoute locale seulement, arrêt propre avec Ctrl+C. Pour y ajouter l'API, recopiez les méthodes <code>do_GET</code>/<code>do_POST</code> de l'étape 3 dans la classe, en gardant une seule méthode par verbe.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom urllib.parse import urlparse\n\nPAGES = {\n    \"/\": \"<h1>Accueil — La Sarre</h1><p>Bienvenue en Abitibi-Ouest.</p>\",\n    \"/a-propos\": \"<h1>À propos</h1><p>Un petit serveur écrit en Python.</p>\",\n    \"/contact\": \"<h1>Contact</h1><p>Écrivez-nous avant de passer.</p>\",\n}\n\nclass Gestionnaire(BaseHTTPRequestHandler):\n    def do_GET(self):\n        chemin = urlparse(self.path).path\n        corps = PAGES.get(chemin)\n        statut = 200 if corps is not None else 404\n        if corps is None:\n            corps = \"<h1>404 — Page introuvable</h1>\"\n        donnees = corps.encode(\"utf-8\")\n        self.send_response(statut)\n        self.send_header(\"Content-Type\", \"text/html; charset=utf-8\")\n        self.send_header(\"Content-Length\", str(len(donnees)))\n        self.end_headers()\n        self.wfile.write(donnees)\n\nif __name__ == \"__main__\":\n    serveur = ThreadingHTTPServer((\"127.0.0.1\", 8000), Gestionnaire)\n    print(\"Serveur sur http://127.0.0.1:8000 — Ctrl+C pour arrêter\")\n    try:\n        serveur.serve_forever()\n    except KeyboardInterrupt:\n        print(\"\\nArrêt demandé, on ferme proprement.\")\n    finally:\n        serveur.server_close()"
+   },
+   {
+    "type": "h2",
+    "texte": "Les limites, et la suite logique"
+   },
+   {
+    "type": "p",
+    "texte": "Ce serveur maison est parfait pour comprendre HTTP et dépanner un site statique en local. Il devient insuffisant dès qu'on veut : des formulaires avec protection CSRF, des sessions et des comptes, une base de données, des gabarits HTML propres, du HTTPS, ou simplement tenir la charge de vrais visiteurs. Tout ça se réinvente mal à la main."
+   },
+   {
+    "type": "html",
+    "html": "<p>La suite logique, c'est un <strong>framework</strong> : Flask, FastAPI ou Django reprennent exactement les mêmes principes — routes, requêtes, réponses, JSON — en fournissant les morceaux manquants. C'est le sujet de l'article suivant, <code>python-frameworks-web-flask-fastapi-django</code>. Et pour la forme d'une API REST complète, l'article existant <code>etape-5-api-rest-python</code> montre les mêmes routes en version structurée.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même avec un framework, le serveur de développement reste un outil local : en production, on sert l'application avec un serveur prévu pour ça (gunicorn, uvicorn) derrière un reverse proxy comme nginx, en HTTPS. Le principe, lui, ne change pas depuis votre premier <code>do_GET</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Un serveur web écoute, reçoit une requête, répond avec statut, en-têtes et corps en octets.</li><li>Fichiers statiques : <code>python3 -m http.server 8000 --bind 127.0.0.1 --directory site-demo</code>, dans un dossier dédié — sans <code>--bind</code>, tout le réseau local peut regarder.</li><li>Routes : comparer <code>urlparse(self.path).path</code>, répondre 404 pour le reste, toujours envoyer <code>Content-Type</code> et <code>Content-Length</code>.</li><li>JSON : <code>json.dumps</code>/<code>json.loads</code>, erreurs en JSON aussi.</li><li>POST : vérifier route, type, taille maximale, JSON, puis chaque champ; un nom d'espaces est un nom vide.</li><li><code>ThreadingHTTPServer</code> plutôt que <code>HTTPServer</code>, pour ne pas bloquer sur un client lent.</li><li><code>http.server</code> = apprentissage et local. Public et production = framework + vrai serveur + HTTPS.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -13625,6 +14444,332 @@
    {
     "type": "html",
     "html": "<ul><li>Tutoriel officiel, « Une introduction informelle à Python » : <a href=\"https://docs.python.org/fr/3/tutorial/introduction.html\">https://docs.python.org/fr/3/tutorial/introduction.html</a></li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-reseau-local-wifi-sockets",
+  "titre": "Python : votre réseau local et votre Wi-Fi, en restant chez vous",
+  "resume": "Parler à ses propres machines avec les sockets TCP (et le piège du découpage des messages), vérifier une connexion et résoudre un nom DNS, mesurer le trafic de sa carte réseau avec `psutil`, dessiner la topologie de son labo avec `networkx`, et partager son Wi-Fi d'invités par code QR — avec le cadre clair sur ce qu'on ne fait pas : extraire les mots de passe Wi-Fi enregistrés ou sonder le réseau des autres.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "réseau",
+   "socket",
+   "wifi",
+   "qr",
+   "psutil",
+   "networkx",
+   "dns"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Routeur, portable, Raspberry Pi, serveur maison : un réseau local, c'est déjà un petit laboratoire. Les affiches de ce lot montrent des sockets, un moniteur de trafic, un test de vitesse, un graphe de réseau et des codes QR Wi-Fi. Tout ça est légitime et amusant <strong>chez vous, sur vos machines</strong>. Une affiche, par contre, montre comment extraire les mots de passe Wi-Fi enregistrés sur un ordinateur, avec de vrais mots de passe affichés en clair dans la sortie. On en parle à la fin, avec le cadre — et sans le code.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Fil rouge : un petit labo à La Sarre, quelques machines qui se parlent, et des invités qui veulent le Wi-Fi sans qu'on leur dicte un mot de passe de 20 caractères."
+   },
+   {
+    "type": "h2",
+    "texte": "Sockets TCP : deux programmes qui se parlent"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une socket est le bout d'un tuyau réseau. En TCP, un serveur écoute sur un port, un client se connecte, et les deux échangent des octets. L'affiche montre un client qui envoie des nombres à un serveur… qu'elle ne montre pas. Voici les deux côtés, en local, avec le point que presque tous les exemples ratent : <strong>TCP est un flux, pas des messages</strong>. Deux <code>sendall</code> peuvent arriver collés dans un seul <code>recv</code>, ou un envoi peut arriver en deux morceaux. Il faut un délimiteur (ici, un saut de ligne par message) et une boucle de lecture :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import socket\nimport threading\n\ndef serveur_echo(sock_serveur):\n    connexion, _ = sock_serveur.accept()\n    with connexion:\n        tampon = b\"\"\n        while b\"\\n\" not in tampon:\n            morceau = connexion.recv(1024)\n            if not morceau:\n                break\n            tampon += morceau\n        for ligne in tampon.decode(\"utf-8\").strip().split(\"\\n\"):\n            connexion.sendall(f\"reçu : {ligne}\\n\".encode(\"utf-8\"))\n\nsock_serveur = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nsock_serveur.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\nsock_serveur.bind((\"127.0.0.1\", 0))       # port libre choisi par le système\nsock_serveur.listen(1)\nport = sock_serveur.getsockname()[1]\nthreading.Thread(target=serveur_echo, args=(sock_serveur,),\n                 daemon=True).start()\n\nwith socket.create_connection((\"127.0.0.1\", port), timeout=5) as client:\n    client.sendall(\"La Sarre\\nAmos\\n\".encode(\"utf-8\"))  # 2 messages, 1 envoi\n    reponses = b\"\"\n    while reponses.count(b\"\\n\") < 2:\n        reponses += client.recv(1024)\nprint(reponses.decode(\"utf-8\").strip().split(\"\\n\"))\n# ['reçu : La Sarre', 'reçu : Amos']"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les réflexes : <code>timeout</code> sur la connexion et les lectures (sinon un pair muet bloque tout), <code>with</code> pour fermer proprement, encodage explicite (<code>utf-8</code>), et un protocole de découpage dès le départ — délimiteur, ou longueur préfixée pour du binaire. Pour exposer un service au-delà de votre machine, préférez HTTP (voir l'article sur les API) : un protocole maison sans chiffrement ni authentification ne doit jamais traverser Internet. Sur le réseau local aussi, écoutez seulement sur l'interface nécessaire; <code>127.0.0.1</code> reste invisible des autres machines, <code>0.0.0.0</code> écoute partout.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "« Suis-je connecté ? » et DNS"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tester une connexion, c'est tenter d'ouvrir une socket vers un hôte et un port connus, avec un délai court. Tester <strong>votre</strong> serveur ou votre routeur est plus honnête que marteler le DNS public d'un géant à chaque minute. Le DNS, lui, traduit un nom en adresse :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import socket\n\ndef joignable(hote, port, delai=2):\n    try:\n        with socket.create_connection((hote, port), timeout=delai):\n            return True\n    except OSError:\n        return False\n\nprint(\"localhost se résout en :\", socket.gethostbyname(\"localhost\"))\nprint(\"port fermé joignable ?\", joignable(\"127.0.0.1\", 9))\n# localhost se résout en : 127.0.0.1\n# port fermé joignable ? False"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>gethostbyname</code> ne donne qu'une adresse IPv4; pour du sérieux, <code>getaddrinfo</code> renvoie toutes les adresses (IPv4 et IPv6) et laisse le système choisir. Et une résolution DNS réussie ne prouve pas qu'Internet fonctionne — seulement que le DNS répond, parfois depuis un cache.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Mesurer le trafic de sa carte : `psutil`"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les compteurs réseau du système sont cumulatifs depuis le démarrage. Un débit, c'est donc <strong>deux mesures séparées par un intervalle</strong>, comme le fait l'affiche — à condition de gérer le redémarrage de l'interface (compteur qui repart à zéro) et de ne pas confondre octets et bits :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import time\nfrom types import SimpleNamespace\n\nimport psutil\n\ndef debit_kbps(avant, apres, secondes):\n    \"\"\"Débit en kilo-octets/s entre deux relevés de compteurs.\"\"\"\n    if secondes <= 0:\n        raise ValueError(\"intervalle doit être > 0\")\n    envoye = max(0, apres.bytes_sent - avant.bytes_sent)   # reset possible\n    recu = max(0, apres.bytes_recv - avant.bytes_recv)\n    return {\"envoi\": round(envoye / secondes / 1024, 2),\n            \"reception\": round(recu / secondes / 1024, 2)}\n\n# Relevés simulés pour un résultat prévisible :\navant = SimpleNamespace(bytes_sent=1_000_000, bytes_recv=5_000_000)\napres = SimpleNamespace(bytes_sent=1_102_400, bytes_recv=5_512_000)\nprint(\"débit simulé (Ko/s) :\", debit_kbps(avant, apres, 2))\n# débit simulé (Ko/s) : {'envoi': 50.0, 'reception': 250.0}\n\n# Vrais compteurs de cette machine (valeurs variables) :\ncompteurs = psutil.net_io_counters()\nprint(\"compteurs réels lisibles :\", compteurs.bytes_sent >= 0\n      and compteurs.bytes_recv >= 0)\n# compteurs réels lisibles : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Précisions : ces compteurs incluent <strong>tout</strong> le trafic de la machine (réseau local compris, pas seulement Internet), et <code>net_io_counters(pernic=True)</code> donne le détail par interface — utile quand Wi-Fi et filaire coexistent. Pour un graphique « jauge de vitesse » comme celui des affiches, la valeur vient d'un test de débit externe : ces tests consomment beaucoup de données, dépendent du serveur choisi, et la bibliothèque non officielle des affiches peut cesser de fonctionner quand le service change ses règles. Un test occasionnel, oui; une boucle de tests en continu, non — surtout sur une connexion limitée. La jauge elle-même n'est qu'un affichage Plotly de la valeur mesurée.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Dessiner la topologie de son labo : `networkx`"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « network graph » ne parle pas de réseau informatique, mais de <strong>graphe</strong> : des nœuds et des liens. C'est exactement l'outil pour cartographier un labo maison et répondre à « par où passe le trafic si le routeur tombe ? » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import networkx as nx\n\nlabo = nx.Graph()\nlabo.add_edges_from([\n    (\"routeur\", \"portable\"),\n    (\"routeur\", \"serveur-maison\"),\n    (\"routeur\", \"raspberry-pi\"),\n    (\"serveur-maison\", \"raspberry-pi\"),\n])\n\nprint(\"chemin portable -> raspberry-pi :\",\n      nx.shortest_path(labo, \"portable\", \"raspberry-pi\"))\nprint(\"degrés :\", dict(labo.degree()))\nprint(\"sans le routeur, portable isolé ?\",\n      \"portable\" not in nx.node_connected_component(\n          labo.subgraph([n for n in labo if n != \"routeur\"]),\n          \"serveur-maison\"))\n# chemin portable -> raspberry-pi : ['portable', 'routeur', 'raspberry-pi']\n# degrés : {'routeur': 3, 'portable': 1, 'serveur-maison': 2,\n#           'raspberry-pi': 2}\n# sans le routeur, portable isolé ? True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le dessin (<code>nx.draw</code> + <code>matplotlib</code>) place les nœuds tout seul; pour un plan stable, fixez les positions à la main. L'intérêt n'est pas l'image, c'est l'analyse : point de défaillance unique, chemins de secours, machines isolées.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Partager son Wi-Fi par code QR"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le code QR Wi-Fi encode une chaîne normalisée <code>WIFI:T:WPA;S:&lt;nom&gt;;P:&lt;mot de passe&gt;;;</code>. Les caractères spéciaux (<code>\\</code>, <code>;</code>, <code>,</code>, <code>:</code>, <code>\"</code>) doivent être échappés, ce que les bibliothèques toutes faites des affiches cachent — et le mot de passe y est écrit en clair dans le code, ce qu'il ne faut pas faire pour un vrai réseau :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import os\n\nimport qrcode\nfrom pathlib import Path\n\ndef echapper(texte):\n    for caractere in ('\\\\', ';', ',', ':', '\"'):\n        texte = texte.replace(caractere, \"\\\\\" + caractere)\n    return texte\n\ndef charge_wifi(ssid, mot_de_passe, securite=\"WPA\"):\n    return (f\"WIFI:T:{securite};S:{echapper(ssid)};\"\n            f\"P:{echapper(mot_de_passe)};;\")\n\n# Vrai usage : mot de passe lu de l'environnement, jamais dans le code.\nmot_de_passe = os.environ.get(\"WIFI_INVITES\", \"mot-de-passe-fictif\")\ncharge = charge_wifi(\"Invites-La-Sarre\", mot_de_passe)\nprint(\"charge (mot de passe masqué) :\",\n      charge.replace(mot_de_passe, \"•••\"))\n\nimage = qrcode.make(charge)\nimage.save(\"wifi-invites.png\")\nprint(\"QR écrit :\", Path(\"wifi-invites.png\").exists())\n# charge (mot de passe masqué) : WIFI:T:WPA;S:Invites-La-Sarre;P:•••;;\n# QR écrit : True"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le bon usage : un <strong>réseau d'invités séparé</strong> de votre réseau principal, avec son propre mot de passe que vous pouvez changer sans reconfigurer toutes vos machines. Le QR imprimé sur le frigo donne accès à quiconque le photographie — c'est fait pour, mais seulement au réseau d'invités, sans accès à vos serveurs. Et un QR ne se « révoque » pas : en cas de doute, on change le mot de passe et on réimprime.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'on ne fait pas : mots de passe des autres et sondages"
+   },
+   {
+    "type": "p",
+    "texte": "L'affiche restante montre un script qui énumère les profils Wi-Fi enregistrés sur un ordinateur Windows et affiche leurs mots de passe en clair — la sortie de l'affiche contient d'ailleurs de vrais mots de passe, que nous ne reproduisons pas. Le cadre est simple :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Sur <strong>votre</strong> machine, pour <strong>votre</strong> réseau oublié : les outils du système et l'interface de votre routeur suffisent, pas besoin d'un script qui aspire tout.</li><li>Sur la machine ou le réseau de <strong>quelqu'un d'autre</strong> : récupérer ses mots de passe Wi-Fi, c'est accéder à son réseau sans autorisation — illégal dans la plupart des juridictions, même « juste pour voir », même si le script traîne sur Facebook.</li><li>Même logique pour le sondage de réseau : inventorier <strong>vos</strong> machines, oui; scanner les ports des voisins ou d'un fournisseur, non. Un scan peut être détecté, bloqué, et interprété comme une attaque.</li><li>Si un mot de passe à vous a circulé dans une image, un fichier partagé ou un dépôt : changez-le. Un secret affiché est un secret public.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Ces scripts circulent parce qu'ils sont courts et spectaculaires. Les versions responsables des mêmes idées — QR d'invités, topologie de son labo, mesure de son trafic — sont tout aussi amusantes et ne mettent personne en trouble."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>TCP = flux d'octets : délimitez vos messages, bouclez sur <code>recv</code>, mettez des <code>timeout</code>.</li><li>Écoutez sur <code>127.0.0.1</code> quand c'est local; protocole maison sans chiffrement = réseau local seulement, jamais Internet.</li><li>Connexion testée vers vos propres services; DNS ≠ Internet; <code>getaddrinfo</code> pour IPv4+IPv6.</li><li>Débit = deux relevés de compteurs <code>psutil</code> séparés dans le temps; attention aux resets et aux octets vs bits.</li><li>Tests de vitesse externes : occasionnels, gourmands en données, résultats à relativiser.</li><li><code>networkx</code> analyse la topologie de votre labo : chemins, points de défaillance.</li><li>QR Wi-Fi : réseau d'invités séparé, mot de passe hors du code, caractères spéciaux échappés, QR photographié = accès donné.</li><li>Mots de passe Wi-Fi d'autrui et scans du réseau des autres : non. Secret affiché = secret à changer.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "python-ia-panorama-openai-outils-structure",
+  "titre": "Python et IA : panorama, réponses structurées, outils et streaming",
+  "resume": "Pourquoi Python est devenu le langage de l'IA, puis le tour pratique de l'API OpenAI : prompts et choix du modèle, réponses JSON structurées avec Pydantic, appels d'outils que votre code exécute, streaming, images et fichiers en entrée, embeddings pour la recherche par le sens, et erreurs à ne pas réessayer.",
+  "date": "2026-12-20",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "python",
+   "ia",
+   "openai",
+   "structured outputs",
+   "function calling",
+   "streaming",
+   "embeddings",
+   "multimodal"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Deux affiches en français résument bien la situation : Python est devenu le couteau suisse du développeur à l'ère de l'IA — IA, données, automatisation, API et web, scripts — et la raison tient en quelques mots : simple à apprendre, énorme écosystème, beaucoup d'exemples. Avec un avertissement que j'aime bien : « Avec l'IA, on apprend plus vite. Mais il faut comprendre le code. »"
+   },
+   {
+    "type": "p",
+    "texte": "Cet article fait le tour en deux temps : pourquoi Python, puis ce qu'on peut concrètement demander à l'API OpenAI depuis Python, au-delà du simple « pose une question, reçois du texte ». Pour la clé d'API et le premier appel, voir l'article compagnon sur la sécurité de la clé."
+   },
+   {
+    "type": "h2",
+    "texte": "Pourquoi Python en IA"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Lisible et rapide à écrire.</strong> On prototype en quelques lignes, ce qui compte quand on expérimente.</li><li><strong>Un écosystème immense.</strong> NumPy et pandas pour les données, scikit-learn pour le machine learning classique, PyTorch et TensorFlow pour l'apprentissage profond, et les SDK des fournisseurs de modèles.</li><li><strong>Python pilote, le natif calcule.</strong> Les bibliothèques lourdes sont écrites en C, C++ ou CUDA; Python les orchestre. C'est pour ça qu'un langage « lent » domine un domaine qui demande énormément de calcul.</li><li><strong>Les autres langages existent.</strong> R pour les statistiques, C# avec ML.NET, C/C++ quand chaque milliseconde compte. Ce sont de bonnes options aussi, selon le contexte.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Le parcours d'apprentissage des affiches est sain : bases de Python, fichiers, NumPy/pandas, machine learning, puis IA. Et le machine learning ne demande pas toujours un gros modèle : un plus proche voisin tient en quelques lignes de bibliothèque standard. Ici, on classe une journée d'hiver fictive à partir d'exemples (température, centimètres de neige) :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import math\n\nEXEMPLES = [\n    ((-15, 30), \"neige\"),\n    ((-10, 20), \"neige\"),\n    ((25, 0), \"beau\"),\n    ((28, 2), \"beau\"),\n]\n\n\ndef classer(point, k=3):\n    voisins = sorted(EXEMPLES, key=lambda e: math.dist(e[0], point))[:k]\n    votes = {}\n    for _, etiquette in voisins:\n        votes[etiquette] = votes.get(etiquette, 0) + 1\n    return max(votes, key=votes.get)\n\n\nprint(classer((-12, 25)))\n# neige"
+   },
+   {
+    "type": "p",
+    "texte": "Évidemment, quatre exemples fictifs ne prédisent pas la météo à La Sarre. Mais le principe — apprendre à partir d'exemples étiquetés — est le même, à une autre échelle, dans les vraies bibliothèques. Et quand on appelle l'API d'un fournisseur, on utilise un modèle déjà entraîné par quelqu'un d'autre : c'est un service, avec un coût par demande et des données qui partent sur le réseau. Les deux approches coexistent."
+   },
+   {
+    "type": "h2",
+    "texte": "Le panorama de l'API en un tableau"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Besoin</th><th>Appel principal</th><th>À retenir</th></tr></thead><tbody><tr><td>Générer du texte</td><td><code>client.responses.create(...)</code></td><td><code>instructions</code> + <code>input</code>, texte dans <code>output_text</code></td></tr><tr><td>Recevoir du JSON fiable</td><td><code>client.responses.parse(..., text_format=...)</code></td><td>Schéma strict, objet Pydantic validé</td></tr><tr><td>Laisser le modèle demander une action</td><td><code>tools=[...]</code> dans la demande</td><td>Votre code exécute, puis renvoie le résultat</td></tr><tr><td>Afficher au fur et à mesure</td><td><code>stream=True</code></td><td>Événements <code>response.output_text.delta</code></td></tr><tr><td>Envoyer une image ou un fichier</td><td><code>input_image</code> / <code>input_file</code></td><td>URL de données base64, pas des octets bruts</td></tr><tr><td>Chercher par le sens</td><td><code>client.embeddings.create(...)</code></td><td>Vecteurs comparés par similarité cosinus</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Le choix du modèle suit la tâche : un modèle plus capable pour le raisonnement et le code complexes, un modèle plus léger et moins cher pour les tâches simples en volume, un modèle multimodal si on envoie des images. Vérifiez les noms, les capacités et les prix dans la documentation du jour — les affiches qui listent les « modèles populaires 2024/2025 » datent déjà. Pour le prompt : des instructions claires sur le rôle et le format attendu, le contexte utile, et des paramètres prudents. La température, par exemple, n'est pas acceptée par tous les modèles ni utile partout : pour extraire des données, on veut du prévisible, pas de la créativité."
+   },
+   {
+    "type": "h2",
+    "texte": "Réponses structurées : du JSON qu'on peut utiliser"
+   },
+   {
+    "type": "html",
+    "html": "<p>Demander « réponds en JSON » dans le prompt, puis croiser les doigts, c'est fragile. Les <strong>structured outputs</strong> contraignent la réponse à un schéma. Avec le SDK Python, le plus simple est de décrire la forme voulue avec Pydantic et d'utiliser <code>responses.parse</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from pydantic import BaseModel\n\n\nclass Fiche(BaseModel):\n    nom: str\n    type: str\n    resume: str\n    points: list[str]\n\n\ndef extraire_fiche(client, modele, texte):\n    reponse = client.responses.parse(\n        model=modele,\n        input=f\"Extrais une fiche de ce texte :\\n{texte}\",\n        text_format=Fiche,\n    )\n    return reponse.output_parsed\n\n\n# Avec un faux client de test :\n# Fiche(nom='Service fictif', type='ETL', resume='Exemple.', points=['simple', 'local'])"
+   },
+   {
+    "type": "p",
+    "texte": "Deux distinctions importantes, que les affiches mélangent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>{\"type\": \"json_object\"}</code> (le « mode JSON » de Chat Completions) garantit seulement un JSON valide, pas les champs ni les types. Un schéma JSON strict, lui, contraint la structure : champs requis, types, et <code>additionalProperties: false</code> pour interdire les champs surprises. C'est ce que <code>responses.parse</code> construit à partir du modèle Pydantic.</li><li>Structuré ne veut pas dire vrai. Le modèle peut remplir parfaitement le schéma avec une information fausse. On valide quand même le sens côté application, et on prévoit les cas où la réponse est incomplète ou refusée plutôt que de supposer qu'<code>output_parsed</code> existe toujours.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "C'est l'outil de choix pour l'extraction de données, la classification et l'automatisation : la sortie entre directement dans le reste du programme."
+   },
+   {
+    "type": "h2",
+    "texte": "Outils (function calling) : le modèle demande, votre code exécute"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le modèle ne peut pas, tout seul, aller chercher la météo ou consulter votre base de données. Avec les <strong>outils</strong>, on lui décrit des fonctions (nom, description, schéma des arguments); il peut alors répondre « appelle cette fonction avec ces arguments ». C'est <strong>votre code</strong> qui exécute, puis qui renvoie le résultat au modèle pour la réponse finale.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import json\n\nOUTILS = [\n    {\n        \"type\": \"function\",\n        \"name\": \"meteo_locale\",\n        \"description\": \"Météo fictive d'une ville, pour la démonstration.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\"ville\": {\"type\": \"string\"}},\n            \"required\": [\"ville\"],\n            \"additionalProperties\": False,\n        },\n        \"strict\": True,\n    }\n]\n\n\ndef meteo_locale(ville):\n    # En vrai : votre API, votre base, vos règles. Ici, donnée fictive.\n    return {\"ville\": ville, \"temperature_c\": -12, \"source\": \"fictive\"}\n\n\ndef repondre_avec_outils(client, modele, question):\n    entree = [{\"role\": \"user\", \"content\": question}]\n    reponse = client.responses.create(model=modele, input=entree, tools=OUTILS)\n    for element in reponse.output:\n        if element.type != \"function_call\":\n            continue\n        if element.name != \"meteo_locale\":\n            raise ValueError(f\"Outil inconnu demandé : {element.name}\")\n        arguments = json.loads(element.arguments)\n        resultat = meteo_locale(arguments[\"ville\"])\n        entree.append(element.model_dump())\n        entree.append({\n            \"type\": \"function_call_output\",\n            \"call_id\": element.call_id,\n            \"output\": json.dumps(resultat),\n        })\n    finale = client.responses.create(model=modele, input=entree, tools=OUTILS)\n    return finale.output_text\n\n\n# Avec un faux client de test :\n# À La Sarre, il fait -12 °C (donnée fictive)."
+   },
+   {
+    "type": "html",
+    "html": "<p>Les réflexes de sécurité sont essentiels : les arguments viennent du modèle, donc d'une source non fiable. On tient une <strong>liste blanche</strong> des outils permis, on valide les arguments, et pour toute action qui change quelque chose (envoyer un courriel, modifier une base, dépenser), on demande une confirmation humaine. Le modèle propose; votre code dispose.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Note de format : dans la Responses API, la définition d'outil est « à plat » (<code>name</code>, <code>description</code>, <code>parameters</code> au même niveau). Dans Chat Completions, elle est imbriquée sous une clé <code>function</code>. Mélanger les deux formes est une erreur fréquente quand on copie un exemple d'une API vers l'autre.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Streaming : afficher la réponse au fur et à mesure"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour une interface de clavardage, attendre la réponse complète donne une impression de lenteur. Avec <code>stream=True</code>, la réponse arrive en événements; on affiche chaque morceau de texte dès qu'il arrive :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "def repondre_en_flux(client, modele, question, afficher=print):\n    morceaux = []\n    flux = client.responses.create(model=modele, input=question, stream=True)\n    for evenement in flux:\n        if evenement.type == \"response.output_text.delta\":\n            morceaux.append(evenement.delta)\n            afficher(evenement.delta, end=\"\", flush=True)\n    afficher()\n    return \"\".join(morceaux)\n\n\n# Avec un faux client de test, les morceaux 'Bonjour ' puis 'La Sarre.'\n# donnent : Bonjour La Sarre."
+   },
+   {
+    "type": "html",
+    "html": "<p>Le streaming améliore l'expérience, pas le coût : on paie les mêmes jetons. Et une erreur peut survenir en plein milieu du flux; l'interface doit pouvoir afficher un message propre plutôt qu'une réponse coupée sans explication. Dans l'ancienne forme Chat Completions, on lit <code>chunk.choices[0].delta.content</code>, qui peut valoir <code>None</code> sur certains morceaux — il faut le prévoir avant de concaténer.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Multimodal : images et fichiers en entrée"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un modèle multimodal peut recevoir du texte et une image dans la même demande : décrire un schéma, comparer deux graphiques, lire un document. Le point que les affiches ratent : on n'envoie pas les <strong>octets bruts</strong> du fichier. Une image locale part en <strong>URL de données base64</strong> dans <code>image_url</code> (ou par identifiant de fichier téléversé), et un fichier en <code>file_data</code> base64 avec son nom, ou par <code>file_id</code> / <code>file_url</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import base64\nfrom pathlib import Path\n\n\ndef entree_image(chemin, question):\n    chemin = Path(chemin)\n    type_mime = {\".png\": \"image/png\", \".jpg\": \"image/jpeg\",\n                 \".jpeg\": \"image/jpeg\"}[chemin.suffix.lower()]\n    donnees = base64.b64encode(chemin.read_bytes()).decode(\"ascii\")\n    return [{\n        \"role\": \"user\",\n        \"content\": [\n            {\"type\": \"input_text\", \"text\": question},\n            {\"type\": \"input_image\",\n             \"image_url\": f\"data:{type_mime};base64,{donnees}\"},\n        ],\n    }]\n\n\ndef entree_fichier(chemin, question):\n    chemin = Path(chemin)\n    donnees = base64.b64encode(chemin.read_bytes()).decode(\"ascii\")\n    return [{\n        \"role\": \"user\",\n        \"content\": [\n            {\"type\": \"input_text\", \"text\": question},\n            {\"type\": \"input_file\", \"filename\": chemin.name,\n             \"file_data\": f\"data:application/pdf;base64,{donnees}\"},\n        ],\n    }]"
+   },
+   {
+    "type": "p",
+    "texte": "Avant d'envoyer : la taille (une image énorme coûte plus cher et peut être refusée; redimensionner aide), le format accepté par le modèle choisi, et surtout le contenu. Une capture d'écran peut contenir des noms, des montants, une clé d'API dans un coin. Ce qui part chez le fournisseur doit être un choix, pas un accident. Même prudence pour les PDF et documents."
+   },
+   {
+    "type": "h2",
+    "texte": "Embeddings : chercher par le sens"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <strong>embedding</strong> transforme un texte en vecteur de nombres qui représente son sens. Deux textes proches par le sens ont des vecteurs proches, même sans mots communs. C'est la base de la recherche sémantique dans ses propres documents : on vectorise les documents une fois, on vectorise la question, on classe par similarité cosinus.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "import math\n\n\ndef similarite(a, b):\n    produit = sum(x * y for x, y in zip(a, b))\n    normes = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))\n    return produit / normes\n\n\ndef chercher(client, question, documents):\n    reponse = client.embeddings.create(\n        model=\"text-embedding-3-small\",\n        input=[question] + documents,\n    )\n    vecteurs = [element.embedding for element in reponse.data]\n    scores = [(similarite(vecteurs[0], v), doc)\n              for v, doc in zip(vecteurs[1:], documents)]\n    return sorted(scores, reverse=True)\n\n\n# Avec des vecteurs de test fictifs :\n# [(0.994, 'tempête de neige'), (0.0, 'recette de soupe')]"
+   },
+   {
+    "type": "p",
+    "texte": "En vrai, les vecteurs ont plus de mille dimensions et on les conserve dans une base ou un index plutôt que de tout recalculer. Et un embedding n'est pas anonyme : il est calculé à partir de vos textes, envoyés au fournisseur. La question « quelles données ai-je le droit d'envoyer? » se pose ici aussi."
+   },
+   {
+    "type": "h2",
+    "texte": "Erreurs, limites et réessais : ne pas tout réessayer"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches listent les erreurs classiques — 400 demande invalide, 401 clé invalide, 429 trop de demandes, 500 erreur serveur — mais leur code de réessai attrape <code>APIError</code> en général, ce qui réessaie aussi les erreurs permanentes. Réessayer une clé invalide cinq fois ne la rendra pas valide.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Bonne nouvelle : le SDK réessaie déjà tout seul, avec attente croissante, les erreurs temporaires (connexion, 408, 409, 429, 5xx), deux fois par défaut. Votre travail est de régler le délai maximal, de traiter proprement ce qui reste, et de ne pas rajouter une boucle de réessais par-dessus sans réfléchir :"
+   },
+   {
+    "type": "code",
+    "lang": "python",
+    "texte": "from openai import AuthenticationError, BadRequestError, RateLimitError\n\n\ndef appeler(client, modele, question):\n    try:\n        reponse = client.responses.create(model=modele, input=question)\n        return reponse.output_text\n    except AuthenticationError:\n        return \"Clé refusée : vérifiez la configuration, ne réessayez pas en boucle.\"\n    except BadRequestError:\n        return \"Demande invalide : corrigez les paramètres ou le modèle.\"\n    except RateLimitError:\n        return \"Limite atteinte malgré les réessais : ralentissez ou vérifiez le quota.\""
+   },
+   {
+    "type": "p",
+    "texte": "Avec un faux serveur, un 429 suivi d'un succès donne la réponse après le réessai automatique du SDK (2 appels), tandis qu'un 401 échoue immédiatement (1 seul appel). Deux nuances sur le 429 : il peut s'agir d'une limite de débit (demandes ou jetons par minute, qui se résorbe en attendant et en réduisant la concurrence) ou d'un quota/facturation épuisé (attendre ne changera rien). Et le tableau de bord du fournisseur sert à suivre l'usage et à mettre des limites de dépense avant la surprise."
+   },
+   {
+    "type": "h2",
+    "texte": "Les réflexes à retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Python domine l'IA par sa lisibilité et son écosystème; il pilote des bibliothèques natives rapides. Apprendre les bases et les données avant les gros modèles reste le bon ordre.</li><li>Nouveau code OpenAI : Responses API. Modèle choisi selon la tâche, vérifié dans la documentation du jour, jamais figé d'après une affiche.</li><li>JSON fiable = schéma strict (<code>responses.parse</code> + Pydantic), pas seulement « réponds en JSON ». Structuré ne veut pas dire vrai : valider le sens quand même.</li><li>Outils : le modèle demande, votre code exécute. Liste blanche, arguments validés, confirmation humaine pour les actions qui changent quelque chose.</li><li>Streaming pour l'expérience, pas pour le coût; prévoir l'erreur en plein flux.</li><li>Images et fichiers en base64 (<code>image_url</code> / <code>file_data</code>), pas en octets bruts; taille, format et contenu vérifiés avant l'envoi.</li><li>Embeddings pour chercher par le sens, avec la même question de confidentialité que pour tout envoi.</li><li>Erreurs : le SDK réessaie le temporaire; 400 et 401 se corrigent, ils ne se réessaient pas. Distinguer limite de débit et quota épuisé.</li></ul>"
    }
   ],
   "source": "mon-blog"
