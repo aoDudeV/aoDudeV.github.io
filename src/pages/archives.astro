@@ -17,7 +17,7 @@ import { annees, nombreArticles } from '../data/articles.js';
   <div class="puces">
     {
       annees.map((annee) => (
-        <a class="puce" href={`#${annee.annee}`}>
+        <a class="puce" href={`#annee-${annee.annee}`}>
           {annee.annee}
           <span class="puce-compte">{annee.articles.length}</span>
         </a>

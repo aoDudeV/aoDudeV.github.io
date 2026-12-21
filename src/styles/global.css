@@ -52,6 +52,7 @@ html[data-theme='dark'] {
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
   background: var(--fond);
 }
 
