@@ -9431,6 +9431,209 @@
   "source": "mon-blog"
  },
  {
+  "slug": "css-moderne-2026-prudence",
+  "titre": "CSS moderne 2026 : variables, nesting, :has() et clamp(), à adopter avec prudence",
+  "resume": "Ce qui est prêt pour la production, ce qui demande un repli @supports, et ce qui relève encore de l'expérimentation.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "variables",
+   "nesting",
+   "has",
+   "clamp",
+   "Baseline"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Les affiches « 20 fonctionnalités CSS modernes » mélangent du solide, du récent et de l'expérimental sans le dire. Voici le tri, par niveau de confiance."
+   },
+   {
+    "type": "h2",
+    "texte": "Prêt pour la production"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Variables</strong> : la couverture du handbook les promettait sans jamais les enseigner. Elles se déclarent sur <code>:root</code>, se surchargent par composant, et rendent un thème sombre presque gratuit.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ":root { --fond: #ffffff; --texte: #1a1a2e; --accent: #1f3a93; }\n@media (prefers-color-scheme: dark) {\n  :root { --fond: #12121c; --texte: #ececf4; }\n}\nbody { background: var(--fond); color: var(--texte); }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ajoutez <code>color-scheme: light dark</code> pour que barres de défilement et champs suivent. Limite honnête : sans JavaScript, pas de bascule manuelle persistante ; le CSS pur suit le système, point.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong><code>clamp()</code>, <code>min()</code>, <code>max()</code></strong> : tailles fluides bornées, déjà vus pour la typographie. <strong><code>aspect-ratio</code></strong> réserve la place des images et vidéos avant chargement, contre les sauts de mise en page. <strong><code>accent-color</code></strong> colore cases et boutons radio natifs en une ligne. <strong><code>scroll-snap</code></strong> fait des carrousels sobres — en <code>proximity</code> plutôt que <code>mandatory</code>, qui peut piéger le défilement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Récent, avec repli"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Nesting natif</strong> : imbriquer les règles comme en Sass, sans préprocesseur. <strong><code>:has()</code></strong> sélectionne un parent selon ses enfants — enfin — mais sa spécificité est celle de son argument le plus fort, ce qui surprend. <strong><code>:is()</code>/<code>:where()</code></strong> raccourcissent les listes de sélecteurs. <strong><code>color-mix()</code></strong> mélange deux couleurs dans l'espace choisi. <strong>Propriétés logiques</strong> (<code>margin-inline</code>, <code>padding-block</code>) suivent le sens d'écriture au lieu de gauche/droite. <strong>Unités dynamiques</strong> <code>dvh</code>/<code>svh</code> règlent les hauteurs mobiles.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le réflexe qui rend tout ça sûr :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "@supports selector(:has(*)) {\n  .carte:has(img) { padding-top: 0; }\n}"
+   },
+   {
+    "type": "p",
+    "texte": "On améliore là où c'est supporté, on ne casse rien ailleurs. Vérifiez le statut Baseline de chaque fonctionnalité avant de la rendre indispensable."
+   },
+   {
+    "type": "h2",
+    "texte": "Expérimental, à surveiller"
+   },
+   {
+    "type": "html",
+    "html": "<p>Positionnement par ancres, animations pilotées par le défilement, transitions de vue entre pages, <code>interpolate-size</code>, <code>field-sizing</code> : prometteurs, support inégal en 2026, et les transitions de vue demandent souvent du JavaScript malgré les affiches « CSS pur ». À essayer sur des pages non critiques, avec repli.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège des listes"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une affiche compte « 20 fonctionnalités » dont Grid, Flexbox et les variables — trois sujets qui méritent chacun leur article, pas une ligne. L'autre oublie que <code>backdrop-filter</code> exige un fond semi-transparent et un repli, et que les container queries imposent un <code>container-type</code> avec ses effets de confinement. Une fonctionnalité moderne n'est adoptée que quand on connaît son repli.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Variables, <code>clamp()</code>, <code>aspect-ratio</code> et <code>accent-color</code> dès aujourd'hui ; nesting, <code>:has()</code> et <code>color-mix()</code> avec <code>@supports</code> ; le reste en veille. Le CSS moderne récompense ceux qui vérifient Baseline avant les affiches.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-cascade-box-model-unites",
+  "titre": "CSS sans se battre avec la cascade : sélecteurs, couleurs, unités et box model",
+  "resume": "Pourquoi un style ne s'applique pas : spécificité réelle, box-sizing, rem contre em, et les commentaires // qui cassent une déclaration.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "cascade",
+   "spécificité",
+   "box model",
+   "unités",
+   "couleurs"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "La plupart des « mon CSS ne marche pas » viennent de quatre causes : une règle plus spécifique gagne, la boîte est plus large que prévu, l'unité ne vaut pas ce qu'on croit, ou une déclaration invalide est silencieusement jetée. On règle les quatre."
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord, un piège qui mange des déclarations"
+   },
+   {
+    "type": "html",
+    "html": "<p>En CSS pur, les commentaires s'écrivent <code>/<em> ... </em>/</code>. Le <code>//</code> des affiches et des notes JavaScript n'existe pas : le navigateur rejette le morceau invalide et peut consommer la déclaration suivante jusqu'au prochain point-virgule. Un <code>// centrer</code> placé avant <code>position: sticky;</code> peut faire disparaître le sticky sans aucun message d'erreur.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "/* Valide */\n.carte { position: sticky; top: 1rem; }"
+   },
+   {
+    "type": "h2",
+    "texte": "La spécificité, sans le mythe"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand deux règles visent le même élément, le navigateur compare des triplets (ID, classes, éléments). <code>#menu .lien</code> vaut (1, 1, 0) ; <code>nav ul li a</code> vaut (0, 0, 4). Le premier gagne, même si le second est plus long. À spécificité égale, la dernière règle lue gagne — c'est le seul rôle de l'ordre, et le style « interne » ne bat pas l'« externe » par nature : tout dépend de la position dans le document.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Trois nuances que les affiches simplifient trop :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>!important</code> ne gagne pas toujours : un <code>!important</code> en style inline bat un <code>!important</code> de feuille externe, et les couches <code>@layer</code> changent l'ordre de priorité.</li><li><code>:where()</code> ajoute une spécificité de zéro, <code>:is()</code> prend celle de son argument le plus spécifique. Pratique pour des règles de base faciles à surcharger.</li><li>Un sélecteur d'ID correspond à tous les éléments portant cet ID, même dupliqués. L'unicité est une règle de validité HTML, pas un mécanisme CSS.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En pratique : des classes, presque toujours ; les ID pour les ancres, pas pour styler ; <code>!important</code> en dernier recours, jamais en habitude.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le box model et le calcul qui déborde"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque élément est une boîte : contenu, <code>padding</code>, bordure, <code>margin</code>. Avec le réglage par défaut <code>content-box</code>, une carte de <code>width: 300px</code>, <code>padding: 20px</code> et bordure de 10 px mesure en réalité 300 + 40 + 20 = <strong>360 px</strong>. C'est le débordement classique sur mobile.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "*, *::before, *::after { box-sizing: border-box; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec <code>border-box</code>, les 300 px incluent padding et bordure ; seule la marge reste à l'extérieur. Ce reset-là vaut la peine ; le <code>* { margin: 0 }</code> présenté comme reset complet, non : il écrase aussi les marges utiles des titres et paragraphes sans rien régler d'autre.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux oublis fréquents : les marges verticales de deux blocs voisins peuvent <strong>s'effondrer</strong> (fusionner en une seule), et un <code>padding</code> en pourcentage se calcule sur la <strong>largeur</strong> du conteneur, même en haut et en bas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Couleurs et unités qui respectent le zoom"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>#FF33CC</code>, <code>rgb(255 51 204 / 0.5)</code> et <code>hsl(320 100% 60%)</code> décrivent la même famille ; la syntaxe moderne avec espaces et barre oblique remplace les virgules. Attention : <code>hsl(120, 100%, 50%)</code> est un vert lime pur, pas le <code>green</code> CSS.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour les tailles, <code>rem</code> (relatif à la racine) est l'unité de base de la typographie : elle suit le réglage de police du navigateur. <code>em</code> dépend du contexte — pour <code>font-size</code>, du parent ; pour les autres propriétés, de l'élément lui-même — et s'accumule en cascade dans les imbrications. Les <code>vw</code> purs pour du texte nuisent au zoom : bornez-les.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "h1 { font-size: clamp(1.5rem, 1.2rem + 2vw, 2.5rem); }"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>clamp(min, préféré, max)</code> donne une taille fluide qui ne descend jamais sous le lisible ni ne grossit sans fin.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "block, inline, et l'image qui n'obéit pas au schéma"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <code>block</code> prend toute la largeur ; un <code>inline</code> suit le texte et ignore <code>width</code>/<code>height</code>, son padding vertical se peint sans pousser les lignes. Mais <code>&lt;img&gt;</code> est un élément <strong>remplacé</strong> : ses dimensions CSS sont respectées même en inline. Et <code>&lt;li&gt;</code> n'est pas simplement block, c'est <code>list-item</code>, avec son marqueur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Commentaires <code>/<em> </em>/</code>, classes plutôt qu'ID, <code>border-box</code> partout, <code>rem</code> et <code>clamp()</code> pour le texte : quatre habitudes qui éliminent la majorité des surprises avant même de parler de mise en page.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "curl-wget-postman-httpie-outils-api",
   "titre": "curl, wget, Postman, HTTPie : quel outil pour tester et automatiser une API — l'aide-mémoire",
   "resume": "Les comparatifs des affiches (curl contre wget, curl contre Postman, alternatives) transformés en aide-mémoire utilisable : curl pour le contrôle fin et les scripts, wget pour télécharger et aspirer un site, Postman pour explorer et organiser, HTTPie pour la lisibilité au terminal — avec les options curl essentielles et leurs pièges vérifiés localement.",
@@ -9726,6 +9929,111 @@
   "source": "mon-blog"
  },
  {
+  "slug": "css-flexbox-axes-alignement",
+  "titre": "Flexbox par les axes : aligner, distribuer et faire grandir sans deviner",
+  "resume": "Axe principal, axe transversal, flex-grow chiffré, min-width 0 contre les débordements, et une carte de connexion qui tient à 320 px.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "Flexbox",
+   "alignement",
+   "gap",
+   "responsive"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Flexbox devient simple quand on raisonne en axes plutôt qu'en propriétés mémorisées. Le conteneur définit un axe principal (la direction des enfants) et un axe transversal, perpendiculaire."
+   },
+   {
+    "type": "h2",
+    "texte": "Qui fait quoi"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>justify-content</code> distribue le long de l'axe principal ;</li><li><code>align-items</code> aligne sur l'axe transversal ;</li><li><code>flex-direction: column</code> échange les rôles : <code>justify-content</code> devient vertical.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "C'est l'inversion qui piège tout le monde en colonne. Et centrer verticalement exige une hauteur de conteneur supérieure au contenu : trois lignes de centrage sur un parent sans hauteur ne centrent rien."
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".barre { display: flex; align-items: center; gap: 1rem; }\n.barre .pousse { margin-left: auto; } /* pousse le dernier élément à droite */"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>gap</code> espace les enfants sans marges à annuler aux extrémités ; préférez-le aux marges pour les rangées et colonnes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "flex-grow, avec des chiffres"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>flex-grow</code> partage l'espace <strong>restant</strong>, pas la largeur totale. Conteneur de 500 px, <code>gap</code> de 20 px, deux enfants de base 100 px : il reste 500 − 20 − 200 = 280 px. Avec <code>flex-grow: 1</code> et <code>flex-grow: 3</code>, le premier reçoit 70 px (total 170), le second 210 (total 310). Les proportions finales ne sont donc pas 1:3, sauf bases nulles — d'où le raccourci <code>flex: 1</code> (base 0 %) pour des colonnes égales.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>flex-shrink</code> ne réduit pas « également » : la réduction dépend aussi de <code>flex-basis</code>. Et <code>flex-basis</code> ne remplace pas toujours <code>width</code> : <code>flex-basis: auto</code> retombe sur la largeur déclarée.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le débordement et min-width: 0"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un enfant flex refuse par défaut de rétrécir sous la taille de son contenu (<code>min-width: auto</code>). Un long mot, une URL ou un tableau force alors le débordement de toute la rangée. Le correctif tient en une ligne sur l'enfant fautif :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".enfant { min-width: 0; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec <code>flex-wrap: wrap</code>, Flexbox gère plusieurs lignes ; il lui manque seulement l'alignement coordonné en deux dimensions, qui est le territoire de Grid. « Flex pour les composants, Grid pour les pages » reste une heuristique, pas une loi.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Deux pièges d'accessibilité"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>order</code> change l'ordre visuel mais pas l'ordre du clavier ni du lecteur d'écran : un formulaire réordonné visuellement devient incohérent au Tab. Gardez l'ordre du HTML comme ordre logique. Et un centrage qui déborde en haut sur petit écran peut rendre le contenu inaccessible ; <code>margin: auto</code> dans un conteneur flex centre en restant sûr.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La carte de connexion, version qui tient à 320 px"
+   },
+   {
+    "type": "p",
+    "texte": "Les affiches montrent une carte de 400 px « responsive » qui déborde sur un téléphone. Version corrigée :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "body { min-height: 100dvh; display: grid; place-items: center; }\n.carte { width: min(400px, 100%); padding: 1.5rem; }\nform { display: flex; flex-direction: column; gap: 1rem; }"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>min(400px, 100%)</code> plafonne sans déborder, <code>100dvh</code> suit les barres mobiles. Côté HTML, de vrais <code>&lt;label&gt;</code> associés, <code>type=\"password\"</code> et <code>autocomplete</code> complètent ce que le CSS ne peut pas faire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Axes d'abord, <code>gap</code> pour espacer, <code>flex: 1</code> pour égaliser, <code>min-width: 0</code> contre les débordements, et aucun <code>order</code> qui contredit le clavier.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "backend-fondations-client-serveur-node",
   "titre": "Fondations back-end : client-serveur, Node.js, HTTP brut puis Express",
   "resume": "Avant les frameworks : qui parle à qui, ce que Node.js fait vraiment, un serveur HTTP écrit à la main pour comprendre, puis ce qu'Express ajoute par-dessus — routage, middleware, JSON — et ce qu'il ne fait pas à ta place.",
@@ -9904,6 +10212,85 @@
   "source": "mon-blog"
  },
  {
+  "slug": "css-grid-responsive-intrinseque",
+  "titre": "Grid et responsive intrinsèque : fr, lignes, minmax et media queries utiles",
+  "resume": "Une grille de cartes qui s'adapte sans media query, puis une media query seulement quand la structure change ; points de rupture dictés par le contenu.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "Grid",
+   "responsive",
+   "minmax",
+   "media queries"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Grid aligne en deux dimensions à la fois. Son meilleur usage moderne : des mises en page qui s'adaptent toutes seules, avant même d'écrire une media query."
+   },
+   {
+    "type": "h2",
+    "texte": "fr partage ce qui reste"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>grid-template-columns: 200px 1fr 2fr</code> réserve 200 px, puis partage le reste — après les <code>gap</code> — en trois parts. Nuance qui compte : <code>1fr</code> vaut en pratique <code>minmax(auto, 1fr)</code>, donc un contenu long non sécable peut encore forcer le débordement. <code>minmax(0, 1fr)</code> autorise la piste à rétrécir vraiment ; c'est le cousin grid du <code>min-width: 0</code> de Flexbox.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le placement se fait par lignes numérotées à partir de 1 : <code>grid-column: 1 / 4</code> traverse trois colonnes. Nommer les zones avec <code>grid-template-areas</code> rend les grandes structures lisibles, à condition que chaque <code>grid-area</code> ait sa zone déclarée — une affiche de la série oubliait justement la déclaration.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La grille qui s'adapte sans media query"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".grille {\n  display: grid;\n  gap: 1rem;\n  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec un minimum de 160 px et un <code>gap</code> de 16 px : 4 colonnes à 800 px de conteneur, 2 à 360 px, 1 à 320 px. Le <code>min(160px, 100%)</code> évite le débordement quand le conteneur fait moins de 160 px. <code>auto-fit</code> écrase les pistes vides (les cartes s'étirent), <code>auto-fill</code> les conserve (les cartes gardent leur taille) : la différence se voit quand il y a peu d'éléments.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Media queries : le contenu décide, pas l'appareil"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les seuils 576/768/992/1200 des affiches décrivent des appareils d'hier. Un point de rupture se choisit quand <strong>la mise en page casse</strong> : on rétrécit, on note la largeur où ça devient laid, on met la requête là. Mobile-first (<code>min-width</code>) simplifie la progression : styles de base pour petit écran, ajouts en montant. En revanche, l'argument « ça économise la bande passante » est faux : le navigateur télécharge et analyse la feuille complète dans les deux sens.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux oublis des affiches à ne pas répéter : la balise <code>&lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"&gt;</code>, sans laquelle le mobile zoome une page de bureau miniature ; et les préférences de l'utilisateur — <code>prefers-reduced-motion</code>, <code>prefers-color-scheme</code> — qui sont aussi des media queries.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Masquer du contenu sur mobile pour « simplifier » est un piège : si l'information compte, elle compte partout ; réorganisez plutôt que retirez."
+   },
+   {
+    "type": "h2",
+    "texte": "Quand la structure doit vraiment changer"
+   },
+   {
+    "type": "p",
+    "texte": "La media query garde son rôle quand l'organisation change de nature : barre latérale qui passe au-dessus du contenu, navigation qui devient menu, sticky désactivé sur une colonne. Là, un seuil unique et assumé vaut mieux que cinq seuils d'appareils."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>minmax</code> et <code>auto-fit</code> d'abord, media queries ensuite et seulement pour les changements de structure, seuils choisis là où le contenu casse, viewport toujours.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-entetes-http-essentiels",
   "titre": "Les en-têtes HTTP d'une API : les 15 qui comptent, et HMAC/mTLS en prime",
   "resume": "L'affiche « API Headers Explained » liste quinze en-têtes. Les voici regroupés par fonction — identité, contenu, cache, traçabilité — avec les pièges de chacun, plus les deux méthodes d'authentification avancées que les affiches du lot ajoutent au panorama : signature HMAC et certificats mTLS.",
@@ -10067,6 +10454,98 @@
    {
     "type": "html",
     "html": "<p>Un système de modules par projet, <code>node:</code> pour les intégrés, lockfile versionné, <code>npm ci</code> là où la reproductibilité compte.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-mouvement-transitions-keyframes",
+  "titre": "Mouvement et profondeur en CSS pur : ombres, transformations, transitions et keyframes accessibles",
+  "resume": "Effets sans JavaScript qui restent fluides et respectent clavier, tactile et prefers-reduced-motion ; animer transform plutôt que top et left.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "animation",
+   "transition",
+   "transform",
+   "accessibilité"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Ombres, transformations, transitions et animations donnent de la vie sans une ligne de JavaScript — à condition d'animer les bonnes propriétés et de laisser une porte de sortie à ceux que le mouvement dérange."
+   },
+   {
+    "type": "h2",
+    "texte": "Profondeur : ombres et débordement"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>box-shadow: 0 4px 12px rgb(0 0 0 / 0.15)</code> : décalages, flou, couleur. On peut empiler plusieurs ombres, et <code>inset</code> creuse au lieu de surélever — sa position dans la valeur est libre, contrairement à ce qu'affirme une affiche. Les grands flous coûtent cher en peinture sur de grandes surfaces ; gardez-les pour les cartes et menus. <code>outline</code> ne décale pas la mise en page, contrairement à <code>border</code> : idéal pour les contours de focus.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>overflow: hidden</code> cache, <code>auto</code> fait défiler, <code>visible</code> laisse dépasser. Cacher n'est pas régler : un contenu coupé devient inaccessible. Cherchez d'abord pourquoi ça déborde.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Transition contre animation"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une <strong>transition</strong> réagit à un changement d'état (<code>:hover</code>, <code>:focus-visible</code>, classe ajoutée) ; une <strong>animation</strong> <code>@keyframes</code> joue une séquence, avec délai, répétition et direction. Les affiches disent « les transitions sont pour le survol » : faux, tout changement de valeur calculée peut transitionner.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".carte { transition: transform 200ms ease-out, box-shadow 200ms ease-out; }\n.carte:hover, .carte:focus-visible { transform: translateY(-4px); }"
+   },
+   {
+    "type": "html",
+    "html": "<p>La transition se déclare sur l'état de base, sinon le retour est instantané. Nommez les propriétés plutôt que <code>all</code>, qui anime aussi ce qu'on ne voulait pas. Et <code>:focus-visible</code> donne au clavier le même retour qu'au survol — le tactile, lui, n'a pas de survol : un effet indispensable ne doit jamais dépendre de <code>:hover</code> seul.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Animer transform, pas la mise en page"
+   },
+   {
+    "type": "html",
+    "html": "<p>Animer <code>top</code>/<code>left</code> force le navigateur à recalculer la mise en page à chaque image ; <code>transform</code> et <code>opacity</code> sont composés par le GPU. L'exemple d'affiche qui anime <code>top</code> sans <code>position</code> ne bouge même pas. Le marquee moderne suit la même règle : piste dupliquée, <code>translateX(-50%)</code> en boucle, pause au survol et au focus — pas un <code>margin-left</code> animé qui saccade.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les fonctions de temporisation (<code>ease-out</code> pour les entrées, <code>cubic-bezier()</code> sur mesure) changent le caractère plus que la durée. <code>animation-fill-mode: forwards</code> garde l'état final… qui dépend de la direction et du nombre d'itérations ; avec <code>alternate</code>, l'état gardé peut être celui du départ.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3D sans se perdre"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>perspective</code> sur le parent, <code>rotateX</code>/<code>rotateY</code> sur l'enfant. Une carte retournable complète exige en plus <code>transform-style: preserve-3d</code> et deux faces en <code>backface-visibility: hidden</code> — et une alternative au clic ou au clavier, pas le survol seul. Au passage, un <code>transform</code> crée un contexte d'empilement et peut devenir le bloc conteneur de descendants <code>fixed</code> : les effets ont des effets de bord.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La porte de sortie"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Ce bloc respecte le réglage système des personnes sensibles au mouvement. C'est trois minutes de travail qui changent l'expérience de vrais utilisateurs."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>transform</code> et <code>opacity</code> pour la fluidité, transitions nommées sur l'état de base, <code>:focus-visible</code> autant que <code>:hover</code>, et <code>prefers-reduced-motion</code> toujours.</p>"
    }
   ],
   "source": "mon-blog"
@@ -10449,6 +10928,98 @@
    {
     "type": "html",
     "html": "<ul><li>Jamais de collection entière sans pagination, même « temporairement ».</li><li>Convertis et borne <code>page</code> et <code>limite</code> ; un plafond sur la limite est non négociable.</li><li>Tri et filtres en liste blanche explicite, jamais construits depuis l'entrée brute.</li><li>Métadonnées dans la réponse : total et nombre de pages.</li><li>Offset pour commencer, curseur quand les données bougent ou grossissent.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-position-sticky-z-index",
+  "titre": "Positionner sans perdre le flux : relative, absolute, fixed, sticky et z-index",
+  "resume": "Diagnostiquer les trois pannes classiques : sticky qui ne colle pas, absolu au mauvais endroit, z-index 9999 inefficace.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "position",
+   "sticky",
+   "z-index",
+   "empilement"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Le positionnement CSS a cinq valeurs et trois pannes récurrentes. Comprendre le flux normal règle les trois."
+   },
+   {
+    "type": "h2",
+    "texte": "Le flux d'abord"
+   },
+   {
+    "type": "html",
+    "html": "<p>En <code>static</code> (défaut), les éléments se suivent dans l'ordre du document. <code>relative</code> décale l'élément <strong>sans libérer sa place</strong> : l'espace d'origine reste réservé, ce qui surprend quand on s'en sert pour « déplacer » un bloc. Son vrai usage quotidien : servir d'ancre à un enfant absolu.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".carte { position: relative; }\n.badge { position: absolute; top: 0.5rem; right: 0.5rem; }"
+   },
+   {
+    "type": "h2",
+    "texte": "Panne 1 : l'absolu au mauvais endroit"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un élément <code>absolute</code> se place par rapport à son <strong>bloc conteneur</strong> : le plus proche ancêtre positionné… ou transformé, filtré, avec <code>perspective</code> ou <code>contain</code>. Un parent avec <code>transform</code> devient l'ancre même sans <code>position</code>. Même surprise pour <code>fixed</code> : dans un ancêtre transformé, il n'est plus relatif à la fenêtre. Si un bouton « fixe » suit son parent au défilement, cherchez un <code>transform</code> ou un <code>filter</code> au-dessus de lui.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Panne 2 : sticky qui ne colle pas"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>position: sticky; top: 1rem;</code> colle l'élément quand il atteint le seuil, dans les limites de son parent. Il échoue silencieusement si :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>le parent est trop court (rien à parcourir) ;</li><li>un ancêtre a <code>overflow: hidden/auto/scroll</code> — le sticky colle alors dans ce conteneur, pas dans la page ;</li><li>dans une grille ou un flex, l'élément s'étire sur toute la hauteur de sa ligne : ajoutez <code>align-self: start</code>.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".barre-laterale { position: sticky; top: 1rem; align-self: start; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pensez aussi aux ancres : avec un en-tête collant, un titre ciblé par <code>#section</code> arrive caché dessous. <code>scroll-margin-top: 6rem</code> sur les titres, ou <code>scroll-padding-top</code> sur <code>html</code>, règle ça pour tout le site. Et <code>scroll-behavior: smooth</code> devrait respecter <code>prefers-reduced-motion</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Panne 3 : z-index 9999 qui ne sert à rien"
+   },
+   {
+    "type": "html",
+    "html": "<p>La valeur par défaut de <code>z-index</code> est <code>auto</code>, pas 0. Surtout, les nombres ne se comparent <strong>qu'à l'intérieur d'un même contexte d'empilement</strong>. Un enfant à <code>z-index: 9999</code> dans un parent qui crée un contexte (position + z-index, <code>opacity</code> &lt; 1, <code>transform</code>, <code>filter</code>, <code>isolation: isolate</code>) restera sous le voisin du parent si celui-ci passe devant. Augmenter le nombre ne change rien : il faut corriger le contexte, pas crier plus fort.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux précisions modernes : <code>z-index</code> fonctionne aussi sur les enfants flex et grid, pas seulement les éléments positionnés ; et une échelle courte et nommée (1, 10, 100 pour en-tête, menus, modales) vaut mieux que des 999 dispersés.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Centrer, le cas d'école"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le centrage absolu <code>top: 50%; left: 50%; transform: translate(-50%, -50%)</code> fonctionne, mais aujourd'hui Flexbox ou Grid sur le parent font la même chose sans sortir du flux — à condition que le parent ait une hauteur. Et pour une page pleine hauteur sur mobile, <code>min-height: 100dvh</code> tient compte des barres du navigateur, contrairement à <code>100vh</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Relative pour ancrer, absolute pour superposer, sticky pour accompagner, fixed avec méfiance envers les ancêtres transformés, et z-index en petite échelle à l'intérieur de contextes compris."
    }
   ],
   "source": "mon-blog"
