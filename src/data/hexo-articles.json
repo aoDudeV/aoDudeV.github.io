@@ -7673,6 +7673,252 @@
   "source": "mon-blog"
  },
  {
+  "slug": "api-gateway-proxy-load-balancer",
+  "titre": "API Gateway, proxy, load balancer, service mesh : qui fait quoi devant tes services",
+  "resume": "Une affiche compare Forward Proxy, Service Mesh, API Gateway et Load Balancer en quatre schémas. Quatre pièces qu'on confond parce qu'elles se placent toutes « entre » le client et les services — mais elles ne répondent pas au même besoin, et un petit projet n'en a souvent besoin que d'une.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "gateway",
+   "proxy",
+   "load-balancer",
+   "service-mesh",
+   "architecture"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Devant une API, on peut empiler quatre intermédiaires aux noms interchangeables en apparence : proxy, load balancer, API gateway, service mesh. L'affiche comparative de ma collection les dessine côte à côte ; voici ce que chacun fait vraiment, et surtout lequel il te faut — probablement un seul."
+   },
+   {
+    "type": "h2",
+    "texte": "Le load balancer : répartir"
+   },
+   {
+    "type": "p",
+    "texte": "Son travail : distribuer les requêtes entre plusieurs instances identiques du même service, et cesser d'envoyer du trafic à celles qui sont mortes (contrôles de santé). Il travaille souvent au niveau TCP ou HTTP basique. Il ne connaît ni tes utilisateurs, ni tes clés API, ni tes routes métier. Question à laquelle il répond : « j'ai trois copies du service, qui prend cette requête ? »"
+   },
+   {
+    "type": "h2",
+    "texte": "Le reverse proxy : représenter"
+   },
+   {
+    "type": "p",
+    "texte": "nginx ou Caddy devant ton application : terminaison TLS, compression, cache de fichiers statiques, en-têtes de sécurité, redirection HTTP → HTTPS. C'est le portier de ton serveur unique. Pour la plupart des petits projets auto-hébergés, c'est la seule pièce nécessaire — et elle fait déjà office de mini-load-balancer si tu déclares plusieurs instances en amont."
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <strong>forward proxy</strong>, lui, est du côté client : il représente les clients sortants (filtrage en entreprise, cache partagé). Même mot, direction opposée ; l'affiche les distingue, et c'est une confusion classique.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'API gateway : gouverner"
+   },
+   {
+    "type": "p",
+    "texte": "Elle ajoute la couche « produit API » : authentification par clé, quotas et rate limiting par client, routage par version, transformation de requêtes, journalisation par consommateur, portail développeur. Kong, Apigee, AWS API Gateway. Question à laquelle elle répond : « qui a le droit d'appeler quoi, combien de fois, et comment je le mesure ? » Si ton API n'a pas de consommateurs externes à gouverner, la gateway est un étage de trop."
+   },
+   {
+    "type": "h2",
+    "texte": "Le service mesh : mailler"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand des dizaines de microservices se parlent, le mesh (Istio, Linkerd) injecte un proxy à côté de chaque service pour chiffrer (mTLS), réessayer, observer et contrôler le trafic <strong>interne</strong>, sans modifier le code. Puissant, et notoirement coûteux en complexité d'exploitation. Question : « comment je sécurise et observe mille conversations internes ? » Si tu n'as pas mille conversations, tu n'as pas besoin d'un mesh.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le tri, en une phrase chacun"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Une instance, un domaine, du HTTPS : <strong>reverse proxy</strong>.</li><li>Plusieurs instances identiques : <strong>load balancer</strong> (souvent le même nginx).</li><li>Des clients externes avec clés et quotas : <strong>API gateway</strong>.</li><li>Des dizaines de services qui se parlent : <strong>service mesh</strong>, et encore, après avoir épuisé les solutions simples.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "L'erreur fréquente, encouragée par les affiches d'architecture, est d'installer la pièce du schéma impressionnant plutôt que celle du problème réel. Chaque intermédiaire ajoute de la latence, un point de panne et quelque chose à mettre à jour. Commence par le reverse proxy ; ajoute une pièce quand un besoin mesuré l'exige, pas avant."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-performance-deboguer-lenteur",
+  "titre": "API lente : déboguer méthodiquement, puis optimiser ce qui compte",
+  "resume": "Deux affiches promettent « 7 façons de rendre ton API 10x plus rapide » et une méthode de débogage en 5 points. Le vrai ordre des opérations : mesurer où passe le temps, corriger la cause dominante — souvent le N+1 ou l'absence de cache — et seulement ensuite compresser et paginer.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "performance",
+   "cache",
+   "compression",
+   "n+1",
+   "express"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "« 7 Ways to 10x Your API Performance », « How to Improve API Performance », « How to Debug a Slow API » : trois affiches de ma collection, et une promesse de multiplication par dix. La réalité est moins magique mais plus utile : une API lente a presque toujours une cause dominante, et la trouver vaut mieux qu'appliquer sept recettes au hasard."
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 1 : mesurer où passe le temps"
+   },
+   {
+    "type": "p",
+    "texte": "Avant d'optimiser quoi que ce soit, découpe la requête en segments : réseau et TLS, code de l'application, base de données, appels à des API externes. Un identifiant de requête et des journaux avec durées par segment suffisent pour commencer ; les outils de traçage distribué viendront si l'architecture grossit."
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "app.use((req, res, next) => {\n  const debut = performance.now();\n  res.on(\"finish\", () => {\n    console.log(req.method, req.path, res.statusCode,\n      Math.round(performance.now() - debut), \"ms\");\n  });\n  next();\n});"
+   },
+   {
+    "type": "p",
+    "texte": "Si 900 ms sur 1000 sont dans la base de données, compresser le JSON ne changera rien. C'est le diagnostic de l'affiche « Debug a Slow API » — réseau/CDN, code, base de données, API externes, infrastructure — et c'est le bon réflexe, à condition de le faire avec des chiffres plutôt qu'au feeling."
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 2 : les causes dominantes, dans l'ordre habituel"
+   },
+   {
+    "type": "h3",
+    "texte": "Le N+1"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une requête pour la liste, puis une requête par élément pour ses détails : 51 requêtes là où une jointure ou un <code>WHERE id IN (...)</code> en ferait une. C'est le tueur silencieux des ORM utilisés sans <code>include</code>/<code>join</code>. Le symptôme : la lenteur grandit avec le nombre de lignes retournées.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "L'index manquant"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une recherche sur une colonne non indexée force la base à balayer toute la table. <code>EXPLAIN</code> sur la requête lente le montre en une ligne. Aucun cache ne compensera durablement un balayage complet sur une grosse table.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "L'absence de pagination"
+   },
+   {
+    "type": "p",
+    "texte": "Retourner 50 000 lignes « parce que le client filtrera » coûte en base, en sérialisation, en réseau et en mémoire des deux côtés. Pagination bornée côté serveur, toujours — sujet déjà traité dans l'article pagination de ce blog."
+   },
+   {
+    "type": "h3",
+    "texte": "Les appels externes en série"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois API tierces appelées l'une après l'autre à 300 ms chacune = 900 ms. En parallèle quand c'est possible (<code>Promise.all</code>), avec délais d'expiration et, si le résultat change rarement, un cache court.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Étape 3 : les optimisations qui rapportent, une fois la cause traitée"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Cache HTTP</strong> : <code>ETag</code> + <code>Cache-Control</code> permettent au client de revalider au lieu de retélécharger. Testé localement : première réponse 200 avec ETag, revalidation avec <code>If-None-Match</code> → <strong>304, corps vide</strong>. Sur des données qui changent peu, c'est presque gratuit.</li><li><strong>Compression</strong> : gzip sur le JSON répétitif est spectaculaire — mesuré ici : un corps de 5 015 octets tombe à <strong>58 octets</strong> compressé. En pratique, laisse le reverse proxy (nginx) ou le middleware le faire, et seulement au-delà d'un seuil (quelques centaines d'octets) pour ne pas payer le CPU sur les petites réponses.</li><li><strong>Pool de connexions</strong> : ouvrir une connexion base de données par requête coûte cher ; le pool les réutilise. Le piège inverse : un pool trop grand sature la base. Dimensionner selon la base, pas selon l'envie.</li><li><strong>Journalisation asynchrone</strong> : écrire les logs de façon bloquante dans le chemin de la requête ajoute de la latence ; les bibliothèques sérieuses bufferisent. L'affiche le cite, c'est vrai, mais c'est rarement la cause dominante.</li><li><strong>Sérialiseurs rapides</strong> : le dernier pour cent. À ne regarder que quand le profilage montre la sérialisation JSON en tête — ce qui est rare hors très gros volumes.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce que « 10x » veut vraiment dire"
+   },
+   {
+    "type": "p",
+    "texte": "Un facteur dix arrive quand on corrige une cause dominante : le N+1 qui passe de 51 requêtes à 1, l'index qui évite un balayage de table, le cache qui évite 95 % des appels. Il n'arrive pas en empilant sept micro-optimisations. Mesure, corrige le segment dominant, remesure. Et garde les chiffres avant/après : c'est eux qui prouvent le gain, pas l'affiche."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-publique-privee-partenaire",
+  "titre": "API publique, privée, partenaire, composite : choisir qui peut appeler quoi",
+  "resume": "Les affiches « Types of API » classent par audience : publique, partenaire, privée, parfois composite. Ce classement décide de presque tout le reste — authentification, documentation, quotas, stabilité promise. Et il se combine avec une distinction qu'on confond souvent : API contre base de données.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "publique",
+   "privee",
+   "partenaire",
+   "composite",
+   "architecture"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Avant les endpoints et les verbes, une API se définit par son audience. Les affiches de ma collection — la série « Types of API » et ses variantes à neuf types — reviennent toutes au même noyau. Le voici, avec ce que chaque choix implique concrètement."
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre audiences"
+   },
+   {
+    "type": "h3",
+    "texte": "Publique (ouverte)"
+   },
+   {
+    "type": "p",
+    "texte": "N'importe quel développeur peut s'inscrire, obtenir une clé et appeler. Exemples : météo, cartes, paiements. Implications : documentation publique soignée, quotas par clé, versioning discipliné, stabilité promise — tu ne contrôles pas les clients, donc tu ne peux pas casser le contrat. C'est le niveau d'engagement le plus élevé."
+   },
+   {
+    "type": "h3",
+    "texte": "Partenaire"
+   },
+   {
+    "type": "p",
+    "texte": "Réservée à des organisations précises, sous entente : affiliation, partage de données, intégration B2B. L'accès se donne au cas par cas, souvent avec des droits plus larges qu'en public et un canal de support direct. La stabilité compte aussi, mais la négociation est possible des deux côtés."
+   },
+   {
+    "type": "h3",
+    "texte": "Privée (interne)"
+   },
+   {
+    "type": "p",
+    "texte": "Pour tes propres applications et équipes seulement. Elle peut évoluer vite, sans portail ni documentation publique — mais « privée » ne veut pas dire « sans authentification » : un réseau interne n'est pas une frontière de sécurité, et l'API interne d'aujourd'hui devient l'API partenaire de demain plus souvent qu'on le croit."
+   },
+   {
+    "type": "h3",
+    "texte": "Composite"
+   },
+   {
+    "type": "p",
+    "texte": "Une API qui en orchestre plusieurs autres pour offrir une réponse unique : agréger profil, commandes et recommandations en un appel. C'est un rôle d'agrégation, pas une audience — une composite peut être publique ou privée. Les affiches la rangent dans la même liste ; en réalité, elle se combine avec les trois autres."
+   },
+   {
+    "type": "p",
+    "texte": "Les variantes à neuf types ajoutent microservices, webhook, REST, SOAP, GraphQL à la même liste : ce sont des architectures et des styles, pas des audiences. Mélanger les axes rend les comparatifs jolis et inutiles ; séparer les axes rend les décisions simples."
+   },
+   {
+    "type": "h2",
+    "texte": "API contre base de données : la confusion voisine"
+   },
+   {
+    "type": "p",
+    "texte": "Une autre affiche du lot oppose « API vs Database », et elle touche un vrai malentendu de débutant : pourquoi ne pas laisser le frontend parler directement à la base ? Parce que l'API est la frontière de contrôle : elle authentifie, autorise, valide, limite et journalise, et elle cache le schéma interne. La correspondance CRUD ↔ SQL (POST/INSERT, GET/SELECT, PUT/UPDATE, DELETE/DELETE) est un aide-mémoire, pas une équivalence : un endpoint métier (« passer une commande ») touche souvent plusieurs tables, avec des règles qu'aucun accès direct ne peut garantir."
+   },
+   {
+    "type": "p",
+    "texte": "Le schéma français du lot l'illustre bien : une application mobile avec sa base SQLite locale, synchronisée via une API REST vers la base centrale partagée, et l'application Web sur le même serveur. La base locale sert hors-ligne ; l'API reste le point de passage obligé vers les données partagées. C'est exactement le bon réflexe."
+   },
+   {
+    "type": "h2",
+    "texte": "Décider, en pratique"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>Qui appelle ? Tout le monde, des partenaires nommés, ou seulement toi — ça fixe documentation, quotas et promesse de stabilité.</li><li>Quel style ? REST par défaut ; les autres styles ont leur article dédié sur ce blog.</li><li>Faut-il agréger ? Si un écran a besoin de cinq appels, une composite (ou GraphQL) mérite d'être envisagée.</li><li>Jamais d'accès direct à la base depuis un client que tu ne contrôles pas entièrement.</li></ol>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-publiques-gratuites-catalogue",
   "titre": "API publiques pour s'entraîner : le catalogue, et ce que « gratuit » veut vraiment dire",
   "resume": "Les affiches catalogues citent des dizaines d'API « gratuites » — en mélangeant sans le dire celles sans clé, celles avec inscription, les niveaux freemium et les services commerciaux. Voici le catalogue trié par usage, avec pour chacune le vrai statut, et les questions à vérifier avant de bâtir dessus.",
@@ -8338,6 +8584,96 @@
    {
     "type": "html",
     "html": "<ul><li>URL = domaine + version + ressource au pluriel + identifiant + paramètres ; des noms, jamais des verbes.</li><li>La version dans l'URL (<code>/api/v1/...</code>) protège les clients existants des changements incompatibles.</li><li>Filtres, tri et recherche vivent dans les paramètres de requête, sur les collections.</li><li>Pagination toujours, avec métadonnées (<code>total</code>, <code>totalPages</code>) et limite bornée côté serveur.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-protocoles-styles-au-dela-rest",
+  "titre": "Au-delà de REST : gRPC, SOAP, MQTT, AMQP, SSE et webhooks — le panorama",
+  "resume": "Les affiches « API Protocols » alignent une douzaine de noms — REST, GraphQL, SOAP, gRPC, WebSocket, MQTT, AMQP, SSE, webhooks, EDA, EDI. Tous ne jouent pas dans la même catégorie : certains sont des styles d'API, d'autres des protocoles de messagerie, d'autres des patrons d'événements. Voici le tri, et quand chacun gagne vraiment.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "grpc",
+   "soap",
+   "mqtt",
+   "amqp",
+   "sse",
+   "webhooks",
+   "protocoles"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Les affiches « API Protocols » et « Top 8 API Protocols » de ma collection alignent les noms comme s'ils se concurrençaient tous : REST, GraphQL, SOAP, gRPC, WebSocket, Webhook, MQTT, AMQP, SSE, EDA, EDI. En réalité, ils répondent à des questions différentes. Les trier par famille rend le choix beaucoup plus simple."
+   },
+   {
+    "type": "h2",
+    "texte": "Famille 1 : les styles d'API requête-réponse"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>REST</strong> : des ressources, des verbes HTTP, du JSON. Le défaut raisonnable pour une API Web publique.</li><li><strong>GraphQL</strong> : le client décrit la forme exacte de la réponse ; une seule URL, des requêtes typées. Fort quand les écrans ont des besoins variés, plus lourd à mettre en cache et à sécuriser finement.</li><li><strong>gRPC</strong> : des appels de fonctions distantes typés par un contrat (Protocol Buffers), binaire et rapide, en HTTP/2. Excellent entre microservices internes ; peu pratique depuis un navigateur, illisible à l'œil nu pour déboguer.</li><li><strong>SOAP</strong> : XML strict, contrat WSDL, transactions et sécurité normalisées. On le rencontre encore dans les banques, les gouvernements et les vieux systèmes d'entreprise ; on ne le choisit presque jamais pour un nouveau projet.</li><li><strong>RPC classique / JSON-RPC</strong> : « appelle cette fonction avec ces paramètres ». Simple, mais sans la discipline des ressources REST.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Famille 2 : le temps réel"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>WebSocket</strong> : un canal bidirectionnel permanent. Chat, jeu multijoueur, collaboration — quand les deux côtés parlent souvent.</li><li><strong>SSE (Server-Sent Events)</strong> : le serveur pousse des événements en HTTP simple, dans un seul sens. Notifications, fils d'activité, progression d'une tâche : plus simple que WebSocket quand le client n'a rien à envoyer.</li><li><strong>Webhooks</strong> : l'inverse d'un appel API — c'est le fournisseur qui appelle ton URL quand quelque chose arrive (paiement reçu, colis expédié). Pas de connexion permanente, mais il faut vérifier la signature de chaque appel, répondre vite et tolérer les réessais : l'émetteur peut envoyer le même événement deux fois.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Famille 3 : la messagerie"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>MQTT</strong> : publication/abonnement ultra-léger, conçu pour les objets connectés et les réseaux instables. Un capteur publie sur un sujet, les abonnés reçoivent.</li><li><strong>AMQP</strong> (RabbitMQ) : des files de messages robustes entre services — accusés de réception, routage fin, files de lettres mortes. C'est l'outil du traitement asynchrone fiable : commandes, courriels, génération de rapports.</li><li><strong>EDA (architecture événementielle)</strong> n'est pas un protocole : c'est le patron qui consiste à faire circuler des faits (« commande payée ») plutôt que des ordres, souvent sur AMQP ou Kafka.</li><li><strong>EDI</strong> : l'échange de documents d'affaires normalisés (commandes, factures) entre entreprises, bien avant le Web. Toujours vivant dans le commerce de détail et la logistique.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment choisir, concrètement"
+   },
+   {
+    "type": "p",
+    "texte": "Pose trois questions, dans l'ordre :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Qui parle en premier, et à quelle fréquence ?</strong> Un client qui demande de temps en temps : REST ou GraphQL. Un serveur qui doit prévenir : webhook ou SSE. Les deux en continu : WebSocket.</li><li><strong>Le travail peut-il attendre ?</strong> Si oui, une file (AMQP) découple et absorbe les pointes mieux qu'un appel synchrone.</li><li><strong>Qui sont les consommateurs ?</strong> Public et navigateurs : REST/JSON. Services internes typés et performance critique : gRPC. Capteurs sur réseau fragile : MQTT.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Le piège des affiches, c'est le camembert de « parts de marché » sans source : ces chiffres mélangent styles, protocoles et patrons, et ne veulent pas dire grand-chose. La bonne question n'est pas « quel protocole gagne », mais « quel problème ai-je »."
+   },
+   {
+    "type": "h2",
+    "texte": "Le webhook, en code vérifié"
+   },
+   {
+    "type": "p",
+    "texte": "Le membre le plus utile de cette famille pour un petit projet, c'est le webhook — à condition de vérifier sa signature HMAC avant de croire le contenu :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import crypto from \"node:crypto\";\n\n// Côté receveur : recalculer la signature sur le corps BRUT\nconst attendu = \"sha256=\" + crypto\n  .createHmac(\"sha256\", process.env.WEBHOOK_SECRET)\n  .update(corpsBrut)\n  .digest(\"hex\");\n\nconst ok = recu.length === attendu.length &&\n  crypto.timingSafeEqual(Buffer.from(recu), Buffer.from(attendu));\n// ok === false → répondre 401, ne rien traiter"
+   },
+   {
+    "type": "p",
+    "texte": "Deux détails que les affiches oublient : la signature se calcule sur le corps brut, avant tout parsing JSON (sinon les espaces et l'ordre des clés changent le résultat), et la comparaison se fait à temps constant pour ne pas fuiter la signature caractère par caractère. Testé localement : signature valide → 200, signature falsifiée → 401."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "REST reste le défaut. GraphQL, gRPC et SOAP sont des styles alternatifs de requête-réponse ; WebSocket, SSE et webhooks règlent le « qui prévient qui » ; MQTT et AMQP règlent la messagerie. Choisir par problème, pas par mode — et pour les webhooks, jamais sans vérification de signature."
    }
   ],
   "source": "mon-blog"
@@ -9141,6 +9477,86 @@
   "source": "mon-blog"
  },
  {
+  "slug": "api-entetes-http-essentiels",
+  "titre": "Les en-têtes HTTP d'une API : les 15 qui comptent, et HMAC/mTLS en prime",
+  "resume": "L'affiche « API Headers Explained » liste quinze en-têtes. Les voici regroupés par fonction — identité, contenu, cache, traçabilité — avec les pièges de chacun, plus les deux méthodes d'authentification avancées que les affiches du lot ajoutent au panorama : signature HMAC et certificats mTLS.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "http",
+   "headers",
+   "etag",
+   "cache",
+   "hmac",
+   "mtls"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Le corps JSON attire l'œil, mais une grande partie du comportement d'une API vit dans ses en-têtes. L'affiche « API Headers Explained » de ma collection en liste quinze ; regroupés par fonction, ils racontent quatre histoires."
+   },
+   {
+    "type": "h2",
+    "texte": "Qui appelle, et avec quel droit"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>Authorization</code></strong> : le jeton ou la clé, typiquement <code>Bearer &lt;jeton&gt;</code>. Jamais dans l'URL — les URL finissent dans les journaux et l'historique.</li><li><strong><code>Cookie</code></strong> : la session, quand l'authentification repose sur les cookies plutôt que sur un jeton. Les attributs qui protègent (<code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>) sont côté réponse, dans <code>Set-Cookie</code>.</li><li><strong><code>X-CSRF-Token</code></strong> : la parade aux requêtes forgées quand on utilise des cookies. Inutile avec un jeton Bearer envoyé explicitement, indispensable avec une session cookie.</li><li><strong><code>Origin</code></strong> : d'où vient l'appel navigateur ; c'est lui que CORS compare à la liste blanche. Le sujet a son article dédié sur ce blog.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Qu'est-ce qu'on s'échange"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>Content-Type</code></strong> : le format du corps envoyé — <code>application/json</code> presque toujours. Le serveur doit le vérifier, pas le deviner.</li><li><strong><code>Accept</code></strong> : le format souhaité en réponse. C'est aussi là que vit le versioning par type de média.</li><li><strong><code>Content-Encoding</code></strong> : <code>gzip</code> quand le corps est compressé. Le client annonce ce qu'il accepte avec <code>Accept-Encoding</code> ; le serveur ne compresse que ce qui vaut la peine.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le cache, l'arme sous-utilisée"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>ETag</code></strong> : l'empreinte d'une version de la ressource. Le client la renvoie en <code>If-None-Match</code> ; si rien n'a changé, le serveur répond <strong>304</strong> sans corps. Testé localement pour cet article : 200 avec ETag, puis revalidation → 304, corps vide.</li><li><strong><code>Cache-Control</code></strong> : les règles du jeu — <code>private</code> (navigateur seulement), <code>max-age</code> en secondes, <code>no-store</code> pour ce qui ne doit jamais être conservé. Sur des données personnelles, <code>private</code> ou <code>no-store</code>, jamais <code>public</code> par réflexe.</li><li><strong><code>If-Match</code></strong> : le cousin écriture de l'ETag — « modifie seulement si c'est toujours la version que j'ai lue », sinon 412. Traité dans l'article sur le contrat d'API.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Traçabilité et limites"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong><code>X-Request-ID</code></strong> : un identifiant unique par requête, généré ou propagé, journalisé des deux côtés. Le jour où un client dit « ça a échoué à 14 h 03 », c'est lui qui relie son appel à tes journaux. Dans la démo de cet article, chaque réponse le porte.</li><li><strong><code>Retry-After</code></strong> : avec un 429 ou un 503, dit au client quand réessayer au lieu de marteler.</li><li><strong><code>Deprecation</code> / <code>Sunset</code></strong> : annoncer proprement la fin d'une version, vus dans l'article versioning.</li><li><strong><code>Location</code></strong> : avec un 201, l'URL de la ressource créée ; avec un 302, la destination. Deux rôles, un en-tête.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "En prime : HMAC et mTLS"
+   },
+   {
+    "type": "p",
+    "texte": "Le panorama d'authentification du lot ajoute deux méthodes que les listes habituelles oublient :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Signature HMAC</strong> : le client signe la requête (méthode, chemin, corps, horodatage) avec un secret partagé ; le serveur recalcule et compare à temps constant. C'est le mécanisme des webhooks et de plusieurs API de paiement. Avantage : le secret ne voyage jamais. Exigence : horloges synchronisées et fenêtre de validité courte contre les rejeux.</li><li><strong>mTLS</strong> : le client présente un certificat, comme le serveur. Authentification forte machine-à-machine, au prix d'une gestion de certificats. Réservé aux intégrations partenaires et internes sérieuses.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Aucune des deux ne remplace le chiffrement TLS : elles s'ajoutent par-dessus."
+   },
+   {
+    "type": "h2",
+    "texte": "Le réflexe à garder"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand une API se comporte bizarrement, lis les en-têtes avant le corps : un <code>Content-Type</code> absent, un cache trop agressif, un <code>Origin</code> refusé ou un identifiant de requête introuvable expliquent la majorité des mystères.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-oauth2-openid-connect-saml",
   "titre": "OAuth 2.0, OpenID Connect et SAML : ne plus les confondre",
   "resume": "OAuth 2.0 délègue un accès limité, OpenID Connect prouve qui s'est connecté, SAML fait du SSO d'entreprise en XML. Les affiches confondent les trois et montrent des flux périmés (Implicit, Password Grant) sans PKCE. Le démêlage complet : Authorization Code avec PKCE, Client Credentials, ID Token contre access token, state et nonce, et quand SAML vaut encore le coup.",
@@ -9361,6 +9777,85 @@
    {
     "type": "html",
     "html": "<ul><li>Jamais de collection entière sans pagination, même « temporairement ».</li><li>Convertis et borne <code>page</code> et <code>limite</code> ; un plafond sur la limite est non négociable.</li><li>Tri et filtres en liste blanche explicite, jamais construits depuis l'entrée brute.</li><li>Métadonnées dans la réponse : total et nombre de pages.</li><li>Offset pour commencer, curseur quand les données bougent ou grossissent.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "projet-raccourcisseur-url-express",
+  "titre": "Projet : un raccourcisseur d'URL avec Express, code testé et pièges évités",
+  "resume": "L'affiche projet du lot construit un raccourcisseur d'URL complet : création, redirection, compteur de clics, analytique. Voici le même projet en version resserrée et testée, avec les trois pièges que les affiches oublient : valider le protocole, choisir le bon code de redirection, et ne pas devenir un relais de liens malveillants.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "projet",
+   "express",
+   "nodejs",
+   "redirection",
+   "api"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "C'est le projet d'entraînement parfait : petit, complet, et il touche à de vrais sujets — génération de codes, redirections, compteurs, validation. L'affiche de ma collection le construit avec Node, Express, MongoDB et Nanoid. Voici la même chose, testée de bout en bout, avec les décisions que l'affiche ne prend pas."
+   },
+   {
+    "type": "h2",
+    "texte": "Le contrat"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>POST /liens</code> avec <code>{ \"url\": \"https://…\" }</code> → <strong>201</strong> et le code court, avec l'en-tête <code>Location</code>.</li><li><code>GET /:code</code> → redirection vers l'URL d'origine, compteur incrémenté.</li><li><code>GET /liens/:code</code> → les statistiques : URL, nombre de clics, avec <code>ETag</code> pour revalider sans retélécharger.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le code, en mémoire pour commencer"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import express from \"express\";\n\nconst app = express();\napp.use(express.json());\nconst liens = new Map();\nlet seq = 0;\n\napp.post(\"/liens\", (req, res) => {\n  let url;\n  try {\n    url = new URL(req.body?.url);\n  } catch {\n    return res.status(400).json({ erreur: \"url invalide\" });\n  }\n  if (![\"http:\", \"https:\"].includes(url.protocol)) {\n    return res.status(400).json({ erreur: \"protocole refuse\" });\n  }\n  const code = (++seq).toString(36).padStart(4, \"0\");\n  liens.set(code, { url: url.href, clics: 0 });\n  res.status(201).location(`/liens/${code}`).json({ code, court: `/${code}` });\n});\n\napp.get(\"/:code\", (req, res) => {\n  const lien = liens.get(req.params.code);\n  if (!lien) return res.status(404).json({ erreur: \"introuvable\" });\n  lien.clics++;\n  res.redirect(302, lien.url);\n});\n\napp.get(\"/liens/:code\", (req, res) => {\n  const lien = liens.get(req.params.code);\n  if (!lien) return res.status(404).json({ erreur: \"introuvable\" });\n  res.json(lien);\n});\n\napp.listen(3000);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé localement : création → 201 avec <code>Location</code>, protocole <code>javascript:</code> → <strong>400</strong>, redirection → <strong>302</strong> vers la bonne destination, statistiques → clics comptés, revalidation par ETag → 304.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les trois pièges"
+   },
+   {
+    "type": "h3",
+    "texte": "1. Valider le protocole, pas seulement la forme"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>new URL()</code> accepte <code>javascript:</code>, <code>data:</code> et d'autres schémas dangereux. Un raccourcisseur qui redirige vers n'importe quoi devient un outil d'hameçonnage. Liste blanche stricte : <code>http:</code> et <code>https:</code> seulement. C'est le contrôle que presque toutes les affiches oublient.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "2. 301 ou 302 : le choix qui fige tes statistiques"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <strong>301</strong> (permanent) est mis en cache par les navigateurs : les visites suivantes ne repassent plus par ton serveur, ton compteur devient faux et tu ne peux plus changer la destination. Un <strong>302</strong> (temporaire) repasse à chaque fois : compteur juste, destination modifiable. Pour un raccourcisseur avec analytique, 302 — ou 307 si tu veux préserver la méthode. L'affiche ne tranche pas ; toi, tranche en connaissance de cause.</p>"
+   },
+   {
+    "type": "h3",
+    "texte": "3. Les codes prévisibles"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un compteur en base 36 (<code>0001</code>, <code>0002</code>…) est parfait pour apprendre, mais tout le monde peut énumérer tes liens. En production : codes aléatoires assez longs (Nanoid, comme l'affiche, ou <code>crypto.randomBytes</code>), unicité vérifiée en base, et rate limiting sur la création pour éviter le spam de liens.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Passer en vrai"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Remplacer la <code>Map</code> par une base (MongoDB/Mongoose comme l'affiche, ou SQLite pour rester simple) avec index unique sur le code.</li><li>Incrémenter le compteur de façon atomique (<code>$inc</code> ou équivalent), pas en lisant puis réécrivant.</li><li>Ajouter expiration des liens, alias personnalisés validés, et une page d'avertissement avant redirection si le service devient public.</li><li>Journaliser sans stocker d'adresses IP brutes plus longtemps que nécessaire : l'analytique n'exige pas la surveillance.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -9861,6 +10356,61 @@
    {
     "type": "p",
     "texte": "Pour le middleware Express (journalisation, authentification, gestion d'erreurs), voir l'article déjà publié sur le sujet ; cette API-ci est le squelette sur lequel le brancher."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-tests-neuf-types",
+  "titre": "Tester une API : les 9 types de tests, et lesquels faire vraiment",
+  "resume": "Smoke, fonctionnel, contrat, intégration, régression, charge, stress, sécurité, fuzz : l'affiche « 9 Types of API Testing » de ByteByteGo fait l'inventaire. Voici ce que chaque type attrape, ce qu'il coûte, et l'ordre raisonnable pour un petit projet qui ne peut pas tout faire.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "tests",
+   "contrat",
+   "charge",
+   "fuzz",
+   "qualite"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Trois affiches de ma collection listent les « 9 types de tests d'API ». La liste est bonne ; ce qui manque, c'est le tri : tous ne valent pas le même effort, et certains n'ont de sens qu'à partir d'une certaine taille. Voici l'inventaire, puis un ordre de priorité honnête."
+   },
+   {
+    "type": "h2",
+    "texte": "Les neuf types"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Smoke</strong> : l'API répond-elle du tout ? Un appel sur l'endpoint de santé et un parcours minimal après chaque déploiement. Coût quasi nul, attrape les déploiements cassés.</li><li><strong>Fonctionnel</strong> : chaque endpoint fait-il ce que le contrat promet — bons codes de statut, bons champs, bons calculs, y compris les cas d'erreur (400, 404, 409) ? C'est le cœur de la suite de tests.</li><li><strong>Contrat</strong> : la forme des réponses reste-t-elle compatible avec ce que les clients attendent ? Indispensable dès qu'une autre équipe ou un client externe consomme l'API ; c'est le filet qui rend le versioning serein.</li><li><strong>Intégration</strong> : l'API fonctionne-t-elle avec sa vraie base de données, sa vraie file de messages, ses vrais services voisins — pas des doublures ? Plus lent, donc moins de cas, mais sur les parcours critiques.</li><li><strong>Régression</strong> : ce qui marchait hier marche-t-il encore ? En pratique, ce n'est pas une suite séparée : c'est la suite fonctionnelle rejouée à chaque changement, en intégration continue.</li><li><strong>Charge</strong> : combien de requêtes par seconde en régime normal, avec quelle latence ? On cherche le débit soutenable et le point où la latence décroche.</li><li><strong>Stress</strong> : au-delà de la charge prévue, comment ça casse ? Dégradation gracieuse ou effondrement en cascade ? Réponses 429/503 propres ou timeouts partout ?</li><li><strong>Sécurité</strong> : authentification contournable, autorisation oubliée sur un endpoint (le fameux BOLA : accéder aux données d'un autre en changeant l'identifiant), injections, données sensibles dans les réponses. Une partie se teste comme du fonctionnel négatif ; le reste relève d'audits et d'outils spécialisés.</li><li><strong>Fuzz</strong> : envoyer des entrées aléatoires ou malformées — JSON tronqué, types absurdes, chaînes géantes — pour vérifier que l'API répond 400 proprement au lieu de planter en 500.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "L'affiche ajoute parfois un dixième, le test d'interface (UI) : il teste le client, pas l'API, et n'a pas sa place dans cette liste."
+   },
+   {
+    "type": "h2",
+    "texte": "L'ordre raisonnable pour un petit projet"
+   },
+   {
+    "type": "p",
+    "texte": "Tu ne feras pas les neuf dès le départ, et ce n'est pas grave. L'ordre qui rapporte le plus par heure investie :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Fonctionnel + smoke</strong>, automatisés, rejoués à chaque changement — c'est aussi ta régression. Une collection Postman/Newman ou des tests HTTP dans le code font l'affaire ; l'article Postman de ce blog montre la mécanique.</li><li><strong>Sécurité négative</strong> intégrée au fonctionnel : sans jeton → 401, mauvais rôle → 403, données d'autrui → 404, entrées invalides → 400/422. Quelques cas bien choisis valent mieux qu'un audit annuel.</li><li><strong>Fuzz léger</strong> : une poignée d'entrées malformées sur les endpoints d'écriture. Si ton API répond 500 à un JSON tronqué, tu veux le savoir avant un inconnu.</li><li><strong>Contrat</strong> dès qu'un consommateur que tu ne contrôles pas existe.</li><li><strong>Charge</strong>, avant un lancement ou quand la latence devient un sujet — pas avant d'avoir des utilisateurs. JMeter, k6 ou équivalent, sur un environnement qui ressemble à la production, jamais sur la production des autres.</li><li><strong>Stress et intégration complète</strong> quand l'architecture et le trafic le justifient.</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège à éviter"
+   },
+   {
+    "type": "p",
+    "texte": "Tester uniquement le chemin heureux. La moitié de la valeur d'une suite de tests d'API est dans les refus : mauvais jeton, mauvais rôle, mauvais format, ressource absente, doublon. Une API qui dit non correctement est une API fiable."
    }
   ],
   "source": "mon-blog"
