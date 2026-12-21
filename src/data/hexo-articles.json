@@ -8151,6 +8151,649 @@
   "source": "mon-blog"
  },
  {
+  "slug": "api-authentification-choisir-methode",
+  "titre": "Authentifier une API : clé API, Basic, Bearer/JWT, OAuth, sessions — lequel, quand ?",
+  "resume": "Les affiches « 9 méthodes d'authentification » mélangent des concepts qui ne sont pas au même niveau : un mot de passe, un format de jeton, un protocole d'autorisation et un facteur de plus ne sont pas interchangeables. Guide de décision : ce que chaque mécanisme prouve vraiment (application, utilisateur, délégation, machine), quand l'utiliser, et le middleware clé API puis JWT vérifié en code testé.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "authentification",
+   "securite",
+   "jwt",
+   "oauth",
+   "cle-api",
+   "sessions"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Les affiches qui listent « 9 méthodes d'authentification que tout développeur doit connaître » sont utiles comme panorama, mais elles mettent dans le même sac des choses très différentes : un mot de passe, un deuxième facteur, un format de jeton (JWT), un protocole d'autorisation déléguée (OAuth 2.0), une couche d'identité (OpenID Connect), une clé d'application, des certificats de machine (mTLS), un standard SSO d'entreprise (SAML) et la biométrie. Ce ne sont pas neuf solutions interchangeables entre lesquelles on choisit au hasard."
+   },
+   {
+    "type": "html",
+    "html": "<p>La bonne question n'est pas « quelle méthode est la meilleure », mais : <strong>qui doit prouver quoi, à qui, et pour combien de temps ?</strong> Une application partenaire, un utilisateur connecté dans un navigateur, un service interne et un tiers qui agit au nom de l'utilisateur n'ont pas le même problème.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Ce que chaque mécanisme prouve vraiment"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Mécanisme</th><th>Prouve</th><th>Bon pour</th><th>Piège principal</th></tr></thead><tbody><tr><td>Clé API</td><td>« Je suis telle application »</td><td>Intégrations serveur à serveur, quotas, faible risque</td><td>Ne dit pas quel utilisateur ; volable si exposée dans le front</td></tr><tr><td>HTTP Basic</td><td>« Je connais ce mot de passe »</td><td>Outils internes, scripts, cas limités</td><td>Mot de passe envoyé à chaque requête ; Base64 n'est pas du chiffrement</td></tr><tr><td>Session + cookie</td><td>« Ce navigateur s'est connecté »</td><td>Applications web classiques</td><td>CSRF à traiter ; état à stocker côté serveur</td></tr><tr><td>Bearer opaque</td><td>« Je détiens ce jeton »</td><td>API avec révocation immédiate</td><td>Le serveur doit valider à chaque requête</td></tr><tr><td>Bearer JWT</td><td>« Je détiens ce jeton signé »</td><td>API stateless, microservices</td><td>Révocation difficile ; payload lisible par tous</td></tr><tr><td>OAuth 2.0</td><td>« L'utilisateur m'a délégué un accès limité »</td><td>Applications tierces</td><td>Ce n'est pas une authentification</td></tr><tr><td>OpenID Connect</td><td>« Voici qui s'est connecté »</td><td>« Se connecter avec Google/GitHub… »</td><td>Confondre ID Token et access token</td></tr><tr><td>mTLS</td><td>« Je suis ce service, certificat à l'appui »</td><td>Microservices, systèmes internes</td><td>Distribution et rotation des certificats</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux distinctions font presque tout le travail. D'abord, <strong>authentification</strong> (qui es-tu ?) contre <strong>autorisation</strong> (que peux-tu faire ?) : OAuth 2.0 répond surtout à la deuxième question, OpenID Connect ajoute la première. Ensuite, <strong>utilisateur</strong> contre <strong>application</strong> : une clé API identifie un client logiciel, pas une personne. Si ton API doit savoir <em>quel</em> utilisateur appelle, une clé API seule ne suffit pas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. La clé API : simple, mais c'est un secret d'application"
+   },
+   {
+    "type": "p",
+    "texte": "Une clé API se transmet dans un en-tête, jamais dans l'URL — une URL finit dans les journaux du serveur, des proxies, l'historique du navigateur et l'en-tête Referer. Plusieurs affiches la montrent en paramètre de requête sans avertissement : c'est exactement ce qu'il ne faut pas recopier."
+   },
+   {
+    "type": "code",
+    "lang": "http",
+    "texte": "GET /api/v1/partenaire/stats HTTP/1.1\nx-api-key: <votre-cle>"
+   },
+   {
+    "type": "p",
+    "texte": "Côté serveur, on ne stocke pas la clé en clair : on stocke son hachage, et on compare à temps constant pour ne pas fuiter d'information par le temps de réponse :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const crypto = require('crypto');\nconst hashCle = (cle) => crypto.createHash('sha256').update(cle).digest();\nconst HASH_CLE_ATTENDUE = hashCle(process.env.CLE_API_DEMO || 'cle-de-demonstration-a-remplacer');\n\nfunction exigerCleApi(req, res, next) {\n  const cle = req.get('x-api-key') || '';\n  const ok = cle.length > 0 && crypto.timingSafeEqual(hashCle(cle), HASH_CLE_ATTENDUE);\n  if (!ok) return res.status(401).json({ erreur: 'Clé API invalide' });\n  next();\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Et surtout : une clé secrète intégrée à du JavaScript public ou à une application mobile n'est plus un secret, elle peut être extraite. Les clés secrètes vivent côté serveur. Prévois dès le départ portée limitée (scopes), expiration, rotation avec période de chevauchement et révocation — une clé statique volée donne sinon un accès durable."
+   },
+   {
+    "type": "h2",
+    "texte": "3. Bearer et JWT : un format, pas une méthode"
+   },
+   {
+    "type": "html",
+    "html": "<p>« Bearer » veut dire « au porteur » : quiconque présente le jeton est accepté, comme un billet de spectacle. Le jeton peut être <strong>opaque</strong> (une chaîne aléatoire que le serveur valide dans sa base, révocable immédiatement) ou un <strong>JWT</strong> (signé, vérifiable sans base, mais difficile à révoquer avant expiration).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un JWT a trois parties — en-tête, payload, signature — encodées en Base64URL. Point que les affiches oublient presque toujours : <strong>le payload est lisible par tout le monde</strong>. Signé ne veut pas dire chiffré. Aucun mot de passe, aucun secret, aucune donnée sensible dedans.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "La vérification complète ne se résume pas à « le serveur valide le jeton ». Il faut imposer l'algorithme, vérifier l'émetteur et l'audience, et laisser l'expiration faire son travail avec une durée courte :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const jwt = require('jsonwebtoken');\nconst SECRET_JWT = process.env.SECRET_JWT || 'secret-de-demonstration-long-et-aleatoire-a-remplacer';\n\nfunction exigerJeton(req, res, next) {\n  const entete = req.get('authorization') || '';\n  const [schema, jeton] = entete.split(' ');\n  if (schema !== 'Bearer' || !jeton) return res.status(401).json({ erreur: 'Jeton manquant' });\n  try {\n    req.user = jwt.verify(jeton, SECRET_JWT, {\n      algorithms: ['HS256'],\n      issuer: 'mon-api',\n      audience: 'mon-app',\n    });\n    next();\n  } catch {\n    return res.status(401).json({ erreur: 'Jeton invalide ou expiré' });\n  }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Note le <code>try/catch</code> : un jeton absent, expiré ou falsifié doit produire un propre <code>401</code>, pas une exception qui plante la route. C'est l'erreur la plus fréquente des tutoriels « build your own auth ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Sessions, OAuth, mTLS, SAML : chacun son terrain"
+   },
+   {
+    "type": "html",
+    "html": "<p>La <strong>session côté serveur</strong> avec cookie reste un excellent choix pour une application web classique : révocable immédiatement, rien de sensible dans le navigateur. Elle demande de traiter le CSRF — on y revient dans l'article sur le stockage des jetons.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>OAuth 2.0</strong> sert quand une application tierce doit agir au nom de l'utilisateur avec un accès limité (« cette app peut lire mes photos, pas les supprimer »). <strong>OpenID Connect</strong> ajoute par-dessus la preuve d'identité qui permet le « Se connecter avec… ». L'article suivant démêle les deux, plus SAML.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>mTLS</strong> authentifie des machines par certificats : parfait entre microservices, disproportionné pour une petite API publique. <strong>SAML</strong>, c'est le SSO d'entreprise en XML : à consommer via une bibliothèque mature quand un client l'exige, pas à implémenter soi-même.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et le <strong>MFA</strong> n'est pas une méthode concurrente : c'est un renforcement de la connexion, quel que soit le mécanisme derrière. Les questions de sécurité, elles, ne sont pas un facteur acceptable — les réponses se devinent ou se lisent sur les réseaux sociaux.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Le guide de décision en quatre questions"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Qui appelle ?</strong> Un serveur partenaire → clé API ou Client Credentials. Un navigateur → session ou jeton court. Un service interne → mTLS ou jeton de service. Un tiers au nom de l'utilisateur → OAuth 2.0.</li><li><strong>Faut-il révoquer immédiatement ?</strong> Oui → session ou jeton opaque. Non, l'expiration courte suffit → JWT.</li><li><strong>Y a-t-il une connexion « avec Google/GitHub » ?</strong> → OpenID Connect, pas OAuth seul.</li><li><strong>Qui opère tout ça ?</strong> Chaque mécanisme ajouté est de la complexité à maintenir. Pour une petite API auto-hébergée, session ou JWT court + autorisation soignée battent une usine à gaz.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Le code de cet article a été exécuté localement (Node 24, Express 5.3, jsonwebtoken 9.0.3) : clé absente, mauvaise et bonne ; jeton absent, expiré, falsifié et valide — chaque cas donne le statut annoncé. Les valeurs de démonstration sont des placeholders à remplacer par des variables d'environnement, jamais des secrets réels codés en dur."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-autorisation-rbac-bola",
+  "titre": "Autorisation dans une API : RBAC, et le piège BOLA qu'on oublie",
+  "resume": "Être connecté ne veut pas dire avoir le droit. RBAC pour les rôles, puis le contrôle que presque tout le monde oublie : l'utilisateur connecté qui change un identifiant dans l'URL pour lire les données d'un autre (BOLA, risque n° 1 de l'OWASP API). Requêtes scopées au propriétaire, 403 contre 404, tests d'accès croisé — code Express exécuté et vérifié.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "autorisation",
+   "rbac",
+   "bola",
+   "securite",
+   "express",
+   "owasp"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>L'authentification dit <strong>qui</strong> tu es. L'autorisation dit <strong>ce que tu peux faire</strong>. Confondre les deux est la faille la plus rentable pour un attaquant : pas besoin de casser un mot de passe quand il suffit d'être un utilisateur légitime… et de changer un nombre dans l'URL.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une affiche du lot illustre la confusion jusque dans son titre : « Role-Based Authentication ». RBAC signifie <strong>Role-Based Access Control</strong> — du contrôle d'accès, donc de l'autorisation, appliquée <em>après</em> avoir identifié l'utilisateur. Ce n'est pas une méthode d'authentification.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. RBAC : des rôles, des permissions, le moindre privilège"
+   },
+   {
+    "type": "p",
+    "texte": "Le modèle tient en une chaîne : utilisateurs → rôles → permissions → ressources. Une matrice simple suffit pour démarrer :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Permission</th><th>Viewer</th><th>Editor</th><th>Admin</th></tr></thead><tbody><tr><td>Lire</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>Créer / modifier</td><td></td><td>✓</td><td>✓</td></tr><tr><td>Supprimer</td><td></td><td></td><td>✓</td></tr><tr><td>Gérer les utilisateurs</td><td></td><td></td><td>✓</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En Express, ça devient un middleware qui s'exécute <strong>après</strong> l'authentification — l'ordre compte : authentifier, autoriser, exécuter.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const exigerRole = (...roles) => (req, res, next) => {\n  if (!roles.includes(req.user.role)) return res.status(403).json({ erreur: 'Rôle insuffisant' });\n  next();\n};\n\napp.delete('/api/v1/admin/documents/:id', exigerJeton, exigerRole('admin'), (req, res) => {\n  res.status(204).end();\n});"
+   },
+   {
+    "type": "p",
+    "texte": "Trois règles que les affiches effleurent à peine :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Le rôle vient d'une <strong>source de confiance côté serveur</strong> — jeton vérifié, base de données — jamais d'un champ envoyé par le client. Un <code>role: \"admin\"</code> dans le corps de la requête doit être ignoré ou rejeté, pas honoré.</li><li><code>401</code> veut dire « pas authentifié », <code>403</code> veut dire « authentifié, mais pas le droit ». Les mélanger rend le débogage pénible et les journaux illisibles.</li><li>Un rôle figé dans un JWT de longue durée devient périmé : droits retirés le lundi, jeton encore « admin » le dimanche. Jetons courts, ou revérification pour les actions sensibles.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. BOLA : le contrôle au niveau de l'objet"
+   },
+   {
+    "type": "html",
+    "html": "<p>Voici le scénario. Ton API expose <code>GET /api/v1/documents/123</code>. L'utilisateur connecté, parfaitement authentifié, avec un rôle parfaitement légitime, remplace <code>123</code> par <code>124</code> — le document de quelqu'un d'autre. Si le serveur ne vérifie que « connecté ? » et « bon rôle ? », il renvoie le document. C'est <strong>BOLA</strong> (Broken Object Level Authorization), classé risque n° 1 par l'OWASP pour les API. Pas de faille exotique : juste un contrôle oublié, répété sur chaque endpoint qui prend un identifiant.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le correctif le plus robuste n'est pas un <code>if</code> après coup, c'est une <strong>requête scopée au propriétaire</strong> : on ne cherche pas « le document 124 », on cherche « le document 124 <em>appartenant à l'utilisateur courant</em> ».</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "app.get('/api/v1/documents/:id', exigerJeton, (req, res) => {\n  const doc = documents.find(\n    (d) => d.id === Number(req.params.id) && d.proprietaireId === req.user.sub\n  );\n  if (!doc) return res.status(404).json({ erreur: 'Document introuvable' });\n  res.json(doc);\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>En SQL, même idée : <code>WHERE id = ? AND proprietaire_id = ?</code>, avec des paramètres liés, jamais de concaténation. Le contrôle fait partie de la requête, donc aucun chemin de code ne peut l'oublier.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>403 ou 404 ?</strong> Pour un document qui existe mais n'est pas à toi, <code>404</code> est souvent préférable : il ne confirme même pas l'existence de la ressource, donc pas d'énumération possible. <code>403</code> se défend quand l'existence est déjà publique (un rôle insuffisant sur une route admin, par exemple). L'important est de choisir en connaissance de cause, et de façon cohérente.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Les endroits où BOLA se cache"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Chaque <code>GET /ressource/:id</code>, mais aussi <code>PATCH</code>, <code>DELETE</code>, et les sous-ressources : <code>/commandes/55/factures/9</code> doit vérifier la commande <strong>et</strong> la facture.</li><li>Les identifiants « imprévisibles » (UUID) réduisent l'énumération mais ne remplacent pas le contrôle : un lien partagé, un journal, un référent HTTP, et l'UUID circule.</li><li>Les endpoints d'administration « temporaires » et les anciennes versions d'API encore vivantes : l'inventaire des versions fait partie de la sécurité.</li><li>Les comparaisons d'identifiants sans attention aux types : <code>\"123\" !== 123</code> en JavaScript strict. Convertis explicitement, comme dans l'exemple.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Tester comme un attaquant poli"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le test qui attrape BOLA est simple et doit vivre dans ta suite automatisée : créer deux comptes, créer une ressource avec le premier, tenter de la lire/modifier/supprimer avec le second, exiger un refus. Même chose pour les rôles : un Editor sur la route Admin doit recevoir <code>403</code>, un jeton expiré <code>401</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est exactement ce qui a été exécuté pour cet article, sur un serveur Express local : utilisateur sur route admin → <code>403</code>, admin → <code>204</code>, son propre document → <code>200</code>, document d'un autre → <code>404</code>, sans jeton → <code>401</code>. Cinq lignes de test, et la faille la plus fréquente des API devient impossible à réintroduire en silence.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>RBAC décide qui peut faire quoi <em>en général</em>. BOLA rappelle de vérifier, pour chaque objet précis, que <em>celui-ci</em> appartient bien à <em>cet</em> utilisateur. Les deux ensemble, testés, c'est l'autorisation qui tient.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-cors-sans-migraine-express",
+  "titre": "CORS sans migraine : le navigateur bloque la lecture, pas le serveur",
+  "resume": "CORS n'est ni une authentification ni une protection de ton API : c'est le navigateur qui décide si JavaScript peut lire une réponse cross-origin, selon la politique déclarée par le serveur. Origine, requête simple contre preflight OPTIONS, le piège app.use(cors()) ouvert à tous, credentials et cookies, configuration Express en liste blanche — démontrée et testée localement, preflight compris.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "cors",
+   "securite",
+   "express",
+   "navigateur",
+   "preflight"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Scène classique : ton API répond <code>200 OK</code> dans Postman, ton frontend reçoit une erreur CORS dans la console, et tu conclus que « le serveur bloque ». C'est l'inverse. Le serveur a répondu ; c'est <strong>le navigateur</strong> qui empêche ton JavaScript de <strong>lire</strong> la réponse, parce que le serveur n'a pas déclaré ton origine comme autorisée. CORS — Cross-Origin Resource Sharing — est un mécanisme de navigateur, pas une authentification, pas un pare-feu, pas une protection de ton API. curl, Postman et les appels serveur à serveur l'ignorent complètement.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Une affiche française du lot le dit très bien : « CORS ≠ authentification, ce n'est pas un mot de passe ». Gardons cette phrase, et ajoutons la mécanique."
+   },
+   {
+    "type": "h2",
+    "texte": "1. Une origine, c'est schéma + hôte + port"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>https://app.exemple.ca</code>, <code>http://app.exemple.ca</code>, <code>https://api.exemple.ca</code> et <code>http://localhost:5173</code> contre <code>http://localhost:3000</code> : toutes des origines différentes. Le chemin et la query ne comptent pas ; le sous-domaine, le schéma et le port, oui. Par défaut, le navigateur applique la <strong>Same-Origin Policy</strong> : JavaScript ne lit que les réponses de sa propre origine. CORS est l'exception contrôlée : le serveur déclare, par en-têtes, quelles autres origines peuvent lire.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Conséquence qui surprend : pour une requête dite <strong>simple</strong>, la requête part, le serveur la traite — effets compris — et le navigateur bloque seulement la lecture de la réponse. Une création ou une suppression « bloquée par CORS » a donc pu avoir lieu côté serveur. Voilà pourquoi CORS ne remplace ni l'authentification, ni l'autorisation, ni la protection CSRF.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Requête simple ou preflight ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une requête est <strong>simple</strong> — envoyée directement, sans question préalable — si la méthode est <code>GET</code>, <code>HEAD</code> ou <code>POST</code>, si les en-têtes restent dans la liste « safelisted », et si le <code>Content-Type</code> est l'un de <code>text/plain</code>, <code>application/x-www-form-urlencoded</code>, <code>multipart/form-data</code>. Dès que tu sors de ce cadre — <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, <code>Content-Type: application/json</code>, en-tête <code>Authorization</code> — le navigateur envoie d'abord un <strong>preflight</strong> : une requête <code>OPTIONS</code> qui demande la permission.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "http",
+    "texte": "OPTIONS /api/v1/documents/1 HTTP/1.1\nOrigin: https://app.exemple.ca\nAccess-Control-Request-Method: GET\nAccess-Control-Request-Headers: authorization"
+   },
+   {
+    "type": "code",
+    "lang": "http",
+    "texte": "HTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: https://app.exemple.ca\nAccess-Control-Allow-Methods: GET, POST, PATCH, DELETE\nAccess-Control-Allow-Headers: Content-Type, Authorization\nAccess-Control-Allow-Credentials: true\nAccess-Control-Max-Age: 600"
+   },
+   {
+    "type": "html",
+    "html": "<p>Si la réponse du preflight ne contient pas les en-têtes attendus, la requête réelle n'est <strong>jamais envoyée</strong>. Si elle les contient, le navigateur envoie la vraie requête, puis vérifie encore <code>Access-Control-Allow-Origin</code> sur la réponse avant de la livrer à JavaScript. <code>Max-Age</code> met le preflight en cache pour ne pas le répéter à chaque appel. Et pour que JavaScript puisse lire un en-tête de réponse personnalisé comme <code>X-Total-Count</code>, le serveur doit le déclarer dans <code>Access-Control-Expose-Headers</code>.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Diagnostic express : si ça marche dans curl mais pas dans le navigateur, regarde l'en-tête <code>Origin</code> envoyé, la réponse au preflight dans l'onglet Réseau des DevTools, et compare caractère par caractère avec ta liste blanche — schéma et port compris.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Le piège : `app.use(cors())`"
+   },
+   {
+    "type": "p",
+    "texte": "La plupart des tutoriels montrent ceci, sans avertissement :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "app.use(cors()); // autorise TOUTES les origines : Access-Control-Allow-Origin: *"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour une API publique en lecture seule, sans credentials, <code>*</code> est légitime. Pour une API qui renvoie des données personnelles ou accepte des cookies, c'est ouvrir la lecture à n'importe quel site visité par tes utilisateurs. Pire encore : refléter aveuglément l'en-tête <code>Origin</code> reçu, ce qui équivaut à tout autoriser tout en ayant l'air d'une liste blanche.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "La configuration propre déclare des origines exactes, et ne reflète que celles-là :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const cors = require('cors');\nconst originesAutorisees = ['https://app.exemple.ca', 'http://localhost:5173'];\n\napp.use(cors({\n  origin(origin, callback) {\n    if (!origin || originesAutorisees.includes(origin)) return callback(null, true);\n    return callback(null, false);\n  },\n  credentials: true,\n  methods: ['GET', 'POST', 'PATCH', 'DELETE'],\n  allowedHeaders: ['Content-Type', 'Authorization'],\n  exposedHeaders: ['X-Total-Count'],\n  maxAge: 600,\n}));"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>!origin</code> laisse passer les clients sans en-tête <code>Origin</code> — curl, Postman, serveur à serveur — qui ne sont de toute façon pas soumis à CORS. Les bloquer ne sécuriserait rien ; l'authentification, elle, s'applique à tout le monde.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Cookies et credentials : les deux côtés doivent le dire"
+   },
+   {
+    "type": "html",
+    "html": "<p>Avec des cookies, le wildcard <code>*</code> est refusé par les navigateurs : il faut une origine exacte <strong>et</strong> <code>Access-Control-Allow-Credentials: true</code> côté serveur, plus <code>credentials: \"include\"</code> dans le <code>fetch</code> côté client (ou <code>withCredentials: true</code> avec Axios). Les affiches mélangent souvent les deux côtés dans un seul <code>credentials: true</code> flottant. Et si le cookie doit voyager cross-site, il lui faudra <code>SameSite=None; Secure</code> — avec la protection CSRF qui va avec.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dernier réflexe : <code>Vary: Origin</code> dans la réponse, pour que les caches ne servent pas la réponse d'une origine à une autre ; méfiance envers les expressions régulières d'origines trop larges et envers l'origine <code>null</code>, qu'on n'autorise pas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Ce qui a été vérifié"
+   },
+   {
+    "type": "html",
+    "html": "<p>La configuration ci-dessus a été exécutée localement (Express 5.3, paquet cors 2.8.6) et testée comme un navigateur le ferait : preflight d'une origine autorisée → <code>204</code> avec origine exacte reflétée, credentials et <code>Max-Age</code> ; preflight d'une origine inconnue → aucun en-tête <code>Access-Control-Allow-Origin</code>, donc lecture bloquée ; requête sans <code>Origin</code> avec jeton valide → <code>200</code>, preuve que CORS ne protège pas le serveur. C'est exactement le comportement à attendre — et à exiger de ta propre configuration.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "En développement, l'alternative qui évite tout ça : servir le frontend et l'API sous la même origine, via un proxy du serveur de dev. Pas de CORS du tout, et la production garde sa liste blanche courte et explicite."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-oauth2-openid-connect-saml",
+  "titre": "OAuth 2.0, OpenID Connect et SAML : ne plus les confondre",
+  "resume": "OAuth 2.0 délègue un accès limité, OpenID Connect prouve qui s'est connecté, SAML fait du SSO d'entreprise en XML. Les affiches confondent les trois et montrent des flux périmés (Implicit, Password Grant) sans PKCE. Le démêlage complet : Authorization Code avec PKCE, Client Credentials, ID Token contre access token, state et nonce, et quand SAML vaut encore le coup.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "oauth2",
+   "openid-connect",
+   "saml",
+   "sso",
+   "authentification",
+   "securite"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "« Se connecter avec Google », c'est OAuth, non ? Pas tout à fait — et cette petite confusion est probablement la plus répandue de toute la sécurité web. Les affiches la répètent : OAuth 2.0 présenté comme une méthode d'authentification, avec « Sign in with Google/GitHub/Facebook » comme exemple. En réalité, trois standards différents se partagent le terrain, et chacun répond à une question différente."
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>OAuth 2.0</strong> : « Cette application peut-elle accéder à telle ressource, au nom de l'utilisateur, avec un accès limité ? » C'est de l'<strong>autorisation déléguée</strong>.</li><li><strong>OpenID Connect (OIDC)</strong> : « Qui vient de se connecter ? » C'est une <strong>couche d'identité</strong> construite par-dessus OAuth 2.0.</li><li><strong>SAML</strong> : « Comment mon entreprise connecte-t-elle ses employés à tous ses outils avec une seule connexion ? » C'est du <strong>SSO d'entreprise</strong>, en XML, plus ancien.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. OAuth 2.0 : déléguer sans donner son mot de passe"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le problème d'origine : une application tierce veut lire tes photos ou tes courriels. Avant OAuth, on lui donnait son mot de passe — accès total, impossible à révoquer sans changer le mot de passe partout. OAuth remplace ça par un <strong>access token</strong> à portée limitée (les <em>scopes</em> : lire les photos, pas les supprimer), de courte durée, révocable.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le flux moderne recommandé pour presque tout — web, SPA, mobile — est <strong>Authorization Code avec PKCE</strong> :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>L'application redirige l'utilisateur vers le serveur d'autorisation, avec un défi PKCE (un secret éphémère dont elle envoie seulement le hachage) et un paramètre <code>state</code> aléatoire.</li><li>L'utilisateur se connecte là-bas et consent aux scopes demandés. L'application ne voit jamais le mot de passe.</li><li>Le serveur redirige vers l'application avec un <strong>code d'autorisation</strong> à usage unique — pas encore un jeton.</li><li>L'application échange le code contre l'access token, en prouvant qu'elle détient le secret PKCE d'origine. Un code intercepté ne vaut donc rien sans ce secret.</li><li>Elle appelle l'API avec <code>Authorization: Bearer &lt;access-token&gt;</code>.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches montrent souvent le flux sans PKCE, sans <code>state</code>, sans validation des URI de redirection. Ce sont précisément les pièces qui empêchent les attaques par redirection et par injection de code : URI de redirection comparée <strong>exactement</strong> à la liste enregistrée, <code>state</code> vérifié au retour, PKCE partout.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux flux à ne plus choisir pour un nouveau projet : <strong>Implicit</strong> (le jeton revenait directement dans l'URL du navigateur — périmé, remplacé par Authorization Code + PKCE, y compris pour les applications natives) et <strong>Password Grant</strong> (l'application reçoit le mot de passe de l'utilisateur — exactement ce qu'OAuth voulait éviter). Les affiches les listent encore sans avertissement ; certaines associent même Implicit aux applications natives, ce qui est doublement daté.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Reste <strong>Client Credentials</strong> : pas d'utilisateur, une machine qui s'authentifie elle-même auprès d'une API (tâche planifiée, service interne). C'est le cousin propre de la clé API, avec des jetons courts au lieu d'un secret statique éternel.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. OpenID Connect : la pièce d'identité par-dessus OAuth"
+   },
+   {
+    "type": "html",
+    "html": "<p>OIDC réutilise le même flux, mais la réponse contient en plus un <strong>ID Token</strong> : un JWT signé qui dit qui s'est connecté (<code>sub</code>, émetteur, audience, expiration). La distinction à retenir :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>L'<strong>ID Token</strong> sert au client, pour établir la session locale : « c'est bien Yves qui vient de se connecter ».</li><li>L'<strong>access token</strong> sert à appeler l'API.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Envoyer l'ID Token à l'API comme s'il était un access token est une erreur classique. Côté validation, le client vérifie signature, émetteur (<code>iss</code>), audience (<code>aud</code> = son propre identifiant client), expiration, et le <code>nonce</code> qu'il avait envoyé — l'équivalent du <code>state</code> pour lier la réponse à sa demande. Les affiches omettent <code>nonce</code> et <code>state</code> presque systématiquement.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "C'est donc OIDC, et non OAuth seul, qui fait le « Se connecter avec… ». OAuth seul ne prouve pas qui est l'utilisateur : il prouve qu'un accès a été accordé. Construire une connexion sur OAuth seul, sans ID Token validé, a historiquement produit de belles failles."
+   },
+   {
+    "type": "h2",
+    "texte": "3. SAML : le SSO d'entreprise, à consommer, pas à cuisiner"
+   },
+   {
+    "type": "p",
+    "texte": "SAML fait la même chose que le SSO OIDC, mais en XML signé, avec un vocabulaire propre : fournisseur d'identité (IdP), fournisseur de service (SP), assertion signée contenant l'identité et des attributs (rôle, département). C'est le standard historique des grandes entreprises ; si un client te demande « du SAML », c'est pour brancher ton application à son annuaire d'entreprise."
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux avertissements que les affiches ne donnent pas. D'abord, la sécurité SAML repose entièrement sur la <strong>validation complète de la signature XML</strong> et des conditions (audience, fenêtre temporelle) : les attaques par confusion de signature ont frappé des implémentations maison. On utilise une bibliothèque SAML mature, on ne parse jamais le XML soi-même. Ensuite, pour un nouveau projet grand public, OIDC est presque toujours plus simple : JSON, JWT, bibliothèques partout.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Lequel pour ton projet ?"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Connexion d'utilisateurs à ton application</strong> : session classique ou OIDC si tu veux déléguer à Google/GitHub/Apple. Ne réinvente pas un serveur d'autorisation pour ça.</li><li><strong>Application tierce qui agit au nom de tes utilisateurs</strong> : OAuth 2.0, Authorization Code + PKCE, scopes minimaux.</li><li><strong>Machine à machine</strong> : Client Credentials ou clé API selon la sensibilité.</li><li><strong>Client entreprise avec annuaire existant</strong> : SAML ou OIDC selon ce que son IdP parle — c'est lui qui choisit, pas toi.</li><li><strong>Refresh tokens</strong> : rotation à chaque usage avec détection de réutilisation, stockage protégé ; un refresh token longue durée sans rotation, comme le montrent les affiches, transforme un vol en accès permanent.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Le fil conducteur : OAuth délègue, OIDC identifie, SAML fédère en entreprise. Une fois les rôles séparés, les schémas des affiches deviennent lisibles — et leurs raccourcis, visibles."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-sessions-cookies-jwt-stockage-jeton",
+  "titre": "Sessions, cookies, JWT : où stocker le jeton dans le navigateur ?",
+  "resume": "L'erreur la plus répétée des affiches d'authentification : présenter localStorage comme un endroit « sécurisé » pour un JWT. Comparaison honnête session serveur, cookie HttpOnly, mémoire, access token court et refresh rotatif, déconnexion réelle contre simple suppression de cookie, et le patron BFF — avec le code cookie testé.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "jwt",
+   "cookies",
+   "sessions",
+   "securite",
+   "xss",
+   "csrf"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>S'il fallait corriger une seule phrase dans toutes les affiches d'authentification, ce serait celle-ci : « stockez le JWT de façon sécurisée dans localStorage ou sessionStorage ». Non. Tout ce qui est accessible en JavaScript est volable par une faille XSS — et <code>sessionStorage</code> n'est pas plus protégé que <code>localStorage</code> sur ce point, il disparaît seulement plus tôt. Une affiche recommande même un mystérieux « secure session storage » : si ça désigne sessionStorage, c'est un faux sentiment de sécurité.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le vrai choix oppose deux risques : <strong>XSS</strong> (un script injecté vole ce que JavaScript peut lire) et <strong>CSRF</strong> (un site tiers fait envoyer des requêtes avec tes cookies). Chaque option de stockage déplace le risque, aucune ne le supprime.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Les options, honnêtement"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Stockage</th><th>Volable par XSS ?</th><th>CSRF ?</th><th>Révocation</th></tr></thead><tbody><tr><td>localStorage / sessionStorage</td><td>Oui, directement</td><td>Non (en-tête manuel)</td><td>Seulement à l'expiration du JWT</td></tr><tr><td>Cookie HttpOnly</td><td>Non (invisible pour JavaScript)</td><td>Oui, à traiter</td><td>Session : immédiate. JWT : à l'expiration</td></tr><tr><td>Mémoire (variable JS)</td><td>Oui pendant la page ouverte, mais rien ne persiste</td><td>Non</td><td>À la fermeture de l'onglet</td></tr><tr><td>Session serveur + cookie d'identifiant</td><td>Non</td><td>Oui, à traiter</td><td>Immédiate, totale</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>D'abord, un malentendu de vocabulaire que les affiches entretiennent : un <strong>cookie</strong> est un mécanisme de transport, une <strong>session</strong> est un état côté serveur, <strong>JWT</strong> est un format de jeton. On peut transporter un JWT dans un cookie, ou un identifiant de session opaque dans un en-tête. « Cookies vs JWT » est donc une fausse opposition ; la vraie question est : état côté serveur ou jeton autoportant, et transport par cookie ou par en-tête ?</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Le cookie bien réglé"
+   },
+   {
+    "type": "p",
+    "texte": "Pour une application web, le réglage de référence :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "app.post('/api/v1/session', (req, res) => {\n  res.cookie('session', 'identifiant-de-session-aleatoire', {\n    httpOnly: true,   // invisible pour JavaScript : XSS ne peut pas le lire\n    secure: true,     // HTTPS seulement\n    sameSite: 'lax',  // limite l'envoi cross-site : première ligne anti-CSRF\n    maxAge: 8 * 60 * 60 * 1000,\n    path: '/',\n  });\n  res.json({ ok: true });\n});"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>HttpOnly</code> : le navigateur envoie le cookie, JavaScript ne le voit pas. C'est la protection anti-vol principale.</li><li><code>Secure</code> : jamais en HTTP clair.</li><li><code>SameSite=Lax</code> (ou <code>Strict</code> si ton application le tolère) : le cookie n'est pas envoyé sur la plupart des requêtes cross-site, ce qui casse l'essentiel du CSRF classique. Pour un cookie qui doit voyager cross-site (API sur un autre domaine avec credentials), il faudra <code>SameSite=None; Secure</code> — et alors un jeton anti-CSRF redevient nécessaire pour les requêtes qui modifient des données.</li><li>L'identifiant de session doit être aléatoire, long, et <strong>régénéré après la connexion</strong> pour éviter la fixation de session.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Access token court + refresh rotatif"
+   },
+   {
+    "type": "p",
+    "texte": "Si tu tiens aux jetons plutôt qu'aux sessions, le patron moderne sépare les durées de vie :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Access token</strong> : quelques minutes (5 à 15), envoyé en en-tête <code>Authorization: Bearer</code>. S'il fuit, la fenêtre d'abus est courte.</li><li><strong>Refresh token</strong> : plus long, mais stocké en cookie <code>HttpOnly; Secure; SameSite</code>, et <strong>rotatif</strong> : chaque usage en émet un nouveau et invalide l'ancien. Si un ancien refresh token réapparaît, c'est un signe de vol : on révoque toute la famille de jetons et on force une reconnexion.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Les affiches montrent des JWT d'un jour, voire de sept jours, comme jeton unique — avec le rôle figé dedans. Si l'utilisateur perd ses droits d'admin le lundi, son jeton continue de les affirmer jusqu'au dimanche suivant. Durée courte et rôle revérifié côté serveur pour les actions sensibles : voilà le correctif."
+   },
+   {
+    "type": "h2",
+    "texte": "4. La déconnexion qui ne déconnecte pas"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un carrousel « build your own auth » très répandu envoie le JWT en JSON à l'étape 5, puis « supprime le cookie » à l'étape 7 — un cookie qui n'a jamais été posé. Et même posé puis supprimé, le JWT copié ailleurs reste valide jusqu'à expiration si le serveur ne vérifie que la signature. <strong>Supprimer un cookie n'est pas révoquer un jeton.</strong></p>"
+   },
+   {
+    "type": "p",
+    "texte": "Une vraie déconnexion suppose un état côté serveur : session supprimée, refresh token révoqué, ou liste de révocation / version de session vérifiée à chaque requête. C'est l'avantage structurel des sessions et des jetons opaques, et le prix du « stateless » des JWT — un prix que les affiches présentent comme un pur avantage."
+   },
+   {
+    "type": "h2",
+    "texte": "5. Le patron BFF, et le résumé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour une SPA qui appelle une API, le patron <strong>Backend-for-Frontend</strong> tranche le débat : le navigateur ne détient qu'un cookie de session HttpOnly vers un petit backend dédié, qui détient les jetons OAuth/JWT côté serveur et appelle l'API. Aucun jeton dans le navigateur, CSRF traité au BFF, révocation immédiate. C'est plus de pièces, mais c'est l'architecture que les grandes plateformes ont fini par adopter.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En résumé : rien de sensible dans localStorage ; cookie <code>HttpOnly; Secure; SameSite</code> pour le web ; access token court, refresh rotatif ; déconnexion = révocation côté serveur ; et si l'application grandit, BFF. Le code cookie de cet article a été exécuté localement et l'en-tête <code>Set-Cookie</code> vérifié attribut par attribut.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-securiser-checklist-production-express",
+  "titre": "Sécuriser une API Express : validation, rate limiting, erreurs, logs — la checklist de production",
+  "resume": "Le carrousel « How to secure your API » en 15 points, trié et corrigé : validation en liste blanche contre le mass assignment, injections bloquées par les requêtes paramétrées et le forçage de types, rate limiting strict sur le login, réponses sans secrets, erreurs génériques au client et logs détaillés au serveur, HTTPS et en-têtes, dépendances auditées, tests négatifs. Code exécuté et vérifié.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "securite",
+   "express",
+   "validation",
+   "rate-limiting",
+   "checklist",
+   "production"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Construire une API est facile ; une API sécurisée demande une conception intentionnelle. Le carrousel « How to secure your API » aligne 15 points — authentification, autorisation, HTTPS, validation, rate limiting, BOLA, secrets, jetons, logs, versionnage, gateway, dépendances, CORS, chiffrement, tests. Les articles précédents de la série ont couvert l'authentification, l'autorisation et CORS en profondeur. Voici le reste, trié par ce qui protège vraiment une petite API Express en production, avec les raccourcis des affiches corrigés au passage."
+   },
+   {
+    "type": "h2",
+    "texte": "1. Valider en liste blanche, pas « sanitizer »"
+   },
+   {
+    "type": "html",
+    "html": "<p>« Valide toutes les entrées » est le conseil des affiches, et il est juste — à condition de comprendre ce qu'il bloque et ce qu'il ne bloque pas. La validation par schéma, en <strong>liste blanche</strong>, rejette ce qui n'est pas explicitement attendu : types, longueurs, formats, et surtout <strong>champs inconnus</strong>. C'est ce dernier point qui bloque le <em>mass assignment</em> : l'utilisateur qui ajoute <code>role: \"admin\"</code> à son profil en espérant que l'API le sauvegarde tel quel.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const { z } = require('zod');\nconst schemaProfil = z.strictObject({\n  nom: z.string().min(2).max(80),\n  courriel: z.email(),\n});\n\napp.patch('/api/v1/profil', exigerJeton, (req, res) => {\n  const resultat = schemaProfil.safeParse(req.body);\n  if (!resultat.success) return res.status(422).json({ erreur: 'Données invalides' });\n  res.json({ profil: resultat.data });\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé : profil valide → <code>200</code> ; même profil avec <code>role: \"admin\"</code> en trop → <code>422</code> ; courriel invalide → <code>422</code>. Ajoute une limite de taille au corps JSON (<code>express.json({ limit: '10kb' })</code>) et valide aussi les paramètres d'URL et les en-têtes, pas seulement le corps.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>En revanche, la validation seule ne bloque pas les <strong>injections</strong> — c'est le raccourci dangereux des affiches :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>SQL</strong> : ce sont les <strong>requêtes paramétrées</strong> qui protègent, pas la « sanitization ». Un ORM ne protège pas non plus si tu y concatènes du SQL brut.</li><li><strong>NoSQL</strong> : le correctif est le <strong>forçage de types</strong> — un champ attendu comme chaîne ne doit pas accepter un objet-opérateur du type « différent de ». Le schéma ci-dessus fait exactement ça.</li><li><strong>Commande</strong> : ne passe jamais par un shell avec des données utilisateur ; arguments séparés (<code>execFile</code>), valeurs en liste blanche.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Rate limiting : strict sur le login, raisonnable ailleurs"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans limite, ton endpoint de connexion est un distributeur de tentatives pour le brute force et le <em>credential stuffing</em> (mots de passe fuítés réutilisés ailleurs). La limite du login doit être beaucoup plus stricte que celle du reste de l'API :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const { rateLimit } = require('express-rate-limit');\nconst limiteLogin = rateLimit({\n  windowMs: 15 * 60 * 1000,\n  limit: 5,\n  standardHeaders: 'draft-8',\n  legacyHeaders: false,\n  message: { erreur: 'Trop de tentatives, réessaie plus tard' },\n});\napp.post('/api/v1/login', limiteLogin, /* ... */);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé : après 5 tentatives, la réponse devient <code>429</code>. Les nuances que les affiches sautent : limiter par IP punit les réseaux partagés (NAT, bureau, école) ; derrière un proxy, <code>trust proxy</code> mal réglé rend l'IP usurpable via en-tête ; en multi-instance, le compteur doit être partagé (Redis). Et le rate limiting applicatif ne remplace pas une protection DDoS au niveau réseau — il protège surtout tes endpoints sensibles. Pour le credential stuffing, ajoute MFA sur les comptes privilégiés et refus des mots de passe connus comme compromis.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Réponses sobres, erreurs génériques, logs utiles"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ne renvoie jamais l'objet de base de données tel quel : mot de passe, <strong>hash</strong> de mot de passe, identifiants internes, configuration — tout ce qui part dans une réponse est public pour celui qui la reçoit. Construis la réponse champ par champ (un DTO, une liste blanche de sortie, symétrique de la liste blanche d'entrée).</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour les erreurs, corrigeons la formulation des affiches : il ne faut pas « désactiver les logs verbeux », il faut <strong>des erreurs génériques côté client et des logs détaillés côté serveur</strong> — sans jamais y écrire jetons, mots de passe ou en-têtes d'autorisation. Surveille échecs de connexion répétés, pics de trafic et tentatives d'escalade, avec des alertes, pas seulement des fichiers que personne ne lit. Pour une petite API auto-hébergée, des logs structurés et quelques alertes simples battent l'achat d'une plateforme d'observabilité.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. HTTPS, en-têtes, dépendances, versions"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>HTTPS partout</strong>, avec HSTS et cookies <code>Secure</code> : nécessaire, pas suffisant. Jamais de jeton dans une URL, même en HTTPS — les URL finissent dans les journaux.</li><li><strong>En-têtes de sécurité</strong> : <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code>, désactiver <code>X-Powered-By</code>. (Les affiches rangent <code>Authorization</code> et <code>Content-Type</code> parmi les « en-têtes de sécurité » : ce n'en sont pas.)</li><li><strong>Dépendances</strong> : <code>npm audit</code> côté Node, <code>pip-audit</code> côté Python — l'affiche écrit « pip audit », l'outil s'appelle pip-audit. Un audit signale, il ne met pas à jour : lockfile, mises à jour testées, Dependabot ou Renovate.</li><li><strong>Versions d'API</strong> : le versionnage n'est pas une mesure de sécurité en soi ; le vrai enjeu est l'inventaire des anciennes versions encore vivantes et leur <strong>retrait effectif</strong>. Une v1 oubliée sans les correctifs de la v2 est une porte ouverte.</li><li><strong>Chiffrement au repos</strong> : bcrypt ou Argon2id pour les mots de passe — c'est du <strong>hachage</strong>, pas du chiffrement. AES-GCM avec gestion de clés sérieuse pour les données sensibles. Et les cartes de crédit : on ne les stocke pas, on passe par un prestataire de paiement.</li><li><strong>Gateway</strong> (Kong, Apigee, AWS) : utile à grande échelle, complexité en trop pour une petite API — et elle ne remplace jamais l'autorisation au niveau objet dans l'application.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Tester négativement, en continu"
+   },
+   {
+    "type": "html",
+    "html": "<p>Postman sert aux tests fonctionnels, ce n'est pas un scanner de sécurité. Ce qui protège dans la durée, ce sont les <strong>tests négatifs automatisés</strong> dans ta CI : accès croisé entre deux comptes, rôle insuffisant, jeton expiré ou falsifié, champ en trop rejeté, login limité. Complète avec un scan OWASP ZAP sur ton propre environnement — uniquement des systèmes que tu as le droit de tester.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La checklist en une respiration : authentification adaptée, autorisation par rôle <strong>et</strong> par objet, validation en liste blanche, requêtes paramétrées, rate limiting différencié, réponses sobres, erreurs génériques, logs sans secrets, HTTPS et en-têtes, dépendances à jour, anciennes versions retirées, tests négatifs. Le code de cet article — validation, rate limit, en-têtes — a été exécuté localement avec les cas d'échec, pas seulement les cas heureux. C'est ça, la différence entre une affiche et une API en production.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-rest-crud-premiere-api-express",
   "titre": "Ta première API REST CRUD avec Node.js et Express, code testé",
   "resume": "Une API CRUD complète en un fichier Express : liste paginée avec recherche, lecture, création en 201 avec Location, PUT qui remplace, PATCH partiel, DELETE en 204, validation et 404 en JSON. Code exécuté et vérifié de bout en bout avec curl, pièges des tutoriels corrigés (identifiants réutilisés, PUT déguisé, DELETE sans vérification).",
