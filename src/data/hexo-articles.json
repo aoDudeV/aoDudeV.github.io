@@ -8380,6 +8380,145 @@
   "source": "mon-blog"
  },
  {
+  "slug": "fetch-axios-consommer-api-javascript",
+  "titre": "Consommer une API en JavaScript : fetch, Axios, erreurs et délais — ce que les aide-mémoires ne disent pas",
+  "resume": "Le carrousel « Consume API in JavaScript » et les aide-mémoires Fetch et Axios, exécutés contre un serveur local : fetch ne rejette pas sur un 404 (vérifie response.ok), Axios rejette avec error.response, les délais passent par AbortSignal.timeout ou l'option timeout, les intercepteurs centralisent le jeton, et l'affichage par innerHTML des données d'API est une faille XSS à corriger.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "javascript",
+   "fetch",
+   "axios",
+   "api",
+   "erreurs",
+   "timeout"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>fetch ou Axios ? Les affiches présentent les deux comme des syntaxes interchangeables. En pratique, ils diffèrent sur le point qui compte le plus : <strong>ce qui se passe quand ça échoue</strong>. Voici les deux clients exécutés contre le même serveur local, avec les pièges que les aide-mémoires passent sous silence. (Pour l'usage dans React, voir l'article sur les appels API avec fetch et Axios ; ici, c'est le comportement des clients eux-mêmes, navigateur ou Node.)</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. fetch : intégré partout, mais le 404 ne rejette pas"
+   },
+   {
+    "type": "html",
+    "html": "<p>fetch est intégré aux navigateurs modernes et à Node 18+. La forme de base, en <code>async/await</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "async function chargerUtilisateurs() {\n  const reponse = await fetch('http://localhost:3000/api/users?page=1');\n  if (!reponse.ok) {\n    throw new Error(`Erreur HTTP ${reponse.status}`);\n  }\n  const donnees = await reponse.json();\n  return donnees.data;\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <code>if (!reponse.ok)</code> n'est pas décoratif. Testé : sur un <code>404</code>, fetch <strong>résout</strong> normalement — <code>reponse.ok</code> vaut <code>false</code>, <code>reponse.status</code> vaut <code>404</code>, et le corps d'erreur JSON reste lisible. La promesse ne rejette que sur un échec réseau (serveur injoignable, DNS, CORS bloqué). Oublier le contrôle <code>ok</code> est le bogue numéro un des exemples recopiés : le code continue avec le corps d'erreur comme si c'étaient les données.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour envoyer du JSON, tout est manuel : méthode, en-tête, sérialisation."
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const reponse = await fetch('http://localhost:3000/api/users', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ nom: 'Yves' }),\n});\n// 201, en-tête Location: /api/users/3"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et fetch n'a <strong>aucun délai par défaut</strong> : une requête peut pendre indéfiniment. Le remède moderne tient en une option :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "await fetch(url, { signal: AbortSignal.timeout(5000) });"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé contre un serveur qui répond après 3 secondes avec un délai de 500 ms : rejet avec une <code>TimeoutError</code>, proprement attrapable dans le <code>catch</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Axios : le JSON automatique et les erreurs qui rejettent"
+   },
+   {
+    "type": "html",
+    "html": "<p>Axios (<code>npm install axios</code>) ajoute une couche de confort : paramètres encodés, JSON sérialisé et analysé automatiquement, et surtout des <strong>rejets sur les statuts d'erreur</strong> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import axios from 'axios';\n\nconst api = axios.create({\n  baseURL: 'http://localhost:3000',\n  timeout: 5000,\n  headers: { Accept: 'application/json' },\n});\n\nconst { data } = await api.get('/api/users', {\n  params: { page: 2, q: 'thé & café' },\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé : les paramètres avec accents et esperluette arrivent intacts côté serveur, l'encodage est fait pour toi. Sur un <code>401</code>, Axios rejette et l'erreur porte la réponse :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "try {\n  await api.get('/api/profil');\n} catch (erreur) {\n  // erreur.response.status === 401\n  // erreur.response.data.erreur === 'Non authentifié'\n  // erreur.request existe si aucune réponse n'est arrivée\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Distinguer <code>erreur.response</code> (le serveur a répondu une erreur), <code>erreur.request</code> (rien n'est revenu) et le reste (erreur de configuration) est la structure de <code>catch</code> à retenir. Le délai, lui, est une option native : <code>timeout: 5000</code>, rejet avec le code <code>ECONNABORTED</code> — vérifié localement.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'autre atout des aide-mémoires, les <strong>intercepteurs</strong>, centralise ce qui se répète : ajouter le jeton à chaque requête, journaliser, ou rafraîchir un jeton expiré sur un <code>401</code> puis rejouer la requête.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "api.interceptors.request.use((config) => {\n  config.headers.Authorization = `Bearer ${obtenirJeton()}`;\n  return config;\n});"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Afficher les données : le piège innerHTML"
+   },
+   {
+    "type": "p",
+    "texte": "L'exemple d'affiche qui affiche les utilisateurs dans la page fait ceci :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "conteneur.innerHTML = utilisateurs\n  .map((u) => `<div><p>${u.nom}</p></div>`)\n  .join('');"
+   },
+   {
+    "type": "p",
+    "texte": "Si un nom contient du HTML — et les données d'API finissent toujours par contenir ce qu'un utilisateur y a mis — ce code l'injecte dans la page : c'est une faille XSS stockée. La version sûre construit des nœuds texte, ou passe par le framework (React échappe par défaut) :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "for (const u of utilisateurs) {\n  const p = document.createElement('p');\n  p.textContent = u.nom; // texte, jamais interprété comme HTML\n  conteneur.append(p);\n}"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Et XMLHttpRequest ?"
+   },
+   {
+    "type": "p",
+    "texte": "Les affiches le présentent comme « l'ancienne façon », et c'est exact : verbeux, à base de rappels, absent de Node. Il ne sert plus que pour du très vieux code à maintenir. fetch l'a remplacé partout ailleurs."
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>fetch</strong> : zéro dépendance, intégré au navigateur et à Node, suffisant pour la plupart des cas — à condition d'ajouter le contrôle <code>response.ok</code> et un délai <code>AbortSignal.timeout</code>.</li><li><strong>Axios</strong> : quand tu veux les rejets sur statut d'erreur, les intercepteurs, une instance configurée une fois (baseURL, délai, en-têtes) et la même API côté navigateur et Node.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans les deux cas, les cas limites à traiter sont les mêmes : erreur réseau, statut d'erreur avec corps lisible, JSON invalide, réponse vide (<code>204</code> n'a pas de corps à analyser), limite de débit (<code>429</code>, respecte <code>Retry-After</code>), et authentification expirée (<code>401</code>).</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-cors-sans-migraine-express",
   "titre": "CORS sans migraine : le navigateur bloque la lecture, pas le serveur",
   "resume": "CORS n'est ni une authentification ni une protection de ton API : c'est le navigateur qui décide si JavaScript peut lire une réponse cross-origin, selon la politique déclarée par le serveur. Origine, requête simple contre preflight OPTIONS, le piège app.use(cors()) ouvert à tous, credentials et cookies, configuration Express en liste blanche — démontrée et testée localement, preflight compris.",
@@ -8499,6 +8638,218 @@
   "source": "mon-blog"
  },
  {
+  "slug": "curl-wget-postman-httpie-outils-api",
+  "titre": "curl, wget, Postman, HTTPie : quel outil pour tester et automatiser une API — l'aide-mémoire",
+  "resume": "Les comparatifs des affiches (curl contre wget, curl contre Postman, alternatives) transformés en aide-mémoire utilisable : curl pour le contrôle fin et les scripts, wget pour télécharger et aspirer un site, Postman pour explorer et organiser, HTTPie pour la lisibilité au terminal — avec les options curl essentielles et leurs pièges vérifiés localement.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "curl",
+   "wget",
+   "postman",
+   "httpie",
+   "api",
+   "aide-memoire"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Quatre outils reviennent dans toutes les discussions d'API. Ils ne se remplacent pas : chacun a un centre de gravité. Voici lequel prendre selon la tâche, puis l'aide-mémoire curl à garder sous la main."
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre, en une phrase chacun"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>curl</strong> : le contrôle fin depuis le terminal. Toutes les méthodes, tous les en-têtes, les cookies, les certificats, les délais — et il est déjà installé presque partout. C'est l'outil des scripts, des serveurs sans interface et des rapports de bogue.</li><li><strong>wget</strong> : le téléchargeur. Reprise de téléchargement interrompu, aspiration récursive d'un site ou d'un répertoire, fonctionnement en arrière-plan. Pour tester une API, il sait faire des requêtes, mais ce n'est pas son métier.</li><li><strong>Postman</strong> : l'atelier graphique. Collections organisées, environnements, tests automatiques, documentation — pour explorer et partager. Son lanceur Newman ramène les collections en ligne de commande et en CI.</li><li><strong>HTTPie</strong> : la lisibilité au terminal. Syntaxe courte, JSON par défaut, sortie colorée et formatée. Idéal pour explorer une API à la main quand on trouve curl verbeux. (Un article du blog lui est déjà consacré dans la série des outils TUI.)</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "curl contre wget, le vrai partage"
+   },
+   {
+    "type": "p",
+    "texte": "L'affiche comparative a raison sur l'essentiel, avec deux précisions vérifiées localement :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Comportement par défaut</strong> : curl affiche le corps dans le terminal ; wget écrit un fichier. Pour une API, curl ; pour un fichier, wget ou <code>curl -O</code>.</li><li><strong>Erreurs HTTP</strong> : wget échoue sur un <code>404</code> (code de sortie 8, vérifié) ; curl réussit avec un code 0 tant qu'on n'ajoute pas <code>--fail-with-body</code>. Dans un script de téléchargement, wget est donc « honnête » par défaut ; dans un script d'API, curl demande l'option explicite.</li><li><strong>Redirections</strong> : wget les suit par défaut, curl seulement avec <code>-L</code> — ce qui, pour déboguer, est souvent ce qu'on veut.</li><li><strong>Reprise et récursif</strong> : <code>wget -c</code> reprend un gros téléchargement, <code>wget -r</code> aspire un site. curl a <code>--continue-at -</code> pour la reprise, mais rien d'équivalent au récursif.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'aide-mémoire curl"
+   },
+   {
+    "type": "p",
+    "texte": "Les options qui couvrent 95 % des usages d'API, toutes vérifiées dans cette série contre un serveur local :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Option</th><th>Rôle</th></tr></thead><tbody><tr><td><code>-i</code></td><td>En-têtes de réponse + corps</td></tr><tr><td><code>-I</code></td><td>En-têtes seulement (requête HEAD — attention, certaines routes la refusent)</td></tr><tr><td><code>-v</code></td><td>Échange complet, pour déboguer (retirer les secrets avant de partager)</td></tr><tr><td><code>-sS</code></td><td>Silencieux, mais les erreurs restent visibles</td></tr><tr><td><code>-X METHODE</code></td><td>Méthode explicite (PUT, PATCH, DELETE…)</td></tr><tr><td><code>-H 'Nom: valeur'</code></td><td>En-tête (répétable)</td></tr><tr><td><code>--json '{…}'</code></td><td>POST JSON complet (curl ≥ 7.82) ; sinon <code>-H 'Content-Type: application/json' -d '{…}'</code></td></tr><tr><td><code>-d @fichier</code></td><td>Corps lu depuis un fichier</td></tr><tr><td><code>--data-urlencode 'q=…'</code></td><td>Champ de formulaire ou paramètre encodé proprement</td></tr><tr><td><code>--get</code></td><td>Met les données <code>--data</code> dans l'URL au lieu du corps</td></tr><tr><td><code>-F 'file=@notes.txt'</code></td><td>Envoi multipart avec fichier</td></tr><tr><td><code>-o fichier</code> / <code>-O</code></td><td>Sauvegarder la réponse (nom choisi / nom d'origine)</td></tr><tr><td><code>-L</code></td><td>Suivre les redirections</td></tr><tr><td><code>-w '%{http_code} %{url_effective} %{time_total}\\n'</code></td><td>Code, URL finale et temps, pour les scripts</td></tr><tr><td><code>--fail-with-body</code></td><td>Échec (code 22) sur statut ≥ 400, corps d'erreur conservé</td></tr><tr><td><code>-c cookies.txt</code> / <code>-b cookies.txt</code></td><td>Écrire / relire le pot à cookies</td></tr><tr><td><code>--user alice</code></td><td>Authentification Basic, mot de passe demandé au clavier</td></tr><tr><td><code>-H \"Authorization: Bearer $API_TOKEN\"</code></td><td>Jeton depuis l'environnement, jamais en clair</td></tr><tr><td><code>--connect-timeout 3 --max-time 10</code></td><td>Délais de connexion et total</td></tr><tr><td><code>--retry 2</code></td><td>Réessais sur erreurs transitoires (lectures surtout)</td></tr><tr><td><code>--cacert autorite.pem</code></td><td>Autorité de certification interne, plutôt que <code>-k</code></td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir selon la tâche"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>« Est-ce que cette route répond, et quoi ? » → <strong>curl</strong> (ou HTTPie pour le confort).</li><li>« Je dois explorer cette API inconnue et garder mes requêtes » → <strong>Postman</strong>, puis Newman pour automatiser.</li><li>« Télécharge ce fichier / ce répertoire, reprends si ça coupe » → <strong>wget</strong>.</li><li>« Ce test doit tourner dans le pipeline » → <strong>Newman</strong> sur la collection, ou <strong>curl</strong> avec <code>--fail-with-body</code> et des délais.</li><li>« Colle-moi la requête exacte dans le rapport de bogue » → <strong>curl</strong>, c'est la langue commune des documentations.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Le fil rouge de la série : l'outil compte moins que la lecture — statut, en-têtes, corps, code de sortie. Celui qui sait lire les quatre débogue avec n'importe lequel des quatre."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "curl-deboguer-requete-erreurs",
+  "titre": "Déboguer une requête API avec curl : mode verbeux, codes de sortie, redirections, délais et certificats",
+  "resume": "Quand « ça ne marche pas », curl sait dire où ça casse : -v montre l'échange complet, le code de sortie distingue l'erreur HTTP (404 mais exit 0) de l'échec de transport (connexion refusée 7, délai 28), --fail-with-body rend les scripts honnêtes, -L et -w suivent les redirections, --retry a ses pièges, et -k n'est pas une solution aux erreurs de certificat.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "curl",
+   "debug",
+   "http",
+   "erreurs",
+   "tls",
+   "timeout"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "« L'API ne marche pas » peut vouloir dire cinq choses différentes : le nom de domaine ne se résout pas, la connexion est refusée, le certificat TLS est rejeté, le serveur répond 404, ou il répond trop lentement. curl distingue tous ces cas — à condition de savoir le lire. Voici la méthode, testée contre un serveur local."
+   },
+   {
+    "type": "h2",
+    "texte": "1. Le mode verbeux : voir l'échange complet"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -v http://localhost:3000/api/users"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les lignes préfixées <code>&gt;</code> sont ce que curl envoie, <code>&lt;</code> ce que le serveur répond, <code>*</code> les informations de connexion (résolution, connexion TCP, négociation TLS). C'est la première commande à lancer quand une requête se comporte bizarrement : on y voit la méthode réelle, les en-têtes exacts, les redirections et le statut final.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Deux variantes plus légères :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>curl -i URL</code> : en-têtes de réponse + corps, sans le bruit de connexion.</li><li><code>curl -I URL</code> : en-tête seulement, via une requête HEAD. Attention, HEAD est une vraie méthode : un serveur qui ne la gère pas sur cette route peut répondre <code>404</code> ou <code>405</code> alors que le GET fonctionne. Ne conclus pas trop vite.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et avant de partager une sortie <code>-v</code> dans un rapport de bogue ou un forum : retire les en-têtes <code>Authorization</code> et les cookies. Le mode verbeux les affiche en clair.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Erreur HTTP contre code de sortie : le piège des scripts"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le serveur envoie un <strong>statut HTTP</strong>. curl renvoie un <strong>code de sortie</strong> au shell. Ce ne sont pas les mêmes, et les confondre casse les scripts :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -s http://localhost:3000/api/absent\necho $?        # 0 — le transfert a réussi, même si la réponse est un 404"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un 404 est une réponse HTTP parfaitement valide : pour curl, la mission est accomplie. Dans un script ou un pipeline CI, c'est un faux succès. L'option <code>--fail-with-body</code> (curl ≥ 7.76) corrige ça en gardant le corps d'erreur, précieux pour le diagnostic :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -s --fail-with-body http://localhost:3000/api/absent\n# {\"erreur\":\"Introuvable\",\"chemin\":\"/api/absent\"}\necho $?        # 22 — échec HTTP"
+   },
+   {
+    "type": "p",
+    "texte": "Les codes de sortie qui racontent où ça a cassé, avant même qu'un statut HTTP existe :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Code</th><th>Étape qui a échoué</th></tr></thead><tbody><tr><td>6</td><td>Résolution du nom d'hôte (DNS)</td></tr><tr><td>7</td><td>Connexion impossible (port fermé, serveur arrêté)</td></tr><tr><td>22</td><td>Statut HTTP ≥ 400 avec <code>--fail</code> / <code>--fail-with-body</code></td></tr><tr><td>28</td><td>Délai dépassé (<code>--max-time</code> ou <code>--connect-timeout</code>)</td></tr><tr><td>60</td><td>Vérification du certificat TLS refusée</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Vérifiés localement : connexion refusée → <code>7</code>, délai dépassé → <code>28</code>, 404 avec <code>--fail-with-body</code> → <code>22</code>. La lecture est donc : code de sortie non nul = problème de transport ou échec signalé ; code 0 + statut 4xx/5xx = le serveur a répondu, lis son corps.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Redirections : suivre, ou constater"
+   },
+   {
+    "type": "html",
+    "html": "<p>Par défaut, curl ne suit pas les redirections : il te montre le <code>302</code> et s'arrête. C'est utile pour diagnostiquer (une API qui redirige vers une page de connexion HTML est un classique). Pour suivre et connaître l'URL finale :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -sL -o /dev/null -w '%{http_code} %{url_effective}\\n' http://localhost:3000/redir\n# 200 http://localhost:3000/api/users"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>-w</code> sait aussi mesurer les temps, ce qui répond à « c'est lent où ? » :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -s -o /dev/null -w 'code=%{http_code} total=%{time_total}s\\n' http://localhost:3000/api/users"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Délais et réessais, sans créer de doublons"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl --connect-timeout 3 --max-time 10 \\\n  --retry 2 --retry-max-time 25 http://localhost:3000/api/users"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>--connect-timeout</code> borne la phase de connexion, <code>--max-time</code> la tentative entière, <code>--retry-max-time</code> le moment où un nouvel essai peut encore démarrer. Testé contre un serveur qui répond <code>503</code> deux fois puis <code>200</code> : curl a réessayé et fini en succès — mais il a aussi affiché le corps des réponses <code>503</code> intermédiaires. Dans un script, combine <code>--retry</code> avec <code>-o fichier</code> ou <code>--fail</code> pour ne pas mélanger les corps.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle d'or des affiches, et elle est juste : <strong>réessaie les lectures, réfléchis avant de réessayer une écriture</strong>. Un POST réessayé après un délai dépassé peut créer la ressource deux fois, parce que le premier essai a peut-être réussi côté serveur sans que la réponse te parvienne. C'est le problème d'idempotence vu dans la série sur les bases REST.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Erreurs de certificat : -k n'est pas une solution"
+   },
+   {
+    "type": "p",
+    "texte": "Quand curl refuse un certificat (code 60), trois causes habituelles : émetteur non reconnu (autorité interne ou auto-signé), nom d'hôte qui ne correspond pas au certificat, certificat expiré — ou horloge système fausse, qui fait paraître un certificat valide comme expiré."
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche « ignorer les erreurs SSL » propose <code>curl -k</code>. En développement local contre ton propre serveur auto-signé, ça dépanne. Partout ailleurs, <code>-k</code> désactive exactement la protection qui empêche un intermédiaire de se faire passer pour ton API — identifiants compris. Les bonnes réponses :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Autorité interne d'entreprise : <code>curl --cacert autorite-interne.pem <a href=\"https://api.interne/health\">https://api.interne/health</a></code></li><li>Nom d'hôte différent : corrige l'URL ou le certificat, pas la vérification.</li><li>Expiré : renouvelle le certificat ; vérifie aussi l'horloge de ta machine.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "La démarche en résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><code>curl -v</code> pour voir l'échange réel ; <code>-i</code> pour la version courte.</li><li>Lire le code de sortie (<code>echo $?</code> immédiatement après) avant le statut HTTP.</li><li>En script : <code>-sS --fail-with-body</code>, délais explicites, jamais de faux succès sur un 404.</li><li>Redirection suspecte : sans <code>-L</code> d'abord, puis <code>-L -w '%{url_effective}'</code>.</li><li>Certificat refusé : <code>--cacert</code> ou correction, pas <code>-k</code> en production.</li></ol>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-oauth2-openid-connect-saml",
   "titre": "OAuth 2.0, OpenID Connect et SAML : ne plus les confondre",
   "resume": "OAuth 2.0 délègue un accès limité, OpenID Connect prouve qui s'est connecté, SAML fait du SSO d'entreprise en XML. Les affiches confondent les trois et montrent des flux périmés (Implicit, Password Grant) sans PKCE. Le démêlage complet : Authorization Code avec PKCE, Client Credentials, ID Token contre access token, state et nonce, et quand SAML vaut encore le coup.",
@@ -8594,6 +8945,92 @@
    {
     "type": "p",
     "texte": "Le fil conducteur : OAuth délègue, OIDC identifie, SAML fédère en entreprise. Une fois les rôles séparés, les schémas des affiches deviennent lisibles — et leurs raccourcis, visibles."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "rest-websockets-graphql-choisir",
+  "titre": "REST, WebSockets ou GraphQL : choisir le bon style d'API selon le besoin",
+  "resume": "Le comparatif visuel REST contre WebSockets contre GraphQL, corrigé de ses simplifications : REST pour les ressources et le cache HTTP, WebSockets pour le temps réel bidirectionnel (avec ses coûts d'exploitation), GraphQL pour les données imbriquées à la demande (avec ses pièges de cache et de requêtes coûteuses) — et la plupart des applications combinent les trois.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "rest",
+   "websockets",
+   "graphql",
+   "architecture"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Les affiches comparent les trois styles avec des analogies parlantes : REST, le facteur fiable ; WebSockets, la ligne téléphonique ouverte ; GraphQL, la liste d'épicerie précise. Les analogies sont bonnes. Les conclusions « REST pour les données statiques, GraphQL pour les données complexes » sont, elles, trop rapides. Voici le choix posé correctement."
+   },
+   {
+    "type": "h2",
+    "texte": "REST : des ressources, des verbes, le cache HTTP gratuit"
+   },
+   {
+    "type": "p",
+    "texte": "Le client demande une ressource par son URL, avec un verbe HTTP ; le serveur répond et oublie (sans état). Ce modèle épouse le Web : les réponses GET se mettent en cache par les navigateurs, les proxies et les CDN, les codes de statut sont standardisés, et n'importe quel outil — curl, Postman, un navigateur — sait l'interroger."
+   },
+   {
+    "type": "html",
+    "html": "<p>REST convient à la grande majorité des API : CRUD, données qui changent à rythme humain, intégrations publiques. Ses limites connues : le <em>sur-récupération</em> (la réponse contient plus de champs que l'écran n'en affiche) et les allers-retours multiples pour des données imbriquées (l'utilisateur, puis ses articles, puis les commentaires). On les atténue souvent par des réponses pensées par écran plutôt qu'en changeant de technologie.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "WebSockets : une connexion ouverte, dans les deux sens"
+   },
+   {
+    "type": "html",
+    "html": "<p>Après une poignée de main HTTP, la connexion reste ouverte : le serveur peut pousser des messages sans attendre une demande, le client aussi, en duplex intégral. C'est l'outil du <strong>temps réel</strong> : clavardage, notifications, prix qui défilent, collaboration, jeux, tableaux de bord vivants.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Ce que les affiches ne disent pas, c'est le coût d'exploitation :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>État côté serveur</strong> : chaque connexion ouverte occupe de la mémoire ; monter en charge demande de répartir les connexions et de synchroniser les instances (un message doit atteindre les clients connectés aux autres serveurs).</li><li><strong>Reconnexion</strong> : les réseaux mobiles coupent ; le client doit se reconnecter et resynchroniser ce qu'il a manqué. Ce n'est jamais « zéro latence » ni gratuit.</li><li><strong>Pas de cache HTTP</strong>, pas de codes de statut : le protocole applicatif (formats de messages, erreurs, authentification à la connexion) est à concevoir soi-même.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et si le besoin est seulement « le serveur pousse des mises à jour, le client ne dit rien », les <strong>Server-Sent Events</strong> (SSE) font la même chose en HTTP simple, avec reconnexion automatique intégrée. Beaucoup de « temps réel » n'a pas besoin du duplex.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "GraphQL : le client décrit exactement ce qu'il veut"
+   },
+   {
+    "type": "p",
+    "texte": "Un seul point d'entrée, le client envoie une requête qui décrit la forme de la réponse — champs choisis, relations imbriquées — et reçoit exactement ça, en un aller-retour. Fini la sur-récupération, fini l'enchaînement d'appels pour un écran riche. C'est le modèle des fils d'actualité et des applications mobiles où chaque écran a des besoins différents sur les mêmes données."
+   },
+   {
+    "type": "p",
+    "texte": "Les contreparties, rarement sur les affiches :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Le cache HTTP ne s'applique plus</strong> tel quel : tout passe en POST sur une URL unique. Le cache se gère côté client (Apollo, Relay) ou par requêtes persistées.</li><li><strong>Les requêtes coûteuses</strong> : un client peut demander une imbrication profonde qui écrase la base de données. Il faut limiter la profondeur et la complexité, paginer les listes, et surveiller les requêtes N+1 côté serveur.</li><li><strong>Les erreurs changent de forme</strong> : un <code>200</code> peut contenir un champ <code>errors</code> partiel. Les outils de supervision pensés pour les codes HTTP doivent s'adapter.</li><li>L'<strong>autorisation champ par champ</strong> devient un vrai sujet : chaque champ exposé doit vérifier qui demande.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le tableau honnête"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Critère</th><th>REST</th><th>WebSockets</th><th>GraphQL</th></tr></thead><tbody><tr><td>Modèle</td><td>Ressources + verbes HTTP</td><td>Messages sur connexion ouverte</td><td>Requête décrivant la réponse</td></tr><tr><td>Direction</td><td>Client → serveur, réponse</td><td>Bidirectionnel, poussé</td><td>Client → serveur, réponse</td></tr><tr><td>Cache HTTP</td><td>Oui, natif</td><td>Non</td><td>Non (cache client)</td></tr><tr><td>État serveur</td><td>Sans état</td><td>Connexions maintenues</td><td>Sans état</td></tr><tr><td>Idéal pour</td><td>CRUD, API publiques, intégrations</td><td>Temps réel, collaboration, flux</td><td>Écrans riches, données imbriquées</td></tr><tr><td>Piège principal</td><td>Sur-récupération, allers-retours</td><td>Exploitation, reconnexion, échelle</td><td>Requêtes coûteuses, N+1, autorisation</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "En pratique : on combine"
+   },
+   {
+    "type": "p",
+    "texte": "Le choix n'est presque jamais exclusif. Une application typique fait son CRUD en REST, pousse ses notifications en WebSockets ou SSE, et réserve GraphQL à l'écran qui agrège tout. La bonne question n'est pas « quel style est le meilleur » mais, pour chaque besoin : qui initie l'échange, à quelle fréquence les données changent, et quelle forme de réponse l'écran consomme. Commence par REST — c'est le défaut raisonnable — et ajoute le temps réel ou GraphQL là où un besoin mesuré l'exige."
    }
   ],
   "source": "mon-blog"
@@ -8881,6 +9318,321 @@
    {
     "type": "p",
     "texte": "Pour le middleware Express (journalisation, authentification, gestion d'erreurs), voir l'article déjà publié sur le sujet ; cette API-ci est le squelette sur lequel le brancher."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "curl-tester-api-terminal",
+  "titre": "Tester une API avec curl : GET, JSON, en-têtes, formulaires et fichiers, depuis le terminal",
+  "resume": "Le carrousel « guide complet de curl pour tester une API » et les notes d'étude HTTP, triés et exécutés contre un serveur local : GET et paramètres encodés, POST JSON avec --json, PUT/PATCH/DELETE, en-têtes, authentification Basic et Bearer sans secret en clair, formulaire urlencodé contre multipart, envoi et téléchargement de fichiers, cookies de session.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "curl",
+   "api",
+   "terminal",
+   "http",
+   "json",
+   "test"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "curl est l'outil que toutes les documentations d'API citent en premier, parce qu'il est partout : Linux, macOS, et Windows moderne l'incluent. Pas d'interface à ouvrir, pas de compte à créer : une commande, une requête, la réponse brute. C'est l'outil idéal pour répondre à la question « est-ce que l'API répond, et qu'est-ce qu'elle répond exactement ? » avant d'écrire la moindre ligne de code client."
+   },
+   {
+    "type": "html",
+    "html": "<p>Tous les exemples ci-dessous ont été exécutés contre un petit serveur de test local (<code>http://localhost:3000</code>). Remplace l'adresse par celle de ton API.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. GET : la requête par défaut"
+   },
+   {
+    "type": "p",
+    "texte": "Sans option qui change la méthode, curl envoie un GET et affiche le corps de la réponse :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl http://localhost:3000/api/users"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{\"data\":[{\"id\":1,\"nom\":\"Ada\"},{\"id\":2,\"nom\":\"Grace\"}],\"page\":1}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour les paramètres de requête, deux pièges : le <code>&amp;</code> que le shell interprète (mets l'URL entre guillemets), et les caractères spéciaux à encoder. L'option <code>--get --data-urlencode</code> fait l'encodage pour toi :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl --get --data-urlencode 'q=thé & café' http://localhost:3000/api/users"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le serveur reçoit bien <code>q</code> = <code>thé &amp; café</code>, accents et esperluette compris. Écrire l'URL à la main avec des espaces ou un <code>&amp;</code> non protégé est la cause classique du « ça marche dans le navigateur mais pas en curl ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Envoyer du JSON : POST, PUT, PATCH, DELETE"
+   },
+   {
+    "type": "html",
+    "html": "<p>Depuis curl 7.82, l'option <code>--json</code> fait tout d'un coup : méthode POST, <code>Content-Type: application/json</code>, <code>Accept: application/json</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -i --json '{\"nom\":\"Yves\"}' http://localhost:3000/api/users"
+   },
+   {
+    "type": "code",
+    "lang": "http",
+    "texte": "HTTP/1.1 201 Created\nLocation: /api/users/3"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'option <code>-i</code> affiche les en-têtes de réponse avant le corps — ici on voit le <code>201</code> et l'en-tête <code>Location</code> de la ressource créée. Avec un curl plus vieux, l'équivalent explicite reste :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -X POST -H 'Content-Type: application/json' \\\n  -d '{\"nom\":\"Yves\"}' http://localhost:3000/api/users"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pour un corps volumineux, lis-le depuis un fichier plutôt que de le taper : <code>--json @item.json</code> (ou <code>-d @item.json</code> avec l'en-tête manuel).</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Les autres méthodes suivent le même patron — souviens-toi que PUT remplace la ressource entière, PATCH la modifie partiellement :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -X PATCH -H 'Content-Type: application/json' \\\n  -d '{\"nom\":\"Jane\"}' http://localhost:3000/api/users/5\n\ncurl -X DELETE http://localhost:3000/api/users/5"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le DELETE réussi répond souvent <code>204 No Content</code> : aucun corps, c'est normal. Pour vérifier le code sans le corps, <code>-w</code> formate la sortie :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -s -o /dev/null -w '%{http_code}\\n' -X DELETE http://localhost:3000/api/users/5\n# 204"
+   },
+   {
+    "type": "h2",
+    "texte": "3. En-têtes et authentification, sans secret en clair"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque <code>-H</code> ajoute un en-tête. Pour un jeton Bearer, ne colle jamais la vraie valeur dans un script partagé ou un historique de shell : passe par une variable d'environnement.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -H \"Authorization: Bearer $API_TOKEN\" http://localhost:3000/api/profil"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé : avec le bon jeton, <code>200</code> et le profil ; sans jeton, <code>401</code>. Pour l'authentification Basic, <code>curl --user alice <a href=\"https://…\">https://…</a></code> demande le mot de passe au clavier au lieu de l'écrire dans la commande — les affiches qui montrent <code>username:password</code> en clair dans l'URL ou la commande sont à ne pas imiter : la commande finit dans l'historique du shell et la liste des processus. Et Basic comme Bearer exigent HTTPS dès qu'on sort de <code>localhost</code> : ce sont des identifiants lisibles par quiconque intercepte le trafic.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Formulaire classique contre envoi de fichier"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux formats d'envoi coexistent, et les confondre donne des <code>400</code> mystérieux :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Formulaire urlencodé</strong> (<code>application/x-www-form-urlencoded</code>), celui des formulaires HTML simples. <code>--data-urlencode</code> encode chaque champ :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl --data-urlencode 'name=Ada Lovelace' --data-urlencode 'level=1' \\\n  http://localhost:3000/api/form"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le serveur reçoit <code>name=Ada+Lovelace&amp;level=1</code>. Note que <code>-d</code> seul envoie aussi ce format par défaut — c'est pour ça qu'un POST JSON sans l'en-tête <code>Content-Type: application/json</code> échoue souvent : le serveur lit du formulaire, pas du JSON.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>Multipart</strong> (<code>multipart/form-data</code>), obligatoire dès qu'un fichier part. L'option <code>-F</code> construit les parties, et <code>@</code> lit le fichier local :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -F 'file=@notes.txt' -F 'label=demo' http://localhost:3000/api/upload"
+   },
+   {
+    "type": "html",
+    "html": "<p>curl génère lui-même la frontière (<em>boundary</em>) entre les parties : ne mets jamais l'en-tête <code>Content-Type: multipart/form-data</code> à la main, tu écraserais la frontière qu'il vient de calculer.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Télécharger, sauvegarder, garder une session"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -O http://localhost:3000/fichier.txt      # garde le nom d'origine\ncurl -o reponse.json http://localhost:3000/api/users   # nom choisi\ncurl -s http://localhost:3000/api/users | jq -r '.data[0].nom'   # Ada"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le tuyau vers <code>jq</code> transforme curl en outil d'inspection JSON : <code>-r</code> affiche la chaîne sans guillemets. Et <code>-s</code> (silencieux) supprime la barre de progression qui polluerait la sortie — combine avec <code>-S</code> pour garder les messages d'erreur : <code>-sS</code> est le réflexe à prendre dans les scripts.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour les API à session par cookie, curl tient un « pot à cookies » :"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl -s -o /dev/null -c cookies.txt http://localhost:3000/cookies/set\ncurl -s -b cookies.txt http://localhost:3000/cookies\n# {\"cookie\":\"theme=dark\"}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>-c</code> écrit les cookies reçus, <code>-b</code> les renvoie. Ce fichier contient alors un identifiant de session : protège-le comme un mot de passe, et ne le commite jamais.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>GET par défaut ; <code>--get --data-urlencode</code> pour des paramètres propres.</li><li><code>--json</code> (curl ≥ 7.82) ou <code>-H 'Content-Type: application/json'</code> + <code>-d</code> pour du JSON ; <code>-i</code> pour voir statut et en-têtes.</li><li>Jetons et mots de passe : variables d'environnement ou saisie au clavier, jamais en clair dans la commande.</li><li>Formulaire urlencodé pour les champs, multipart <code>-F</code> pour les fichiers — et jamais de <code>Content-Type</code> multipart manuel.</li><li><code>-sS</code>, <code>-o</code>, <code>-O</code>, <code>jq</code> et le pot à cookies <code>-c</code>/<code>-b</code> couvrent l'essentiel du quotidien.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "La suite logique : quand la requête échoue, lire ce que curl raconte — mode verbeux, codes de sortie et délais — c'est l'article de débogage de cette série."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "postman-tester-api-collections",
+  "titre": "Tester une API avec Postman : collections, environnements, tests automatiques et Newman",
+  "resume": "L'affiche « API Testing with Postman » dépliée en méthode : organiser ses requêtes en collections, basculer local/développement/production avec les environnements et les variables, écrire des tests pm.test qui vérifient statut et contenu, chaîner les requêtes, lancer le tout en ligne de commande avec Newman — et garder les secrets hors des collections partagées.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "postman",
+   "api",
+   "test",
+   "newman",
+   "collection",
+   "environnement"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>curl est parfait pour une requête ponctuelle. Mais dès qu'une API compte vingt routes, trois environnements et un jeton qui expire, retaper des commandes devient le goulot. Postman prend le relais : une interface pour explorer, organiser et — c'est le point souvent manqué — <strong>tester automatiquement</strong> ses requêtes. Voici la méthode complète, de la première requête au lancement en intégration continue.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. La première requête, puis l'organiser"
+   },
+   {
+    "type": "html",
+    "html": "<p>Méthode, URL, onglet <em>Params</em> pour les paramètres, <em>Authorization</em> pour le jeton, <em>Body</em> en mode <em>raw + JSON</em> pour envoyer des données, bouton <em>Send</em>. La réponse affiche statut, temps et taille — trois informations à regarder avant même le corps.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le réflexe qui change tout : <strong>sauvegarder chaque requête utile dans une collection</strong>, nommée par intention (« Créer un utilisateur », pas « POST /users »). Une collection bien rangée devient la documentation vivante de l'API, exécutable en un clic. C'est aussi elle qu'on partage avec un collègue ou qu'on versionne dans Git (export JSON).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Environnements et variables : ne plus coder les adresses en dur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège classique : des URL <code>http://localhost:3000/…</code> partout, à réécrire le jour du déploiement. La solution Postman : des <strong>environnements</strong> (Local, Développement, Production) qui définissent des variables, et des requêtes qui les utilisent :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "{{baseUrl}}/api/users\nAuthorization: Bearer {{token}}"
+   },
+   {
+    "type": "p",
+    "texte": "On bascule d'environnement dans le menu déroulant, toutes les requêtes suivent. Les variables existent à plusieurs niveaux (globales, collection, environnement, locales) ; en cas de doublon, la plus locale gagne."
+   },
+   {
+    "type": "p",
+    "texte": "Deux règles de sécurité, parce que les collections se partagent et se commitent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Les <strong>secrets</strong> (jetons, clés API) vivent dans l'environnement, marqué comme secret, jamais dans la collection exportée. Un jeton commité dans Git est un jeton à révoquer.</li><li>L'environnement Production mérite une vigilance particulière : une requête DELETE lancée « pour voir » avec le mauvais environnement actif est une histoire que beaucoup d'équipes peuvent raconter.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Des tests dans l'onglet Tests : vérifier, pas seulement regarder"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est la fonction qui transforme Postman en outil de test. Dans l'onglet <em>Tests</em> d'une requête, du JavaScript s'exécute après la réponse :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "pm.test(\"Statut 201 et ressource créée\", function () {\n  pm.response.to.have.status(201);\n  const corps = pm.response.json();\n  pm.expect(corps.id).to.be.a(\"number\");\n  pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/users/\");\n});\n\npm.test(\"Réponse JSON\", function () {\n  pm.response.to.have.header(\"Content-Type\", \"application/json\");\n});"
+   },
+   {
+    "type": "p",
+    "texte": "Les résultats s'affichent en vert ou rouge sous la réponse. Les tests utiles vérifient le statut, la forme du corps (champs présents, types), les en-têtes importants et le temps de réponse — pas seulement « ça répond 200 »."
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <strong>chaînage</strong> se fait par variables : un test (ou un script <em>pre-request</em>) peut enregistrer une valeur pour les requêtes suivantes. Le patron classique : la requête de connexion stocke le jeton, toutes les autres l'utilisent.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// Dans les Tests de la requête de connexion\nconst corps = pm.response.json();\npm.environment.set(\"token\", corps.token);"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Lancer la collection entière : Runner et Newman"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le <em>Collection Runner</em> exécute toutes les requêtes d'une collection dans l'ordre, avec leurs tests, et produit un rapport. Pour l'automatiser — script, tâche planifiée, pipeline CI — <strong>Newman</strong> est le lanceur en ligne de commande de Postman :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "npx newman run ma-collection.json -e environnement-local.json"
+   },
+   {
+    "type": "html",
+    "html": "<p>Newman renvoie un code de sortie non nul si un test échoue : c'est ce qui permet de brancher la collection dans une intégration continue et de détecter une régression d'API avant les utilisateurs. C'est l'équivalent, côté Postman, du <code>--fail-with-body</code> de curl : un échec doit faire échouer le pipeline, pas seulement s'afficher en rouge.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Le reste de la boîte à outils"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Serveur mock</strong> : Postman peut simuler une API à partir d'exemples sauvegardés, pour développer le client avant que le serveur existe. Utile, à condition de ne pas confondre le mock avec le comportement réel.</li><li><strong>Documentation générée</strong> : une collection décrite produit une page de documentation partageable.</li><li><strong>Monitors</strong> : exécution planifiée d'une collection depuis le nuage Postman pour surveiller une API en production. À peser : tes requêtes et variables partent alors chez un tiers.</li><li><strong>Import curl</strong> : Postman sait importer une commande curl (et exporter une requête en curl). Le va-et-vient avec le terminal est donc sans friction : on explore dans Postman, on automatise en curl ou en Newman.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "curl ou Postman ?"
+   },
+   {
+    "type": "p",
+    "texte": "Les deux, pour des moments différents. Postman pour explorer une API inconnue, organiser un jeu de requêtes, montrer à un collègue. curl pour le script, le serveur sans interface, le diagnostic réseau fin et la commande qu'on colle dans un rapport de bogue. La collection testée par Newman fait le pont : pensée dans l'interface, exécutée en ligne de commande."
    }
   ],
   "source": "mon-blog"
