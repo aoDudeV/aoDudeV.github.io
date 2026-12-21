@@ -60,10 +60,20 @@ import Base from '../layouts/Base.astro';
     <a class="bouton" href="/archives/">Parcourir les archives</a>
   </div>
 
+  <div class="aucun-resultat" data-liste-erreur hidden role="alert">
+    <p>
+      ⚠️ Ta liste n’a pas pu s’afficher. Tes articles sauvegardés ne sont pas
+      effacés : recharge la page, et si le problème continue, signale-le.
+    </p>
+  </div>
+
   <ol class="ma-liste" data-ma-liste></ol>
 
   <script is:inline>
-    (() => {
+    // Le script du layout qui définit window.FilRougeListe est placé après
+    // le contenu de la page : il faut donc attendre la fin de l’analyse du
+    // document avant d’initialiser le rendu, sinon l’API n’existe pas encore.
+    function demarrerListe() {
       const conteneur = document.querySelector('[data-ma-liste]');
       const vide = document.querySelector('[data-liste-vide]');
       const resume = document.querySelector('[data-liste-resume]');
@@ -76,7 +86,11 @@ import Base from '../layouts/Base.astro';
       );
       const reprendre = document.querySelector('[data-liste-reprendre]');
       const retirerLus = document.querySelector('[data-liste-retirer-lus]');
-      if (!conteneur || !window.FilRougeListe) return;
+      const erreur = document.querySelector('[data-liste-erreur]');
+      if (!conteneur || !window.FilRougeListe) {
+        if (erreur) erreur.hidden = false;
+        return;
+      }
 
       const echapper = (texte) =>
         String(texte ?? '')
@@ -95,6 +109,7 @@ import Base from '../layouts/Base.astro';
         const pourcentage =
           liste.length === 0 ? 0 : Math.round((lus / liste.length) * 100);
 
+        if (erreur) erreur.hidden = true;
         vide.hidden = liste.length !== 0;
         resume.hidden = liste.length === 0;
 
@@ -200,7 +215,19 @@ import Base from '../layouts/Base.astro';
 
       window.addEventListener('fil-rouge-liste', () => rendre());
       window.addEventListener('storage', () => rendre());
-      rendre();
-    })();
+      try {
+        rendre();
+      } catch {
+        if (erreur) erreur.hidden = false;
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', demarrerListe, {
+        once: true,
+      });
+    } else {
+      demarrerListe();
+    }
   </script>
 </Base>
