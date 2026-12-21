@@ -9826,6 +9826,84 @@
   "source": "mon-blog"
  },
  {
+  "slug": "frontend-backend-fullstack-roles-frontiere",
+  "titre": "Frontend, backend, full stack : où passe vraiment la frontière",
+  "resume": "La vitrine et la cuisine : ce que chaque côté fait, ce qu'il ne doit jamais décider seul, et pourquoi « full stack » décrit un périmètre, pas un super-pouvoir.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "frontend",
+   "backend",
+   "fullstack",
+   "architecture",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Les affiches de ma collection répètent la même image, et elle est bonne : le <strong>frontend</strong> est la vitrine du restaurant, le <strong>backend</strong> est la cuisine. Le client voit la salle, le menu, le serveur ; il ne voit ni les recettes, ni le frigo, ni qui a le droit d'entrer en cuisine.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le frontend : présenter et recueillir"
+   },
+   {
+    "type": "p",
+    "texte": "Le frontend (HTML, CSS, JavaScript dans le navigateur ou l'application mobile) s'occupe de :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>afficher</strong> : mise en page, responsive, accessibilité, états de chargement et d'erreur ;</li><li><strong>recueillir</strong> : formulaires, clics, navigation ;</li><li><strong>valider pour le confort</strong> : « ce champ est requis » avant même d'envoyer.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Ce qu'il ne peut pas garantir : quoi que ce soit. Tout code livré au navigateur peut être lu, modifié, contourné. Un bouton caché n'est pas une permission refusée ; un prix calculé dans la page n'est pas un prix."
+   },
+   {
+    "type": "h2",
+    "texte": "Le backend : décider et conserver"
+   },
+   {
+    "type": "p",
+    "texte": "Le backend reçoit des requêtes et tranche :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>authentification et autorisation</strong> : qui es-tu, qu'as-tu le droit de faire ;</li><li><strong>règles métier</strong> : ce rabais s'applique-t-il, cette place est-elle encore libre ;</li><li><strong>persistance</strong> : base de données, transactions, sauvegardes ;</li><li><strong>intégrations</strong> : paiement, courriel, autres API, avec des secrets qui ne quittent jamais le serveur.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La règle d'or qui résume la frontière : <strong>le frontend propose, le backend dispose</strong>. Validation des deux côtés, mais pour des raisons différentes — confort côté client, sécurité et vérité côté serveur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "JavaScript des deux côtés, deux métiers"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même langage, environnements différents : dans le navigateur, JavaScript manipule le DOM, écoute les clics, stocke dans <code>localStorage</code> ; sur le serveur avec Node.js, il lit des fichiers, écoute un port HTTP, parle à une base de données. Confondre les deux produit les erreurs classiques : chercher <code>document</code> côté serveur, ou mettre une clé secrète dans le code du navigateur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Et le full stack ?"
+   },
+   {
+    "type": "html",
+    "html": "<p>« Full stack » veut dire qu'une personne (ou une petite équipe) couvre les deux côtés <strong>et leur jonction</strong> : le contrat d'API entre les deux. Ce n'est ni « tout connaître » ni un titre magique : c'est un périmètre de responsabilité. En pratique, on est rarement également fort partout ; on sait assez de chaque côté pour livrer une fonctionnalité complète et savoir où elle peut casser.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Vitrine contre cuisine, proposition contre décision. Quand tu hésites sur l'endroit où mettre une règle, pose la question : « si quelqu'un contourne l'interface, est-ce que ça doit encore tenir ? » Si oui, c'est du backend."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-entetes-http-essentiels",
   "titre": "Les en-têtes HTTP d'une API : les 15 qui comptent, et HMAC/mTLS en prime",
   "resume": "L'affiche « API Headers Explained » liste quinze en-têtes. Les voici regroupés par fonction — identité, contenu, cache, traçabilité — avec les pièges de chacun, plus les deux méthodes d'authentification avancées que les affiches du lot ajoutent au panorama : signature HMAC et certificats mTLS.",
@@ -9901,6 +9979,251 @@
    {
     "type": "html",
     "html": "<p>Quand une API se comporte bizarrement, lis les en-têtes avant le corps : un <code>Content-Type</code> absent, un cache trop agressif, un <code>Origin</code> refusé ou un identifiant de requête introuvable expliquent la majorité des mystères.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nodejs-modules-commonjs-esm-npm",
+  "titre": "Modules Node.js et npm : CommonJS, ESM, package.json et le lockfile",
+  "resume": "require contre import, le rôle exact de package.json et package-lock.json, et pourquoi npm ci plutôt que npm install en production.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nodejs",
+   "npm",
+   "esm",
+   "commonjs",
+   "modules"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Deux systèmes de modules cohabitent dans Node.js, et la moitié des erreurs de démarrage viennent de leur mélange. Voici la carte."
+   },
+   {
+    "type": "h2",
+    "texte": "CommonJS : l'historique"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// calc.cjs\nexports.addition = (a, b) => a + b;\n\n// autre fichier\nconst calc = require(\"./calc.cjs\");"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>require()</code> charge de façon synchrone, <code>module.exports</code> / <code>exports</code> publie. C'est le format par défaut des fichiers <code>.js</code> tant que rien ne dit le contraire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "ESM : le standard JavaScript"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import { readFile } from \"node:fs/promises\";\nexport function addition(a, b) { return a + b; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>On active ESM soit avec <code>\"type\": \"module\"</code> dans <code>package.json</code>, soit avec l'extension <code>.mjs</code>. Le préfixe <code>node:</code> pour les modules intégrés (<code>node:fs</code>, <code>node:http</code>, <code>node:test</code>) dit clairement « ceci vient de Node, pas d'un paquet installé ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les deux ensemble, sans douleur"
+   },
+   {
+    "type": "p",
+    "texte": "Règles pratiques vérifiées :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Un fichier ESM peut importer un module CommonJS : <code>import calc from \"./calc.cjs\"</code> fonctionne, testé — le résultat arrive comme export par défaut.</li><li>L'inverse est plus contraignant : <code>require()</code> d'un module ESM n'est possible que dans des cas limités selon la version de Node ; ne compte pas dessus pour du code portable.</li><li>Choisis <strong>un</strong> système par projet et reste cohérent. Le piège vu dans les affiches de la série précédente : du code en <code>import</code> sans <code>\"type\": \"module\"</code> — le programme plante au premier démarrage.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "package.json et package-lock.json"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>package.json</code> : le manifeste que <strong>tu</strong> écris — nom, scripts (<code>npm start</code>, <code>npm test</code>), dépendances demandées avec des plages de versions.</li><li><code>package-lock.json</code> : l'arbre <strong>résolu</strong> que npm écrit — versions exactes de chaque paquet et sous-paquet. Il se versionne dans Git : c'est lui qui rend l'installation reproductible d'une machine à l'autre.</li><li><code>node_modules/</code> : le résultat de l'installation. Ne se versionne pas ; il se régénère.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "npm install contre npm ci"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>npm install</code> : installe et peut <strong>mettre à jour</strong> le lockfile. C'est l'outil du quotidien en développement.</li><li><code>npm ci</code> : supprime <code>node_modules</code> et installe <strong>exactement</strong> le lockfile, sans le modifier. C'est celui des pipelines CI/CD et des déploiements : même arbre partout, ou échec franc si le lockfile et <code>package.json</code> se contredisent.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et <code>npm init -y</code> pour démarrer vite, oui — mais relis le <code>package.json</code> généré : scripts, type de module et point d'entrée méritent trente secondes d'attention avant le premier commit.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un système de modules par projet, <code>node:</code> pour les intégrés, lockfile versionné, <code>npm ci</code> là où la reproductibilité compte.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nodejs-ou-django-choisir-backend",
+  "titre": "Node.js ou Django pour ton back-end : choisir sans guerre de religion",
+  "resume": "Même travail, deux philosophies : runtime JavaScript minimaliste contre framework Python tout-en-un. Critères concrets plutôt que slogans.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nodejs",
+   "django",
+   "backend",
+   "choix",
+   "architecture"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "L'affiche comparative de ma collection oppose Node.js et Django comme deux équipes. En réalité, ce ne sont même pas des objets de même nature — et c'est le premier critère de choix."
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'on compare vraiment"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Node.js</strong> est un <strong>environnement d'exécution</strong> JavaScript. Le framework web (Express ou autre), l'ORM, l'authentification, l'admin : tu les choisis et les assembles.</li><li><strong>Django</strong> est un <strong>framework</strong> Python « batteries incluses » : routage, ORM, migrations, authentification, interface d'administration, formulaires — beaucoup de décisions déjà prises, de façon cohérente.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Comparer « Node contre Django », c'est donc comparer « assembler » contre « adopter »."
+   },
+   {
+    "type": "h2",
+    "texte": "Quand Node/Express a l'avantage"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>L'équipe vit déjà en JavaScript/TypeScript des deux côtés : un seul langage, des types et validations partagés entre frontend et backend.</li><li>Beaucoup de connexions simultanées qui attendent (temps réel, notifications, API d'agrégation) : le modèle non bloquant de Node y excelle.</li><li>Besoin d'un service petit et précis, où un framework complet serait du poids mort.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand Django a l'avantage"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Application métier classique centrée sur les données : comptes, permissions, formulaires, rapports — l'admin intégré seul peut faire gagner des semaines.</li><li>Équipe Python, ou écosystème Python déjà là (données, automatisation).</li><li>Préférence pour les conventions : moins de choix à faire, moins de façons de se tromper, structure prévisible d'un projet à l'autre.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les critères qui ne devraient pas décider"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>« Plus rapide » sans mesure sur <strong>ton</strong> cas : les deux tiennent largement la charge d'un projet typique ; la base de données et les requêtes mal écrites saturent bien avant le langage.</li><li>Les classements de popularité des affiches : ils datent, mélangent les catégories et ne connaissent ni ton équipe ni ton hébergement.</li><li>« Le temps réel » comme slogan : Django le fait aussi (Channels), Node le fait naturellement ; la question est la proportion de ton application qui est temps réel.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Une grille simple"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>Quel langage l'équipe maîtrise-t-elle déjà ? (C'est souvent la réponse.)</li><li>Le projet est-il surtout des données et des écrans d'administration, ou surtout des connexions et des événements ?</li><li>Veux-tu choisir chaque pièce, ou hériter d'un ensemble cohérent ?</li><li>Ton hébergement et tes habitudes d'exploitation favorisent-ils l'un des deux ?</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Node/Express : assembler du JavaScript sur mesure. Django : adopter un cadre Python complet. Les deux sont de bons back-ends ; le mauvais choix, c'est celui fait pour des raisons d'affiche plutôt que d'équipe et de problème."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nodejs-event-loop-async-non-bloquant",
+  "titre": "Node.js sans bloquer : event loop, async/await et le piège du calcul lourd",
+  "resume": "Pourquoi Node encaisse beaucoup de requêtes qui attendent, ce que l'event loop ordonnance vraiment, et comment un seul calcul synchrone gèle tout le monde.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nodejs",
+   "event-loop",
+   "async",
+   "performance",
+   "javascript"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>On présente souvent Node.js comme « rapide ». C'est imprécis : Node est surtout <strong>bon à attendre</strong>. Comprendre la différence évite les deux erreurs opposées — tout mettre en synchrone, ou croire que <code>async</code> rend le calcul parallèle.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un fil, une file d'événements"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ton JavaScript s'exécute sur <strong>un seul fil principal</strong>. Quand il lance une opération d'entrée-sortie (réseau, disque, base de données), il ne reste pas planté devant : il enregistre une suite à exécuter plus tard et passe à autre chose. L'<strong>event loop</strong> (boucle d'événements, fournie par libuv sous Node) distribue ces suites quand elles sont prêtes.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Conséquence directe : pendant qu'une requête attend la base de données, Node en sert d'autres. C'est pour ça qu'un petit serveur Node tient beaucoup de connexions simultanées."
+   },
+   {
+    "type": "h2",
+    "texte": "L'ordre d'exécution, démontré"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "console.log(\"1 synchrone\");\nsetTimeout(() => console.log(\"5 setTimeout 0\"), 0);\nsetImmediate(() => console.log(\"4 setImmediate\"));\nPromise.resolve().then(() => console.log(\"3 promesse\"));\nprocess.nextTick(() => console.log(\"2 nextTick\"));"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sortie réelle (Node 24) : <code>1, 2, 3, 4, 5</code>. Le synchrone d'abord, puis les micro-tâches (<code>nextTick</code>, promesses), puis les phases de la boucle. Attention au piège : l'ordre relatif de <code>setTimeout(…, 0)</code> et <code>setImmediate</code> peut varier selon le contexte (dans un callback d'E/S ou non) — les affiches qui promettent un ordre absolu simplifient trop. Ne bâtis jamais une logique métier là-dessus.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "async/await : lisible, pas magique"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>await</code> suspend <strong>la fonction en cours</strong>, pas le processus. Deux usages à ne pas confondre, mesurés :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>trois attentes de 100 ms lancées ensemble avec <code>Promise.all</code> : environ <strong>100 ms</strong> au total ;</li><li>les mêmes attentes enchaînées une par une dans une boucle <code>for…await</code> : environ <strong>150 ms</strong> pour trois fois 50 ms.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand les opérations sont indépendantes, lance-les ensemble ; quand chacune dépend du résultat précédent, enchaîne. Et entoure les <code>await</code> d'un <code>try/catch</code> : une promesse rejetée non rattrapée peut terminer le processus.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le vrai danger : bloquer le fil"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un calcul lourd synchrone — trier un énorme tableau, hacher sans la version asynchrone, <code>JSON.parse</code> d'un fichier géant, boucle de calcul — monopolise le fil unique : <strong>toutes</strong> les requêtes attendent, même les plus simples. Remèdes, par ordre de simplicité :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>découper le travail ou le rendre asynchrone quand l'API existe ;</li><li>déléguer aux <strong>worker threads</strong> pour du calcul JavaScript intensif ;</li><li>lancer plusieurs processus (<strong>cluster</strong> ou plusieurs instances derrière un répartiteur) pour utiliser plusieurs cœurs ;</li><li>mesurer d'abord : délai de l'event loop et latence p95 disent si c'est vraiment le problème.</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Node n'accélère pas ton calcul ; il évite d'attendre les bras croisés. Écris du code qui attend proprement, et sors le calcul lourd du fil principal."
    }
   ],
   "source": "mon-blog"
@@ -10205,6 +10528,90 @@
    {
     "type": "html",
     "html": "<ul><li>Remplacer la <code>Map</code> par une base (MongoDB/Mongoose comme l'affiche, ou SQLite pour rester simple) avec index unique sur le code.</li><li>Incrémenter le compteur de façon atomique (<code>$inc</code> ou équivalent), pas en lisant puis réécrivant.</li><li>Ajouter expiration des liens, alias personnalisés validés, et une page d'avertissement avant redirection si le service devient public.</li><li>Journaliser sans stocker d'adresses IP brutes plus longtemps que nécessaire : l'analytique n'exige pas la surveillance.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "projet-reservation-course-backend",
+  "titre": "Projet back-end : une réservation de course, machine à états d'abord",
+  "resume": "Le projet « ride booking » des affiches, repris par le bon bout : états et transitions interdites, tarif, puis seulement les routes.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "projet",
+   "backend",
+   "express",
+   "machine-a-etats",
+   "nodejs"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Parmi les projets des affiches, la réservation de course (type taxi/Uber) est un excellent exercice back-end — à condition de ne pas commencer par les routes. Le cœur du projet, ce sont les <strong>états d'une course</strong> et les transitions permises.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La machine à états"
+   },
+   {
+    "type": "code",
+    "lang": "",
+    "texte": "demandee → acceptee → en_cours → terminee\n    ↓          ↓\n annulee    annulee"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une course demandée peut être acceptée ou annulée ; acceptée, elle démarre ou s'annule ; en cours, elle se termine. Tout le reste — passer de <code>demandee</code> directement à <code>terminee</code>, annuler une course terminée — doit être <strong>refusé par le serveur</strong>, pas seulement caché dans l'interface.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const transitions = {\n  demandee: [\"acceptee\", \"annulee\"],\n  acceptee: [\"en_cours\", \"annulee\"],\n  en_cours: [\"terminee\"],\n  terminee: [],\n  annulee: [],\n};\n\nexport function changerEtat(course, nouvelEtat) {\n  if (!transitions[course.etat].includes(nouvelEtat)) {\n    throw new Error(`transition interdite: ${course.etat} -> ${nouvelEtat}`);\n  }\n  return { ...course, etat: nouvelEtat };\n}\n\nexport function tarif(km) {\n  if (!(km > 0)) throw new Error(\"distance invalide\");\n  return Math.round((3.5 + 1.8 * km) * 100) / 100;\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé avec <code>node:test</code> : parcours complet valide, saut <code>demandee → terminee</code> refusé, tarif de 10 km = 21,50. Trois tests, trois réussis — la logique métier est prouvée avant qu'une seule route existe.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les routes, ensuite"
+   },
+   {
+    "type": "p",
+    "texte": "Une fois les règles en place, l'API devient presque mécanique :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>POST /courses</code> — créer une demande (départ, destination) → 201 ;</li><li><code>POST /courses/:id/accepter</code> — un chauffeur accepte (autorisation : chauffeurs seulement, et un seul gagnant si deux acceptent en même temps — c'est là que la transaction ou la mise à jour conditionnelle compte) ;</li><li><code>POST /courses/:id/demarrer</code>, <code>POST /courses/:id/terminer</code>, <code>POST /courses/:id/annuler</code> ;</li><li><code>GET /courses/:id</code> — état courant, réservé aux participants de la course.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque route appelle <code>changerEtat</code> et traduit l'erreur en <strong>409 Conflict</strong> : la demande est comprise, mais l'état actuel l'interdit. C'est le code juste, pas un 400 générique.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce que les affiches promettent trop vite"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>« Chauffeurs à proximité »</strong> suppose géolocalisation, index spatial et vie privée des positions — un projet en soi, pas une case à cocher.</li><li><strong>Le suivi en temps réel</strong> demande WebSockets ou SSE, reconnexions, et quoi faire quand le téléphone perd le réseau dans un tunnel.</li><li><strong>Le paiement</strong> ne se code pas soi-même : fournisseur spécialisé, webhooks signés, remboursements.</li><li>Les secrets d'exemple affichés en clair dans les captures (chaînes de connexion, clés) ne doivent jamais finir dans un vrai dépôt : variables d'environnement dès le premier jour.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Par où grandir"
+   },
+   {
+    "type": "p",
+    "texte": "Historique des courses, notation des chauffeurs, estimation de prix avant demande, file d'attente d'assignation. Chaque ajout touche la machine à états : c'est exactement pour ça qu'on l'a écrite et testée en premier."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "États et transitions d'abord, tarif testé, routes ensuite. Un projet « clone » devient formateur quand on traite ses règles métier comme le vrai sujet."
    }
   ],
   "source": "mon-blog"
@@ -10542,6 +10949,89 @@
    {
     "type": "html",
     "html": "<p>En résumé : rien de sensible dans localStorage ; cookie <code>HttpOnly; Secure; SameSite</code> pour le web ; access token court, refresh rotatif ; déconnexion = révocation côté serveur ; et si l'application grandit, BFF. Le code cookie de cet article a été exécuté localement et l'en-tête <code>Set-Cookie</code> vérifié attribut par attribut.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "structure-dossiers-backend-couches-ou-fonctionnalites",
+  "titre": "Structure de dossiers back-end : par couches ou par fonctionnalités ?",
+  "resume": "Les affiches montrent toutes le même arbre ; voici quand il aide, quand il nuit, et l'alternative par fonctionnalités pour les projets qui grandissent.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "backend",
+   "architecture",
+   "structure",
+   "nodejs",
+   "express"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Toutes les affiches « folder structure » de ma collection montrent le même arbre : <code>config/</code>, <code>controllers/</code>, <code>models/</code>, <code>routes/</code>, <code>services/</code>, <code>middlewares/</code>, <code>utils/</code>, <code>validators/</code>, <code>tests/</code>. C'est la structure <strong>par couches</strong>. Elle est bonne — jusqu'à un certain point.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Par couches : le classique"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque dossier regroupe un <strong>rôle technique</strong> :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>routes/</code> : les URL et leur branchement ;</li><li><code>controllers/</code> : traduire HTTP en appels métier ;</li><li><code>services/</code> : les règles métier ;</li><li><code>models/</code> : les données et leur persistance ;</li><li><code>middlewares/</code> : ce qui s'exécute avant/après (auth, journaux, erreurs) ;</li><li><code>config/</code>, <code>utils/</code>, <code>validators/</code> : réglages, aides, validation.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Avantages : prévisible, tout le monde sait où chercher un contrôleur ; parfait pour démarrer et pour les petites API. L'article « Structurer un projet Express en couches » de ce blog détaille ce découpage et ses pièges."
+   },
+   {
+    "type": "h2",
+    "texte": "Là où ça coince"
+   },
+   {
+    "type": "p",
+    "texte": "Quand le projet grandit, une seule fonctionnalité — disons les courses d'un service de réservation — se retrouve éclatée dans six dossiers. Modifier une règle veut dire ouvrir six endroits ; supprimer une fonctionnalité devient une chasse au trésor ; deux développeurs touchent les mêmes dossiers en permanence."
+   },
+   {
+    "type": "h2",
+    "texte": "Par fonctionnalités : l'alternative"
+   },
+   {
+    "type": "html",
+    "html": "<p>On regroupe par <strong>domaine métier</strong>, chaque dossier contenant ses propres couches :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "",
+    "texte": "src/\n  courses/\n    courses.routes.js\n    courses.controller.js\n    courses.service.js\n    courses.model.js\n    courses.test.js\n  utilisateurs/\n    ...\n  partage/\n    config.js\n    erreurs.js"
+   },
+   {
+    "type": "p",
+    "texte": "Avantages : tout ce qui concerne les courses vit ensemble, tests compris ; on peut extraire ou supprimer un module proprement ; les frontières métier deviennent visibles. Coût : un peu plus de discipline pour éviter les imports croisés sauvages entre modules — passe par les services publics d'un module, pas par ses entrailles."
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir, concrètement"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Petit projet, une poignée de ressources</strong> : par couches, sans hésiter. La structure par fonctionnalités serait de la cérémonie.</li><li><strong>Plusieurs domaines métier distincts</strong> (comptes, commandes, facturation, notifications) : par fonctionnalités dès que l'éclatement se fait sentir.</li><li><strong>Migration</strong> : elle se fait module par module, pas en un grand soir de réorganisation. Déplace une fonctionnalité, vérifie les tests, continue.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux constantes quel que soit le choix : <code>node_modules/</code> et <code>.env</code> hors Git (<code>.gitignore</code> dès le premier jour), et un <code>README.md</code> qui dit comment démarrer — les affiches le montrent, les projets l'oublient.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "La structure sert à retrouver et modifier le code sans peur. Couches pour commencer, fonctionnalités quand le métier se diversifie — et jamais l'arbre d'une affiche copié sans savoir pourquoi."
    }
   ],
   "source": "mon-blog"
@@ -11229,6 +11719,90 @@
    {
     "type": "p",
     "texte": "Les deux, pour des moments différents. Postman pour explorer une API inconnue, organiser un jeu de requêtes, montrer à un collègue. curl pour le script, le serveur sans interface, le diagnostic réseau fin et la commande qu'on colle dans un rapport de bogue. La collection testée par Newman fait le pont : pensée dans l'interface, exécutée en ligne de commande."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "nodejs-tests-integres-node-test",
+  "titre": "Tester une API Node.js avec le test runner intégré, sans framework",
+  "resume": "node:test et node:assert suffisent pour tester logique métier et routes : exemples exécutés, et quoi tester en priorité.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "nodejs",
+   "tests",
+   "node-test",
+   "qualite",
+   "api"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Avant d'ajouter un framework de test de plus, regarde ce que Node fournit déjà : un lanceur de tests intégré, <code>node:test</code>, et les assertions de <code>node:assert</code>. Pour beaucoup de projets, c'est tout ce qu'il faut.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un premier test"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import test from \"node:test\";\nimport assert from \"node:assert/strict\";\n\ntest(\"addition\", () => {\n  assert.equal(2 + 3, 5);\n});\n\ntest(\"async\", async () => {\n  assert.equal(await Promise.resolve(42), 42);\n});"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "node --test"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sortie réelle : 2 tests, 2 réussis, durée et résumé affichés. Les fonctions <code>async</code> sont attendues automatiquement ; un rejet fait échouer le test.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Unitaire contre intégration"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Unitaire</strong> : une fonction isolée — calculer un tarif, valider une transition d'état, formater une réponse. Rapide, précis, dit exactement ce qui casse.</li><li><strong>Intégration</strong> : une route complète avec ses dépendances — requête HTTP, validation, base de données de test, réponse. Plus lent, mais prouve que les morceaux tiennent ensemble.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Les deux ont leur place ; l'erreur est de ne faire que de l'intégration lente, ou que de l'unitaire qui ne prouve jamais que l'API répond."
+   },
+   {
+    "type": "h2",
+    "texte": "Quoi tester en priorité sur une API"
+   },
+   {
+    "type": "p",
+    "texte": "Par valeur décroissante, d'après les affiches et l'expérience :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li>les <strong>règles métier</strong> qui coûtent cher quand elles cassent (tarifs, transitions d'état, permissions) ;</li><li>les <strong>échecs de validation</strong> : entrées invalides rejetées avec le bon code ;</li><li>l'<strong>autorisation</strong> : un utilisateur ne peut pas toucher aux données d'un autre ;</li><li>les <strong>chemins d'erreur</strong> des dépendances : base de données absente, délai dépassé ;</li><li>les cas limites : liste vide, dernier élément supprimé, doublon.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Tester « le cas heureux » seulement, c'est documenter que ça marchait un jour."
+   },
+   {
+    "type": "h2",
+    "texte": "Tester une route sans ouvrir de port"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le patron propre : séparer la création de l'application de son démarrage (<code>app</code> d'un côté, <code>listen</code> de l'autre), puis appeler l'application en mémoire dans les tests, ou écouter sur un port éphémère (<code>listen(0)</code>) le temps du test. Ainsi les tests ne se marchent pas dessus et tournent en parallèle.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>node --test</code> + <code>node:assert/strict</code> couvrent l'essentiel sans dépendance. Commence par les règles métier et les refus ; le reste suivra.</p>"
    }
   ],
   "source": "mon-blog"
