@@ -8,7 +8,7 @@ import { annees, nombreArticles } from '../data/articles.js';
   description={`Les ${nombreArticles} articles du blog classés par année.`}
   canonical="/archives/"
 >
-  <p class="etiquette">Archives</p>
+  <p class="etiquette" id="haut">Archives</p>
   <h1>Archives</h1>
   <p class="intro">
     Tous les articles classés par année, de 2014 à aujourd’hui.
@@ -41,7 +41,14 @@ import { annees, nombreArticles } from '../data/articles.js';
             </li>
           ))}
         </ul>
+        <p class="retour-haut-section">
+          <a href="#haut">↑ Retour en haut</a>
+        </p>
       </section>
     ))
   }
+
+  <a class="retour-haut" href="#haut" aria-label="Retour en haut de page">
+    ↑ Haut
+  </a>
 </Base>

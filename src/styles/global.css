@@ -732,6 +732,50 @@ a.tag:hover {
   text-decoration: underline;
 }
 
+/* Retour en haut (page archives) */
+.retour-haut-section {
+  text-align: right;
+  margin: -1.25rem 0 0;
+  font-size: 0.85rem;
+}
+
+.retour-haut-section a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.retour-haut-section a:hover {
+  text-decoration: underline;
+}
+
+.retour-haut {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  border: 1px solid var(--bordure);
+  background: var(--surface);
+  color: var(--texte-doux);
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.retour-haut:hover {
+  border-color: var(--violet);
+  color: var(--violet-fonce);
+  background: var(--surface-violette);
+}
+
+.retour-haut:focus-visible,
+.retour-haut-section a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
 /* Pied de page */
 .pied {
   border-top: 1px solid var(--bordure);
