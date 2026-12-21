@@ -9312,6 +9312,95 @@
   "source": "mon-blog"
  },
  {
+  "slug": "css-container-queries-composants",
+  "titre": "Container queries : le composant répond à sa place, pas à l'écran",
+  "resume": "Une carte dans une barre latérale et la même en pleine largeur, sans media query : container-type, @container, unités cqw et les pièges de confinement.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "container queries",
+   "responsive",
+   "composants",
+   "cqw"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Une media query répond à la question « quelle largeur fait l'écran ? ». Mais une carte réutilisée dans une grille, une barre latérale et une fenêtre modale a trois largeurs différentes sur le même écran. Les container queries posent la bonne question : « quelle place ce composant a-t-il vraiment ? »"
+   },
+   {
+    "type": "h2",
+    "texte": "Le mécanisme en deux temps"
+   },
+   {
+    "type": "p",
+    "texte": "On déclare un ancêtre comme conteneur, puis on interroge sa taille :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".carte-enveloppe {\n  container-type: inline-size;\n  container-name: carte;\n}\n\n.carte { display: flex; flex-direction: column; gap: 1rem; }\n\n@container carte (min-width: 400px) {\n  .carte { flex-direction: row; }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>inline-size</code> réagit à la largeur (dans un texte horizontal) ; c'est le choix presque toujours. <code>size</code> réagit aussi à la hauteur, mais exige une hauteur définie, sinon le conteneur s'effondre — les affiches le mentionnent sans l'avertissement. Le nom est facultatif ; sans nom, la requête vise l'ancêtre conteneur le plus proche, ce qui suffit souvent mais devient ambigu quand les conteneurs s'imbriquent.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Point que les affiches passent sous silence : un élément ne peut pas s'interroger lui-même. Il faut une enveloppe. C'est pour ça que le HTML gagne un niveau :"
+   },
+   {
+    "type": "code",
+    "lang": "html",
+    "texte": "<div class=\"carte-enveloppe\">\n  <article class=\"carte\">…</article>\n</div>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les unités du conteneur"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>cqw</code>, <code>cqh</code>, <code>cqi</code>, <code>cqb</code>, <code>cqmin</code>, <code>cqmax</code> valent 1 % de la taille du conteneur. <code>font-size: 5cqw</code>, comme sur l'affiche, donne 16 px dans un conteneur de 320 px et 50 px dans un de 1000 px : sans borne, le titre explose. On borne avec <code>clamp()</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".carte h3 { font-size: clamp(1.25rem, 5cqw, 2.5rem); }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Résultat : 20 px à 320 px de conteneur, 30 px à 600 px, plafond de 40 px à 1000 px. Autre piège absent des affiches : sans ancêtre conteneur, les unités <code>cq*</code> retombent sur la taille de la fenêtre. Le composant a l'air de marcher en test isolé, puis change de comportement une fois intégré.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le confinement, l'effet de bord à connaître"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>container-type: inline-size</code> applique un confinement de mise en page et de style, et la largeur du conteneur ne peut plus dépendre de son contenu. Concrètement : un conteneur en <code>inline-block</code> ou flottant, dont la largeur venait du contenu, peut se réduire à presque rien. On met le conteneur sur un élément dont la largeur vient du parent (bloc, cellule de grille, item flex avec base définie), pas sur un élément qui se dimensionne tout seul.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Media queries ou container queries ?"
+   },
+   {
+    "type": "p",
+    "texte": "Les deux, à des niveaux différents. La media query décide de la structure de la page (une colonne ou deux, menu visible ou non). La container query décide de la forme du composant dans la place reçue. Le carrousel source le dit bien : elles travaillent ensemble, l'une ne remplace pas l'autre. Le support est large dans les navigateurs modernes ; pour les plus anciens, le repli naturel est la forme étroite du composant, qui reste lisible partout."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Enveloppe conteneur, requête sur la place réelle, unités <code>cq*</code> bornées par <code>clamp()</code>, et méfiance envers le confinement sur les éléments auto-dimensionnés. C'est le responsive des composants réutilisables, enfin sans deviner l'écran.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-cors-sans-migraine-express",
   "titre": "CORS sans migraine : le navigateur bloque la lecture, pas le serveur",
   "resume": "CORS n'est ni une authentification ni une protection de ton API : c'est le navigateur qui décide si JavaScript peut lire une réponse cross-origin, selon la politique déclarée par le serveur. Origine, requête simple contre preflight OPTIONS, le piège app.use(cors()) ouvert à tous, credentials et cookies, configuration Express en liste blanche — démontrée et testée localement, preflight compris.",
@@ -9929,6 +10018,81 @@
   "source": "mon-blog"
  },
  {
+  "slug": "css-flex-grow-shrink-basis-calculs",
+  "titre": "flex-grow, flex-shrink, flex-basis : les calculs que les affiches montrent sans les expliquer",
+  "resume": "La fraction d'espace libre quand la somme des grow est sous 1, le shrink pondéré par la base, align-content réservé au multi-lignes, et l'ordre visuel contre l'ordre du clavier.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "Flexbox",
+   "flex-grow",
+   "flex-shrink",
+   "flex-basis",
+   "align-content"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Les affiches Flexbox montrent de belles barres qui grandissent et rétrécissent. Ce qu'elles ne disent pas : la règle de calcul. Une fois qu'on la connaît, Flexbox arrête d'être de la magie et devient de l'arithmétique prévisible. L'article sur les axes couvre l'alignement ; celui-ci couvre la distribution de l'espace."
+   },
+   {
+    "type": "h2",
+    "texte": "Le point de départ : flex-basis"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque item part de sa base : <code>flex-basis</code> si elle est définie, sinon <code>width</code>, sinon la taille du contenu. <code>flex: 1</code> est un raccourci pour <code>flex-grow: 1; flex-shrink: 1; flex-basis: 0%</code> — la base à zéro est ce qui rend les colonnes égales. <code>flex: auto</code> garde la base du contenu. Confondre les deux explique la moitié des « colonnes pas égales ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "flex-grow partage l'espace libre, pas le conteneur"
+   },
+   {
+    "type": "html",
+    "html": "<p>Conteneur de 700 px, deux items de base 100 px, écart de 20 px. Espace libre : 700 − 200 − 20 = 480 px. Avec <code>flex-grow: 1</code> et <code>flex-grow: 2</code>, le premier reçoit un tiers (160 px) et finit à 260 px, le second deux tiers (320 px) et finit à 420 px. Le rapport 1:2 s'applique au surplus, pas aux tailles finales.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le cas que les diagrammes montrent sans l'expliquer : si la somme des <code>flex-grow</code> est inférieure à 1, seule cette fraction de l'espace libre est distribuée. Conteneur de 600 px, bases de 100 px, grows de 0,25 et 0,25 : espace libre 400 px, on en distribue la moitié, chaque item gagne 100 px et finit à 200 px — il reste 200 px de vide. Ce n'est pas un bogue, c'est la spécification.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "flex-shrink est pondéré par la base"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quand ça déborde, la réduction est proportionnelle à <code>flex-shrink × flex-basis</code>. Conteneur de 300 px, bases de 300 px et 100 px : déficit de 100 px, poids de 300 contre 100. Le grand item perd 75 px (225 px final), le petit 25 px (75 px final). Deux items de même base et même shrink perdent la même chose ; des bases différentes, non. Et un item ne rétrécit pas sous son contenu minimal sauf si on autorise <code>min-width: 0</code> — le débordement de texte long vient de là.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "align-content ne sert qu'en multi-lignes"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>align-items</code> aligne les items dans leur ligne ; <code>align-content</code> distribue les lignes entre elles. Sans <code>flex-wrap: wrap</code> et plusieurs lignes, <code>align-content</code> ne fait rien — les affiches le montrent sur des colonnes empilées sans dire la condition. Même famille : <code>justify-content</code> distribue sur l'axe principal, et les valeurs <code>space-between</code> collent le premier et le dernier aux bords, ce qui change tout avec deux items seulement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "order déplace l'œil, pas le clavier"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>order</code> et les directions <code>row-reverse</code> / <code>column-reverse</code> changent l'ordre visuel, mais la tabulation et les lecteurs d'écran suivent le HTML. Un menu visuellement réordonné devient un piège au clavier. On réordonne le HTML, ou on accepte l'ordre du document.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Base d'abord, surplus partagé ensuite, shrink pondéré, somme des grows sous 1 égale espace restant. Avec ces quatre règles, les barres des affiches se calculent de tête."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "css-flexbox-axes-alignement",
   "titre": "Flexbox par les axes : aligner, distribuer et faire grandir sans deviner",
   "resume": "Axe principal, axe transversal, flex-grow chiffré, min-width 0 contre les débordements, et une carte de connexion qui tient à 320 px.",
@@ -10029,6 +10193,104 @@
    {
     "type": "html",
     "html": "<p>Axes d'abord, <code>gap</code> pour espacer, <code>flex: 1</code> pour égaliser, <code>min-width: 0</code> contre les débordements, et aucun <code>order</code> qui contredit le clavier.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-fonctions-calc-clamp-couleurs",
+  "titre": "Fonctions CSS : calc(), min(), max(), couleurs, dégradés et compteurs",
+  "resume": "Les fonctions qui calculent au lieu de figer : arithmétique d'unités, bornes fluides, couleurs modernes, dégradés, filtres et les limites de attr().",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "fonctions",
+   "calc",
+   "clamp",
+   "dégradés",
+   "filtres",
+   "compteurs"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Une valeur CSS figée dit « 300 px, peu importe le contexte ». Une fonction dit « la largeur disponible moins les marges, bornée entre ceci et cela ». C'est la différence entre une mise en page qui casse et une qui s'adapte. Tour des fonctions qui comptent, famille par famille."
+   },
+   {
+    "type": "h2",
+    "texte": "calc() mélange les unités"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".contenu { width: calc(100% - 2rem); }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans un parent de 360 px, ça donne 328 px, et ça suit le zoom et la taille de police. Les espaces autour de <code>+</code> et <code>-</code> sont obligatoires : <code>calc(100%-2rem)</code> est invalide, silencieusement. <code>*</code> et <code>/</code> existent, mais un des côtés doit être un nombre sans unité.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>min()</code> et <code>max()</code> choisissent : <code>width: min(500px, 90%)</code> donne 360 px dans un parent de 400 px et plafonne à 500 px dès que le parent atteint environ 556 px. <code>font-size: max(16px, 2vw)</code> ne descend jamais sous 16 px. <code>clamp(min, préféré, max)</code> combine les deux pour les tailles fluides bornées, déjà croisé pour la typographie et les container queries.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Couleurs : au-delà du hexadécimal"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>rgb()</code> et <code>hsl()</code> acceptent la syntaxe moderne avec barre oblique pour la transparence : <code>rgb(31 58 147 / 0.8)</code>. <code>hsl()</code> se raisonne mieux pour les variantes : même teinte, luminosité différente pour le survol. <code>hwb()</code> existe, rarement utile. L'affiche qui écrit <code>rbg(x%, y%, 2%)</code> rappelle surtout qu'une fonction mal orthographiée invalide la déclaration entière, sans erreur visible.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Dégradés et filtres, avec mesure"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>linear-gradient</code>, <code>radial-gradient</code> et <code>conic-gradient</code> sont des images générées : ils vont dans <code>background-image</code>, se superposent en couches séparées par des virgules, et un texte par-dessus exige un contraste vérifié sur toute la surface, pas seulement au centre.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les filtres (<code>blur</code>, <code>brightness</code>, <code>contrast</code>, <code>drop-shadow</code>) s'appliquent à l'élément entier, texte compris. <code>drop-shadow</code> suit la forme transparente d'une image là où <code>box-shadow</code> suit le rectangle. Un <code>blur</code> sur une grande surface coûte cher en peinture ; sur mobile modeste, ça se sent au défilement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "attr() et counter(), les mal-aimés"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>content: attr(data-titre)</code> lit un attribut pour l'afficher en pseudo-élément. Limite que les affiches taisent : hors <code>content</code>, <code>attr()</code> typé reste expérimental ; on ne peut pas s'en servir pour une largeur ou une couleur de façon fiable. Et le texte injecté n'est pas du vrai contenu pour les lecteurs d'écran.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>counter()</code> numérote proprement :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "ol.etapes { counter-reset: etape; }\nol.etapes li { counter-increment: etape; }\nol.etapes li::before { content: counter(etape, decimal-leading-zero) \" \"; }"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>01</code>, <code>02</code>, <code>03</code> sans écrire les numéros dans le HTML — ils suivent les ajouts et retraits tout seuls.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Transformations et rythme"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>translate</code>, <code>scale</code>, <code>rotate</code>, <code>skew</code> et leurs versions 3D animent sans recalculer la mise en page, contrairement à <code>width</code> ou <code>top</code>. <code>cubic-bezier()</code> règle l'accélération d'une transition, <code>steps()</code> la découpe en paliers — l'effet machine à écrire des affiches, à réserver aux cas où le mouvement saccadé est le propos, avec le respect de <code>prefers-reduced-motion</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>calc</code> pour mélanger, <code>min</code>/<code>max</code>/<code>clamp</code> pour borner, <code>hsl</code> pour les variantes, dégradés et filtres avec contraste et performance en tête, compteurs pour numéroter sans HTML. Une fonction bien choisie remplace souvent une media query.</p>"
    }
   ],
   "source": "mon-blog"
@@ -10207,6 +10469,96 @@
    {
     "type": "p",
     "texte": "Vitrine contre cuisine, proposition contre décision. Quand tu hésites sur l'endroit où mettre une règle, pose la question : « si quelqu'un contourne l'interface, est-ce que ça doit encore tenir ? » Si oui, c'est du backend."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-grid-placement-areas-auto-flow",
+  "titre": "Grid : placement explicite, zones nommées et le piège de dense",
+  "resume": "Placer par lignes ou par zones nommées, span, auto-flow dense et son effet sur l'ordre de lecture, là où la grille responsive intrinsèque s'arrête.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "Grid",
+   "grid-template-areas",
+   "placement",
+   "auto-flow",
+   "mise en page"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "La grille responsive intrinsèque laisse le navigateur placer les items. Pour une structure de page — en-tête, barre latérale, contenu, pied — on veut décider. Grid offre deux langages de placement : les numéros de lignes et les zones nommées. Le second se lit comme le plan de la page."
+   },
+   {
+    "type": "h2",
+    "texte": "Placer par lignes"
+   },
+   {
+    "type": "p",
+    "texte": "Les lignes se numérotent à partir de 1, et les négatives partent de la fin :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".en-tete { grid-column: 1 / -1; }  /* toute la largeur, quel que soit le nombre de colonnes */\n.vedette { grid-column: span 2; grid-row: span 2; }"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>1 / -1</code> est le raccourci qui survit aux changements de colonnes ; <code>1 / 4</code> casse dès qu'on passe à quatre colonnes. <code>span</code> dit « occupe deux pistes » sans dire où, ce qui se combine bien avec le placement automatique.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les zones nommées, le plan en texte"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".page {\n  display: grid;\n  grid-template-columns: 240px 1fr;\n  grid-template-areas:\n    \"entete entete\"\n    \"menu   contenu\"\n    \"pied   pied\";\n  gap: 1rem;\n}\n.entete  { grid-area: entete; }\n.menu    { grid-area: menu; }\n.contenu { grid-area: contenu; }\n.pied    { grid-area: pied; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans un conteneur de 1000 px, le contenu reçoit 1000 − 240 − 16 = 744 px. Chaque rangée de texte doit avoir le même nombre de cellules, sinon toute la déclaration est invalide et la grille retombe en placement automatique — sans message d'erreur. Un point <code>.</code> marque une cellule vide volontaire. Et une zone doit former un rectangle : un L invalide aussi la déclaration.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le responsive devient une réécriture du plan :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "@media (max-width: 700px) {\n  .page {\n    grid-template-columns: 1fr;\n    grid-template-areas: \"entete\" \"menu\" \"contenu\" \"pied\";\n  }\n}"
+   },
+   {
+    "type": "h2",
+    "texte": "auto-flow et le piège de dense"
+   },
+   {
+    "type": "html",
+    "html": "<p>Par défaut, les items non placés remplissent ligne par ligne, en laissant des trous derrière les items qui occupent plusieurs pistes. <code>grid-auto-flow: dense</code> revient boucher les trous avec les items suivants. Visuellement impeccable, mais l'ordre visuel ne correspond plus à l'ordre du document : au clavier, le focus saute d'un bout à l'autre de la grille. Sur une galerie d'images décoratives, acceptable ; sur des cartes avec liens et boutons, c'est un piège d'accessibilité que les affiches présentent comme un simple gain de compacité.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>grid-auto-flow: column</code> remplit par colonnes ; il faut alors définir les rangées, sinon tout tient sur une seule rangée qui défile horizontalement — parfois voulu pour un rail de cartes, souvent un accident.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Aligner dans la cellule"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>justify-items</code> et <code>align-items</code> placent chaque item dans sa cellule ; <code>place-items: center</code> combine les deux pour le centrage parfait. <code>justify-content</code> et <code>align-content</code> distribuent les pistes quand la grille est plus petite que son conteneur. Confondre les deux familles explique les « ma grille ne se centre pas » : on aligne les items alors que ce sont les pistes qui flottent.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Zones nommées pour les structures, <code>1 / -1</code> pour la pleine largeur durable, <code>span</code> pour les vedettes, et <code>dense</code> seulement quand l'ordre de lecture n'a pas d'importance.</p>"
    }
   ],
   "source": "mon-blog"
@@ -10546,6 +10898,96 @@
    {
     "type": "html",
     "html": "<p><code>transform</code> et <code>opacity</code> pour la fluidité, transitions nommées sur l'état de base, <code>:focus-visible</code> autant que <code>:hover</code>, et <code>prefers-reduced-motion</code> toujours.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-multi-colonnes-texte",
+  "titre": "Multi-colonnes CSS : le texte de journal sans découper le HTML",
+  "resume": "column-width plutôt que column-count, break-inside pour les cartes, column-span pour les titres, et pourquoi l'ordre de lecture limite l'usage aux textes.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "multi-colonnes",
+   "column-width",
+   "break-inside",
+   "mise en page",
+   "texte"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Pour un long texte, des notes de documentation ou une liste de liens, le multi-colonnes fait couler le contenu dans des colonnes verticales comme un journal, sans découper le HTML en trois <code>&lt;div&gt;</code> figés. Le navigateur équilibre les hauteurs tout seul. C'est un outil de texte, pas un système de grille — toute la nuance est là.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "column-width décide, column-count impose"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".article {\n  column-width: 260px;\n  column-gap: 2rem;\n  column-rule: 1px solid #ddd;\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Avec une largeur cible de 260 px et un écart de 32 px, le nombre de colonnes suit la place : 1 colonne à 320 px, 2 à 600 px (284 px chacune), 3 à 1000 px (312 px), 4 à 1400 px. Responsive sans une seule media query."
+   },
+   {
+    "type": "html",
+    "html": "<p><code>column-count: 3</code>, que les affiches présentent en premier, impose trois colonnes même sur un téléphone : des colonnes de 100 px illisibles. Le raccourci <code>columns: 3 200px</code> combine les deux — au plus 3 colonnes, chacune d'au moins environ 200 px : dans 500 px, on obtient 2 colonnes de 242 px, pas 3 écrasées. C'est la forme à retenir.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Empêcher les coupures mal placées"
+   },
+   {
+    "type": "p",
+    "texte": "Par défaut, une carte ou une image peut être coupée entre deux colonnes :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".carte, figure { break-inside: avoid; }\nh2 { break-after: avoid; }"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>break-after: avoid</code> évite le titre orphelin en bas de colonne. Limite honnête : <code>break-inside: avoid</code> sur un élément plus haut qu'une colonne crée de grands vides, et le navigateur finit par couper quand même. On le réserve aux éléments courts.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Un titre peut traverser toutes les colonnes :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".article h2 { column-span: all; }"
+   },
+   {
+    "type": "h2",
+    "texte": "column-fill, le réglage qu'on oublie"
+   },
+   {
+    "type": "html",
+    "html": "<p>Par défaut, <code>column-fill: balance</code> égalise les hauteurs. <code>column-fill: auto</code> remplit une colonne avant de passer à la suivante, mais seulement si le conteneur a une hauteur contrainte ; sans hauteur, il ne se passe rien de visible. Les affiches le présentent pour les mises en page paginées sans dire cette condition.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'ordre de lecture, la vraie limite"
+   },
+   {
+    "type": "p",
+    "texte": "Le contenu coule de haut en bas dans la première colonne, puis passe à la deuxième. Pour un texte continu, parfait. Pour des cartes indépendantes qu'on lit de gauche à droite, l'ordre visuel ne correspond plus à l'ordre du document : au clavier et au lecteur d'écran, on suit le HTML, pas les colonnes. FAQ en deux colonnes, liste de liens, notes : oui. Tableau de bord, grille de produits : Grid ou Flexbox, qui placent sans réordonner la lecture."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>columns: 3 200px</code> plutôt qu'un nombre fixe, <code>break-inside: avoid</code> pour les éléments courts, <code>column-span: all</code> pour les titres, et le multi-colonnes réservé au texte qui se lit en continu.</p>"
    }
   ],
   "source": "mon-blog"
@@ -11828,6 +12270,106 @@
    {
     "type": "html",
     "html": "<p>La checklist en une respiration : authentification adaptée, autorisation par rôle <strong>et</strong> par objet, validation en liste blanche, requêtes paramétrées, rate limiting différencié, réponses sobres, erreurs génériques, logs sans secrets, HTTPS et en-têtes, dépendances à jour, anciennes versions retirées, tests négatifs. Le code de cet article — validation, rate limit, en-têtes — a été exécuté localement avec les cas d'échec, pas seulement les cas heureux. C'est ça, la différence entre une affiche et une API en production.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-selecteurs-combinateurs-has-is-where",
+  "titre": "Sélecteurs CSS en profondeur : combinateurs, attributs, :is(), :where() et :has()",
+  "resume": "Au-delà de la classe et de l'ID : les combinateurs qui lisent l'arbre, les attributs, et les pseudo-classes fonctionnelles avec leur spécificité réelle.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "sélecteurs",
+   ":has",
+   ":is",
+   ":where",
+   "pseudo-classes",
+   "spécificité"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Un sélecteur, c'est une question posée à l'arbre HTML : « lesquels ? ». Les affiches de base s'arrêtent à l'élément, la classe et l'ID. Le vrai pouvoir est dans les combinateurs, les attributs et les pseudo-classes fonctionnelles — à condition de connaître leur spécificité, sinon on se bat contre la cascade sans comprendre pourquoi."
+   },
+   {
+    "type": "h2",
+    "texte": "Les combinateurs lisent la parenté"
+   },
+   {
+    "type": "p",
+    "texte": "Quatre symboles, quatre relations :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".carte p      { } /* descendant : p n'importe où dans .carte */\n.carte > p    { } /* enfant direct seulement */\nh2 + p        { } /* frère immédiatement après le h2 */\nh2 ~ p        { } /* tous les frères p après le h2 */"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège classique : <code>h2 + p</code> ne sélectionne rien si un autre élément s'intercale entre le titre et le paragraphe. Et attention à l'affiche qui écrit « <code>#idname</code> : tous les éléments dans #idname » — c'est faux. <code>#idname</code> vise l'élément lui-même ; pour ses descendants, il faut <code>#idname *</code> ou un combinateur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les attributs, plus fins qu'on croit"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "input[type=\"email\"]   { } /* valeur exacte */\na[href^=\"https\"]      { } /* commence par */\na[href$=\".pdf\"]       { } /* se termine par */\na[href*=\"abitibi\"]    { } /* contient */\n[class~=\"actif\"]      { } /* mot entier dans une liste */\n[lang|=\"fr\"]          { } /* fr ou fr-CA */"
+   },
+   {
+    "type": "html",
+    "html": "<p>Pratique pour marquer les liens externes ou les PDF sans ajouter de classes partout. La spécificité d'un attribut vaut celle d'une classe : <code>a[href$=\".pdf\"]</code> vaut (0, 1, 1).</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pseudo-classes d'état, dans le bon ordre"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>:hover</code>, <code>:focus</code>, <code>:checked</code>, <code>:disabled</code>, <code>:invalid</code> décrivent un état, pas une identité. Pour les liens, l'ordre compte à spécificité égale : <code>:link</code>, <code>:visited</code>, <code>:hover</code>, <code>:active</code> — sinon le survol est écrasé par l'état « visité ». Une affiche qui liste <code>a:active</code> avant <code>a:hover</code> enseigne l'ordre qui casse. Et ne jamais supprimer le contour de <code>:focus</code> sans le remplacer : c'est la navigation au clavier qu'on efface. <code>:focus-visible</code> permet de le montrer seulement quand il sert.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les pseudo-éléments (<code>::before</code>, <code>::after</code>, <code>::first-line</code>) créent une boîte virtuelle ; ils prennent deux points et comptent comme un élément en spécificité. Le contenu injecté par <code>content</code> n'est ni sélectionnable ni lu de façon fiable par les lecteurs d'écran : décoration seulement, jamais information essentielle.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": ":is(), :where(), :not() — et leur spécificité"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ":is(h1, h2, h3) { line-height: 1.2; }\n:where(h1, h2, h3) { margin-block: 0.5em; }\n.carte:not(.archivee) { }"
+   },
+   {
+    "type": "html",
+    "html": "<p>La différence qui compte : <code>:is()</code> et <code>:not()</code> prennent la spécificité de leur argument le plus fort, <code>:where()</code> vaut toujours zéro. <code>:is(#menu, .nav) a</code> vaut (1, 0, 1) même quand c'est <code>.nav</code> qui correspond. <code>:where(#menu) .lien</code> vaut (0, 1, 0). C'est pour ça que <code>:where()</code> est l'outil des styles de base et des resets : tout le monde peut les surcharger sans guerre de spécificité.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": ":has(), le sélecteur parent enfin là"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".carte:has(> img) { padding-top: 0; }\nlabel:has(input:checked) { font-weight: 700; }"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>.carte:has(&gt; img)</code> vaut (0, 1, 1) : la classe plus l'élément de l'argument. Deux pièges des affiches : <code>form:has(input:invalid)</code> rougit le formulaire dès le chargement si un champ requis est vide — préférez <code>:user-invalid</code>, qui attend l'interaction. Et <code>:has()</code> ne peut pas être imbriqué dans un autre <code>:has()</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Combinateurs pour la parenté, attributs pour les motifs, <code>:where()</code> pour ce qui doit rester facile à surcharger, <code>:has()</code> pour réagir au contenu. Et quand un style « ne prend pas », calculez le triplet avant d'ajouter un <code>!important</code>.</p>"
    }
   ],
   "source": "mon-blog"
