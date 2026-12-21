@@ -7575,6 +7575,674 @@
   ]
  },
  {
+  "slug": "api-rest-requete-reponse-anatomie",
+  "titre": "API REST : anatomie d'une requête et d'une réponse, et lire le JSON sans paniquer",
+  "resume": "Ce qu'est une API REST, de quoi est faite une requête HTTP (méthode, URL, en-têtes, corps) et une réponse (statut, en-têtes, corps), puis comment lire le JSON retourné : objets, tableaux, types, enveloppe de réponse et format d'erreur — avec l'avertissement qu'il n'existe pas de format universel.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "rest",
+   "http",
+   "json",
+   "requete",
+   "reponse",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Une <strong>API</strong> (<em>Application Programming Interface</em>) est un contrat qui permet à deux logiciels de se parler : l'un envoie une <strong>requête</strong>, l'autre renvoie une <strong>réponse</strong>. L'analogie classique est celle du restaurant : tu es le client, le serveur de table prend ta commande, la cuisine prépare, et le plat revient à ta table. Tu n'as pas besoin de savoir comment la cuisine fonctionne — seulement comment commander.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p><strong>REST</strong> (<em>Representational State Transfer</em>) est le style le plus répandu pour concevoir ces API sur le Web. Ses idées centrales :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>les données sont organisées en <strong>ressources</strong> : des utilisateurs, des produits, des commandes ;</li><li>chaque ressource a une <strong>adresse</strong> (une URL) : <code>/utilisateurs</code>, <code>/utilisateurs/42</code> ;</li><li>on agit sur les ressources avec les <strong>méthodes HTTP</strong> : <code>GET</code> pour lire, <code>POST</code> pour créer, etc. ;</li><li>chaque requête est <strong>autonome</strong> (<em>stateless</em>) : le serveur ne se souvient pas de la précédente, tout ce qu'il faut savoir voyage dans la requête ;</li><li>les réponses sont le plus souvent en <strong>JSON</strong>.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Cet article démonte un échange complet, pièce par pièce. Les méthodes, les codes de statut et la structure des URL ont chacun leur article dans cette série ; ici, on regarde l'ensemble et on apprend à lire ce qui revient."
+   },
+   {
+    "type": "h2",
+    "texte": "1. Anatomie d'une requête"
+   },
+   {
+    "type": "p",
+    "texte": "Voici une requête HTTP brute, telle qu'elle voyage sur le réseau :"
+   },
+   {
+    "type": "code",
+    "lang": "http",
+    "texte": "POST /api/v1/utilisateurs HTTP/1.1\nHost: api.exemple.ca\nContent-Type: application/json\nAccept: application/json\nAuthorization: Bearer <token>\n\n{\"nom\": \"Alice\", \"courriel\": \"alice@exemple.ca\"}"
+   },
+   {
+    "type": "p",
+    "texte": "Quatre parties, toujours dans cet ordre :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>La ligne de requête</strong> : la méthode (<code>POST</code>), le chemin (<code>/api/v1/utilisateurs</code>) et la version du protocole (<code>HTTP/1.1</code>). La méthode dit <em>quoi faire</em>, le chemin dit <em>sur quoi</em>.</li><li><strong>Les en-têtes</strong> (<em>headers</em>) : des paires nom/valeur qui décrivent la requête. Ici, <code>Content-Type</code> annonce que le corps est du JSON, <code>Accept</code> dit ce que le client veut recevoir, et <code>Authorization</code> transporte le jeton d'accès. Le jeton est un secret : dans un exemple ou une capture d'écran, on écrit toujours <code>&lt;token&gt;</code>, jamais la vraie valeur.</li><li><strong>Une ligne vide</strong> qui sépare les en-têtes du corps.</li><li><strong>Le corps</strong> (<em>body</em>) : les données envoyées, ici en JSON. Un <code>GET</code> n'a normalement pas de corps ; <code>POST</code>, <code>PUT</code> et <code>PATCH</code> en ont un.</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Anatomie d'une réponse"
+   },
+   {
+    "type": "p",
+    "texte": "Le serveur répond avec la même structure :"
+   },
+   {
+    "type": "code",
+    "lang": "http",
+    "texte": "HTTP/1.1 201 Created\nContent-Type: application/json\nLocation: /api/v1/utilisateurs/3\n\n{\"id\": 3, \"nom\": \"Alice\", \"courriel\": \"alice@exemple.ca\"}"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>La ligne de statut</strong> : version du protocole, <strong>code de statut</strong> (<code>201</code>) et son libellé (<code>Created</code>). C'est le résumé en un nombre de ce qui s'est passé : 2xx succès, 4xx erreur du client, 5xx erreur du serveur.</li><li><strong>Les en-têtes de réponse</strong> : <code>Content-Type</code> décrit le corps ; <code>Location</code>, après une création, donne l'adresse de la nouvelle ressource.</li><li><strong>Le corps</strong> : ici, l'utilisateur créé, avec l'identifiant que le serveur lui a attribué.</li></ol>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Retiens le réflexe : <strong>le code de statut voyage dans la réponse HTTP elle-même</strong>, pas nécessairement dans le corps JSON. On y revient plus bas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. Lire le JSON d'une réponse"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le JSON est fait de deux structures seulement : des <strong>objets</strong> (des paires clé/valeur entre accolades) et des <strong>tableaux</strong> (des listes entre crochets). Les valeurs sont des chaînes, des nombres, des booléens (<code>true</code>/<code>false</code>), <code>null</code>, ou encore des objets et tableaux imbriqués.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{\n  \"id\": 101,\n  \"nom\": \"Alice\",\n  \"courriel\": \"alice@exemple.ca\",\n  \"verifie\": true,\n  \"score\": 4.5,\n  \"competences\": [\"JavaScript\", \"React\"],\n  \"profil\": { \"age\": 34, \"ville\": \"La Sarre\" },\n  \"creeLe\": \"2026-12-21T10:00:00Z\"\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Comment le lire sans paniquer :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>id</code> est un nombre : l'identifiant unique de la ressource.</li><li><code>verifie</code> est un booléen ; <code>score</code> un nombre décimal (en JSON, entier et décimal sont tous deux des « nombres »).</li><li><code>competences</code> est un tableau de chaînes.</li><li><code>profil</code> est un objet dans l'objet : on y accède en descendant d'un niveau.</li><li><code>creeLe</code> est une <strong>chaîne</strong> au format ISO 8601 en UTC (le <code>Z</code> final) — JSON n'a pas de type date natif.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Pas besoin de mémoriser les API : comprendre la structure, la décomposer, puis l'utiliser. La clarté vient de la pratique."
+   },
+   {
+    "type": "h2",
+    "texte": "4. L'enveloppe de réponse : attention, aucun format universel"
+   },
+   {
+    "type": "p",
+    "texte": "Beaucoup d'API « enveloppent » les données dans un objet plus grand :"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{\n  \"success\": true,\n  \"data\": { \"id\": 101, \"nom\": \"Alice\" },\n  \"message\": \"Utilisateur récupéré\"\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>data</code> contient les données utiles, <code>message</code> est un texte lisible par un humain, pratique pour déboguer. Mais d'autres API retournent directement l'objet, sans enveloppe, et d'autres encore utilisent <code>status</code>/<code>code</code> au lieu de <code>success</code>. <strong>Il n'existe pas de convention universelle</strong> : chaque API définit la sienne, et c'est sa documentation qui fait foi. Dupliquer le code HTTP dans le corps (<code>\"status\": 404</code>) est répandu mais optionnel — le vrai code est déjà dans la ligne de statut.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. Quand ça échoue : la réponse d'erreur"
+   },
+   {
+    "type": "p",
+    "texte": "Une API ne retourne pas toujours des données. Une bonne réponse d'erreur combine un code de statut honnête et un corps explicatif :"
+   },
+   {
+    "type": "code",
+    "lang": "http",
+    "texte": "HTTP/1.1 404 Not Found\nContent-Type: application/json\n\n{\"erreur\": \"Utilisateur introuvable\"}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le client doit d'abord regarder le <strong>code de statut</strong> (404 = la ressource n'existe pas), puis le corps pour le détail. Un piège classique : une API qui répond <code>200 OK</code> avec <code>{\"success\": false}</code> dans le corps. Le client qui ne vérifie que le statut croit que tout va bien. Quand tu écris ton API, laisse le statut dire la vérité ; quand tu consommes celle des autres, vérifie les deux.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Une requête = méthode + chemin + en-têtes + corps optionnel ; une réponse = statut + en-têtes + corps.</li><li>REST organise les données en ressources adressées par URL, manipulées par les méthodes HTTP, sans mémoire entre requêtes.</li><li>Le JSON se lit par structure : objets, tableaux, types simples, imbrication.</li><li>L'enveloppe de réponse varie d'une API à l'autre ; la documentation tranche.</li><li>Le code de statut est la première chose à vérifier, surtout en cas d'erreur.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "La suite de la série : les méthodes HTTP et leur correspondance avec le CRUD, les codes de statut à connaître, la structure des URL, puis une première API complète en Node.js et Express."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-rest-cheatsheet-aide-memoire",
+  "titre": "API REST : l'aide-mémoire complet en une page",
+  "resume": "Toute la série bases REST en une page : méthodes et CRUD, codes de statut, en-têtes, URL, pagination, format d'erreur, authentification en bref, et REST contre GraphQL — quand choisir l'un ou l'autre.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "rest",
+   "http",
+   "cheatsheet",
+   "aide-memoire",
+   "reference"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "La synthèse de la série « bases REST » en une page à garder sous la main. Chaque section renvoie à l'article détaillé."
+   },
+   {
+    "type": "h2",
+    "texte": "Méthodes et CRUD"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Opération</th><th>Méthode</th><th>URL</th><th>Sûre</th><th>Idempotente</th></tr></thead><tbody><tr><td>Lire la liste</td><td><code>GET</code></td><td><code>/utilisateurs</code></td><td>Oui</td><td>Oui</td></tr><tr><td>Lire un élément</td><td><code>GET</code></td><td><code>/utilisateurs/42</code></td><td>Oui</td><td>Oui</td></tr><tr><td>Créer</td><td><code>POST</code></td><td><code>/utilisateurs</code></td><td>Non</td><td>Non</td></tr><tr><td>Remplacer</td><td><code>PUT</code></td><td><code>/utilisateurs/42</code></td><td>Non</td><td>Oui</td></tr><tr><td>Modifier en partie</td><td><code>PATCH</code></td><td><code>/utilisateurs/42</code></td><td>Non</td><td>Pas garanti</td></tr><tr><td>Supprimer</td><td><code>DELETE</code></td><td><code>/utilisateurs/42</code></td><td>Non</td><td>Oui</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>URL en noms au pluriel, jamais de verbes. <code>PUT</code> exige le corps complet, <code>PATCH</code> seulement les champs à changer.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Codes de statut"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Succès</strong> : <code>200</code> OK · <code>201</code> créé (+ en-tête <code>Location</code>) · <code>202</code> accepté, traitement différé · <code>204</code> succès sans corps (après <code>DELETE</code>)</li><li><strong>Erreur du client</strong> : <code>400</code> requête mal formée · <code>401</code> non authentifié · <code>403</code> authentifié mais interdit · <code>404</code> introuvable · <code>405</code> méthode non permise · <code>409</code> conflit · <code>422</code> règles métier violées · <code>429</code> trop de requêtes</li><li><strong>Erreur du serveur</strong> : <code>500</code> plantage interne · <code>502</code> mauvaise passerelle · <code>503</code> service indisponible</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le statut dit toujours la vérité : jamais de <code>200</code> avec une erreur cachée dans le corps, jamais de détail interne dans un <code>500</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En-têtes à connaître"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>En-tête</th><th>Sens</th><th>Rôle</th></tr></thead><tbody><tr><td><code>Content-Type: application/json</code></td><td>Requête et réponse</td><td>Le corps est du JSON</td></tr><tr><td><code>Accept: application/json</code></td><td>Requête</td><td>Le client veut du JSON</td></tr><tr><td><code>Authorization: Bearer &lt;token&gt;</code></td><td>Requête</td><td>Jeton d'accès — secret, jamais dans une capture</td></tr><tr><td><code>x-api-key: &lt;cle&gt;</code></td><td>Requête</td><td>Clé d'API identifiant l'application</td></tr><tr><td><code>Location: /api/v1/utilisateurs/3</code></td><td>Réponse <code>201</code></td><td>Adresse de la ressource créée</td></tr><tr><td><code>Cache-Control</code></td><td>Réponse</td><td>Règles de mise en cache</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "URL"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "https://api.exemple.ca/api/v1/utilisateurs/42/commandes?statut=expediee&page=2&limite=20"
+   },
+   {
+    "type": "html",
+    "html": "<p>Domaine + version (<code>v1</code>) + ressource au pluriel + identifiant + sous-ressource (un niveau, deux au maximum) + paramètres de requête pour filtrer, trier, chercher et paginer — sur les collections, pas sur un élément unique.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Réponse paginée type :"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{ \"data\": [ ], \"page\": 2, \"limite\": 20, \"total\": 137, \"totalPages\": 7 }"
+   },
+   {
+    "type": "p",
+    "texte": "Limite bornée côté serveur (par exemple 100), valeurs par défaut raisonnables, paramètres validés."
+   },
+   {
+    "type": "h2",
+    "texte": "Erreurs"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{ \"erreur\": \"Validation échouée\", \"details\": { \"courriel\": \"Format invalide\" } }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même forme pour toutes les erreurs, message lisible, aucun secret, aucun détail interne. L'enveloppe de réponse (<code>data</code>, <code>success</code>, <code>message</code>…) varie d'une API à l'autre : la documentation de chaque API fait foi.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Authentification, en bref"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Clé API</strong> : identifie surtout l'application ; simple, à garder secrète, toujours en HTTPS.</li><li><strong>Basic Auth</strong> : identifiant et mot de passe encodés en Base64 à chaque requête — Base64 n'est pas du chiffrement, HTTPS obligatoire.</li><li><strong>Bearer / JWT</strong> : jeton signé présenté à chaque requête ; durée courte, secret de signature en variable d'environnement, jamais codé en dur, jamais de donnée sensible dans le jeton (il est lisible, seulement signé).</li><li><strong>OAuth 2.0</strong> : délégation d'autorisation (accéder aux données d'un utilisateur via un tiers) ; <strong>OpenID Connect</strong> ajoute l'identité par-dessus.</li><li><strong>Sessions par cookie</strong> : état côté serveur, en tension avec le principe <em>stateless</em> de REST ; très bien pour les applications web classiques.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "REST ou GraphQL ?"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th></th><th>REST</th><th>GraphQL</th></tr></thead><tbody><tr><td>Endpoints</td><td>Un par ressource</td><td>Un seul</td></tr><tr><td>Données reçues</td><td>Forme fixe définie par le serveur</td><td>Champs choisis par le client</td></tr><tr><td>Risques</td><td>Trop de données (<em>overfetching</em>), requêtes multiples (<em>underfetching</em>)</td><td>Requêtes coûteuses côté serveur, cache HTTP plus difficile</td></tr><tr><td>Erreurs</td><td>Codes HTTP</td><td>Données partielles + tableau <code>errors</code></td></tr><tr><td>Versioning</td><td>Souvent <code>/v1</code>, <code>/v2</code></td><td>Généralement évité, schéma évolutif</td></tr><tr><td>Bon choix pour</td><td>CRUD simple, API publique, cache HTTP, apprentissage</td><td>Interfaces riches, données imbriquées, mobile</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Aucun des deux n'est « toujours plus rapide » : ça dépend du design, du cache et des accès aux données. Une API REST bien conçue peut filtrer les champs et agréger ; une requête GraphQL mal bornée peut coûter très cher au serveur."
+   },
+   {
+    "type": "h2",
+    "texte": "Outils"
+   },
+   {
+    "type": "html",
+    "html": "<p>Postman ou Insomnia pour explorer, <code>curl</code> ou HTTPie en ligne de commande, Hurl pour des tests d'API en texte brut, Swagger UI / OpenAPI pour documenter. Plusieurs de ces outils ont déjà leur article sur ce blog.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-rest-codes-de-statut-http",
+  "titre": "API REST : les codes de statut HTTP à connaître, et lequel renvoyer quand",
+  "resume": "200, 201, 204, 400, 401, 403, 404, 409, 422, 429, 500, 502, 503 : ce que chaque code veut dire, la distinction 401 (non authentifié) contre 403 (interdit), et les règles simples pour choisir le bon code quand on écrit son API.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "rest",
+   "http",
+   "codes-de-statut",
+   "erreurs",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Chaque réponse HTTP commence par un nombre de trois chiffres : le <strong>code de statut</strong>. C'est le résumé de ce qui s'est passé, et le premier chiffre donne la famille :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>2xx</strong> : succès ;</li><li><strong>3xx</strong> : redirection ;</li><li><strong>4xx</strong> : erreur du client (la requête est fautive) ;</li><li><strong>5xx</strong> : erreur du serveur (la requête était peut-être bonne, mais ça a planté de son bord).</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "La distinction 4xx/5xx est précieuse pour déboguer : un 4xx dit « corrige ta requête », un 5xx dit « réessaie plus tard ou préviens l'équipe du serveur ». Voici les codes qui couvrent 95 % des API."
+   },
+   {
+    "type": "h2",
+    "texte": "Les succès (2xx)"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Code</th><th>Nom</th><th>Quand l'utiliser</th></tr></thead><tbody><tr><td><code>200</code></td><td>OK</td><td>Lecture ou modification réussie, avec un corps de réponse</td></tr><tr><td><code>201</code></td><td>Created</td><td>Une ressource vient d'être créée (<code>POST</code>) ; ajoute l'en-tête <code>Location</code> avec sa nouvelle adresse</td></tr><tr><td><code>202</code></td><td>Accepted</td><td>Demande acceptée mais traitée plus tard (tâche longue) ; donne un moyen de suivre l'avancement</td></tr><tr><td><code>204</code></td><td>No Content</td><td>Succès sans rien à retourner ; le choix classique après un <code>DELETE</code></td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège le plus fréquent : répondre <code>200</code> à une création. Le client ne peut alors pas distinguer « créé » de « déjà existant », et il doit deviner l'adresse de la nouvelle ressource. <code>201</code> + <code>Location</code>, c'est deux informations gratuites.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les erreurs du client (4xx)"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Code</th><th>Nom</th><th>Quand l'utiliser</th></tr></thead><tbody><tr><td><code>400</code></td><td>Bad Request</td><td>Requête mal formée : JSON invalide, champ requis absent, type incorrect</td></tr><tr><td><code>401</code></td><td>Unauthorized</td><td><strong>Non authentifié</strong> : pas de jeton, jeton expiré ou invalide — « qui es-tu ? »</td></tr><tr><td><code>403</code></td><td>Forbidden</td><td>Authentifié, mais <strong>pas le droit</strong> : rôle insuffisant — « je sais qui tu es, et c'est non »</td></tr><tr><td><code>404</code></td><td>Not Found</td><td>La ressource (ou la route) n'existe pas</td></tr><tr><td><code>405</code></td><td>Method Not Allowed</td><td>La ressource existe, mais pas avec cette méthode</td></tr><tr><td><code>409</code></td><td>Conflict</td><td>Conflit avec l'état actuel : courriel déjà utilisé, version périmée</td></tr><tr><td><code>422</code></td><td>Unprocessable Content</td><td>JSON valide, mais règles métier violées (âge négatif, date passée)</td></tr><tr><td><code>429</code></td><td>Too Many Requests</td><td>Limite de débit atteinte ; réessaie plus tard</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>La confusion la plus répandue est <strong>401 contre 403</strong>. Malgré son nom, <code>401 Unauthorized</code> signifie « authentification requise ou échouée ». <code>403 Forbidden</code> signifie « authentifié, mais interdit ». Une affiche qui présente 401 comme « pas le droit » induit le client en erreur : face à un 401, il doit se reconnecter ; face à un 403, se reconnecter ne changera rien.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Entre <code>400</code> et <code>422</code>, les pratiques varient : beaucoup d'API mettent toute la validation dans <code>400</code>, d'autres réservent <code>422</code> aux règles métier. L'important est d'être constant et de documenter.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les erreurs du serveur (5xx)"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Code</th><th>Nom</th><th>Quand il arrive</th></tr></thead><tbody><tr><td><code>500</code></td><td>Internal Server Error</td><td>Le serveur a planté en traitant la requête</td></tr><tr><td><code>502</code></td><td>Bad Gateway</td><td>Un intermédiaire a reçu une réponse invalide du serveur en amont</td></tr><tr><td><code>503</code></td><td>Service Unavailable</td><td>Service temporairement indisponible : maintenance, surcharge</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un <code>500</code> ne devrait jamais contenir les détails internes (message d'exception, trace d'appels, requête SQL) : c'est une fuite d'information et ça n'aide pas le client. Le détail va dans les journaux du serveur ; le client reçoit un message générique et, idéalement, un identifiant de corrélation à citer dans un rapport de bogue.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le corps d'erreur : utile, mais secondaire"
+   },
+   {
+    "type": "p",
+    "texte": "Le code dit la catégorie ; le corps dit le détail. Un format simple et constant suffit :"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{\n  \"erreur\": \"Validation échouée\",\n  \"details\": { \"courriel\": \"Format invalide\" }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois règles : même forme pour toutes les erreurs de l'API, message compréhensible par un humain, et jamais de secret ni de détail interne. Et surtout : <strong>ne réponds pas <code>200</code> avec une erreur dans le corps</strong>. Le statut doit dire la vérité, sinon les clients, les caches et les outils de surveillance croient que tout va bien.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>2xx succès, 4xx faute du client, 5xx faute du serveur.</li><li>Création = <code>201</code> + <code>Location</code> ; suppression sans retour = <code>204</code>.</li><li><code>401</code> = non authentifié, <code>403</code> = authentifié mais interdit.</li><li><code>404</code> pour l'inexistant, <code>409</code> pour les conflits, <code>429</code> pour le débit.</li><li>Corps d'erreur constant et sans détails internes ; le statut ne ment jamais.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-rest-bases-methodes-http",
+  "titre": "API REST : les méthodes HTTP et le CRUD, sans se tromper de verbe",
+  "resume": "GET, POST, PUT, PATCH et DELETE : leur correspondance avec le CRUD, la distinction PUT (remplacer) contre PATCH (modifier en partie), et les deux propriétés qui changent tout en pratique — sûr et idempotent — avec ce que ça implique quand une requête échoue et qu'on veut réessayer.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "rest",
+   "http",
+   "crud",
+   "methodes",
+   "idempotence",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Dans une API REST, l'URL nomme la ressource et la <strong>méthode HTTP</strong> dit ce qu'on veut en faire. Cinq méthodes couvrent presque tout, et elles correspondent aux quatre opérations du <strong>CRUD</strong> (<em>Create, Read, Update, Delete</em>) :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Opération</th><th>Méthode</th><th>Exemple</th><th>Effet</th></tr></thead><tbody><tr><td>Create</td><td><code>POST</code></td><td><code>POST /utilisateurs</code></td><td>Crée un nouvel utilisateur</td></tr><tr><td>Read</td><td><code>GET</code></td><td><code>GET /utilisateurs</code></td><td>Liste les utilisateurs</td></tr><tr><td>Read</td><td><code>GET</code></td><td><code>GET /utilisateurs/42</code></td><td>Lit l'utilisateur 42</td></tr><tr><td>Update</td><td><code>PUT</code></td><td><code>PUT /utilisateurs/42</code></td><td><strong>Remplace</strong> l'utilisateur 42 en entier</td></tr><tr><td>Update</td><td><code>PATCH</code></td><td><code>PATCH /utilisateurs/42</code></td><td><strong>Modifie</strong> certains champs seulement</td></tr><tr><td>Delete</td><td><code>DELETE</code></td><td><code>DELETE /utilisateurs/42</code></td><td>Supprime l'utilisateur 42</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Remarque le principe : l'URL contient un <strong>nom</strong> (<code>utilisateurs</code>), jamais un verbe (<code>/creerUtilisateur</code>, <code>/getUsers</code>). Le verbe, c'est la méthode. C'est ce qui rend une API REST prévisible : qui connaît la ressource devine les opérations.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "PUT contre PATCH : la distinction que les affiches oublient"
+   },
+   {
+    "type": "p",
+    "texte": "C'est le point le plus souvent raté, y compris dans le code d'exemple qui circule :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>PUT remplace la ressource entière.</strong> Le corps doit contenir tous les champs ; ce qui n'est pas envoyé est perdu ou rejeté.</li><li><strong>PATCH modifie partiellement.</strong> Le corps ne contient que les champs à changer ; les autres restent intacts.</li></ul>"
+   },
+   {
+    "type": "code",
+    "lang": "http",
+    "texte": "PUT /api/v1/utilisateurs/42\n{\"nom\": \"Alice Côté\", \"courriel\": \"alice@exemple.ca\"}\n\nPATCH /api/v1/utilisateurs/42\n{\"courriel\": \"alice.nouveau@exemple.ca\"}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le piège : beaucoup de tutoriels implémentent un <code>PUT</code> qui garde les anciennes valeurs pour les champs absents (<code>req.body.nom || utilisateur.nom</code>). C'est en réalité un comportement de <code>PATCH</code> déguisé en <code>PUT</code>. Ce n'est pas catastrophique, mais le client qui s'attend à un remplacement complet sera surpris. Choisis une convention, documente-la, et tiens-la.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Sûr et idempotent : les deux propriétés qui comptent"
+   },
+   {
+    "type": "p",
+    "texte": "Deux mots reviennent dans toutes les bonnes références :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Une méthode <strong>sûre</strong> (<em>safe</em>) ne modifie rien : on peut l'appeler sans conséquence. Seul <code>GET</code> (et <code>HEAD</code>) est sûr.</li><li>Une méthode <strong>idempotente</strong> produit le même résultat final qu'on l'appelle une fois ou dix fois.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>Méthode</th><th>Sûre</th><th>Idempotente</th><th>Pourquoi</th></tr></thead><tbody><tr><td><code>GET</code></td><td>Oui</td><td>Oui</td><td>Lecture seulement</td></tr><tr><td><code>POST</code></td><td>Non</td><td><strong>Non</strong></td><td>Deux appels créent deux ressources</td></tr><tr><td><code>PUT</code></td><td>Non</td><td>Oui</td><td>Remplacer dix fois par le même contenu donne le même état</td></tr><tr><td><code>PATCH</code></td><td>Non</td><td>Pas garanti</td><td>Dépend de l'opération : « mettre le courriel à X » est idempotent, « ajouter 10 au solde » ne l'est pas</td></tr><tr><td><code>DELETE</code></td><td>Non</td><td>Oui</td><td>Après le premier appel, la ressource n'existe plus ; les suivants ne changent rien (même s'ils répondent 404)</td></tr></tbody></table>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Attention aux tableaux trop affirmatifs : certaines affiches déclarent <code>PATCH</code> toujours idempotent. C'est faux en général — l'idempotence de <code>PATCH</code> dépend de ce que le corps demande, elle n'est pas garantie par la méthode.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pourquoi ça compte : réessayer sans danger"
+   },
+   {
+    "type": "p",
+    "texte": "Ces propriétés décident de ce qu'on peut faire quand le réseau coupe au mauvais moment. Tu envoies une requête, la réponse ne revient jamais : le serveur l'a-t-il traitée ?"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>GET</code>, <code>PUT</code>, <code>DELETE</code> : réessaie sans crainte, le résultat final sera le même.</li><li><code>POST</code> : réessayer peut créer un doublon — deux commandes, deux paiements. Les API sérieuses ajoutent une <strong>clé d'idempotence</strong> : le client envoie un identifiant unique de tentative, et le serveur reconnaît les répétitions.</li><li><code>PATCH</code> : ça dépend de l'opération ; en cas de doute, relis la ressource avant de réessayer.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est aussi pour ça qu'un <code>GET</code> ne doit jamais modifier de données, même « juste un petit compteur » : les navigateurs, les robots et les caches partent du principe qu'il est sûr et peuvent le répéter librement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les autres méthodes, en bref"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><code>HEAD</code> : comme <code>GET</code>, mais sans le corps de la réponse — pour vérifier qu'une ressource existe ou sa taille.</li><li><code>OPTIONS</code> : demande au serveur ce qui est permis sur une ressource ; c'est le mécanisme derrière les requêtes préliminaires CORS des navigateurs.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Cinq méthodes, quatre opérations CRUD, des URL en noms et jamais en verbes.</li><li><code>PUT</code> remplace tout, <code>PATCH</code> modifie en partie — ne déguise pas l'un en l'autre.</li><li><code>GET</code> est sûr ; <code>GET</code>, <code>PUT</code> et <code>DELETE</code> sont idempotents ; <code>POST</code> ne l'est pas ; <code>PATCH</code> dépend.</li><li>L'idempotence, c'est ce qui permet de réessayer une requête perdue sans créer de doublon.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-rest-structure-url-ressources",
+  "titre": "API REST : structurer ses URL — ressources, paramètres, pagination et version",
+  "resume": "Décomposer une URL d'API (base, version, ressource, identifiant, paramètres), nommer ses ressources au pluriel sans verbes, imbriquer avec mesure, et utiliser les paramètres de requête pour filtrer, trier, chercher et paginer — avec les métadonnées à retourner.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "rest",
+   "url",
+   "ressources",
+   "pagination",
+   "versioning",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Une URL d'API bien construite se lit comme une phrase. Décomposons celle-ci :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "https://api.exemple.ca/api/v1/utilisateurs/42/commandes?statut=expediee&page=2&limite=20\n└───────┬────────┘ └─┬─┘ └┬┘ └─────┬─────┘ └┬┘ └──┬───┘ └────────────┬────────────┘\n     domaine       préfixe version  ressource  id  sous-ressource   paramètres de requête"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Le domaine</strong> : souvent un sous-domaine dédié (<code>api.exemple.ca</code>) ou le domaine principal avec un préfixe <code>/api</code>.</li><li><strong>La version</strong> (<code>v1</code>) : elle permet de faire évoluer l'API sans briser les clients existants. Le jour où un changement incompatible arrive, on publie <code>v2</code> à côté de <code>v1</code> le temps que les clients migrent. D'autres stratégies existent (en-tête de version, type de média), mais la version dans l'URL est la plus visible et la plus simple à déboguer.</li><li><strong>La ressource</strong> : un <strong>nom au pluriel</strong>, en minuscules, avec des tirets si besoin : <code>/utilisateurs</code>, <code>/commandes</code>, <code>/lignes-de-commande</code>. Jamais de verbe : <code>GET /utilisateurs</code> dit déjà « lire les utilisateurs », pas besoin de <code>/lireUtilisateurs</code>.</li><li><strong>L'identifiant</strong> : <code>/utilisateurs/42</code> désigne un élément précis de la collection.</li><li><strong>La sous-ressource</strong> : <code>/utilisateurs/42/commandes</code> = les commandes de cet utilisateur. Utile, mais n'imbrique pas plus profond qu'un niveau ou deux ; au-delà, les URL deviennent fragiles et difficiles à faire évoluer.</li><li><strong>Les paramètres de requête</strong> (<em>query string</em>, après le <code>?</code>) : tout ce qui <strong>modifie la lecture</strong> sans changer la ressource — filtres, tri, recherche, pagination.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Collection contre élément"
+   },
+   {
+    "type": "p",
+    "texte": "La même ressource donne deux formes d'URL, et les méthodes s'y appliquent différemment :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>URL</th><th><code>GET</code></th><th><code>POST</code></th><th><code>PUT</code>/<code>PATCH</code></th><th><code>DELETE</code></th></tr></thead><tbody><tr><td><code>/utilisateurs</code></td><td>Liste</td><td>Crée</td><td>—</td><td>—</td></tr><tr><td><code>/utilisateurs/42</code></td><td>Lit l'élément</td><td>—</td><td>Modifie l'élément</td><td>Supprime l'élément</td></tr></tbody></table>"
+   },
+   {
+    "type": "h2",
+    "texte": "Filtrer, trier, chercher"
+   },
+   {
+    "type": "p",
+    "texte": "Les paramètres de requête transforment une liste brute en outil utilisable, et ils se combinent :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "GET /api/v1/produits?categorie=outils&statut=actif\nGET /api/v1/produits?recherche=marteau\nGET /api/v1/produits?tri=prix&ordre=asc\nGET /api/v1/produits?categorie=outils&tri=prix&ordre=desc&page=2&limite=20"
+   },
+   {
+    "type": "html",
+    "html": "<p>Quelques règles de bon sens : des noms de paramètres constants dans toute l'API, des valeurs par défaut raisonnables quand le paramètre est absent, et une validation côté serveur — un <code>tri</code> sur un champ inexistant ou une <code>limite=100000</code> doivent être refusés ou bornés, pas exécutés aveuglément.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Note au passage : la recherche et le filtrage s'appliquent à une <strong>collection</strong> (<code>/utilisateurs?recherche=alice</code>), pas à un élément unique. Un exemple fréquent des affiches, <code>/utilisateurs/123?search=abc</code>, n'a pas de sens : on ne cherche pas dans un seul utilisateur.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Paginer : ne jamais tout retourner"
+   },
+   {
+    "type": "p",
+    "texte": "Une liste qui grandit sans limite finit par écraser le serveur et le client. La pagination découpe le résultat en pages :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "GET /api/v1/utilisateurs?page=2&limite=20"
+   },
+   {
+    "type": "p",
+    "texte": "Et la réponse doit donner au client de quoi naviguer — pas seulement les données :"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{\n  \"data\": [ { \"id\": 21, \"nom\": \"...\" } ],\n  \"page\": 2,\n  \"limite\": 20,\n  \"total\": 137,\n  \"totalPages\": 7\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Sans <code>total</code> et <code>totalPages</code>, le client ne sait pas s'il reste des pages. Deux détails à trancher et documenter : la première page est-elle <code>page=1</code> ou <code>page=0</code> (les deux se voient ; <code>1</code> est plus naturel pour les humains), et la limite maximale acceptée (borne-la, par exemple à 100, même si le client demande plus).</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour les très grandes collections qui changent pendant la lecture, la pagination par curseur (reprendre après le dernier élément vu) évite les doublons et les trous de la pagination par page. C'est un sujet d'article à part ; par page suffit pour commencer."
+   },
+   {
+    "type": "h2",
+    "texte": "En résumé"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>URL = domaine + version + ressource au pluriel + identifiant + paramètres ; des noms, jamais des verbes.</li><li>La version dans l'URL (<code>/api/v1/...</code>) protège les clients existants des changements incompatibles.</li><li>Filtres, tri et recherche vivent dans les paramètres de requête, sur les collections.</li><li>Pagination toujours, avec métadonnées (<code>total</code>, <code>totalPages</code>) et limite bornée côté serveur.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-rest-crud-premiere-api-express",
+  "titre": "Ta première API REST CRUD avec Node.js et Express, code testé",
+  "resume": "Une API CRUD complète en un fichier Express : liste paginée avec recherche, lecture, création en 201 avec Location, PUT qui remplace, PATCH partiel, DELETE en 204, validation et 404 en JSON. Code exécuté et vérifié de bout en bout avec curl, pièges des tutoriels corrigés (identifiants réutilisés, PUT déguisé, DELETE sans vérification).",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "rest",
+   "crud",
+   "nodejs",
+   "express",
+   "javascript",
+   "debutant"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Assez de théorie : voici une API REST complète, en un seul fichier, qui gère des utilisateurs en mémoire. Elle applique tout ce que la série a couvert — méthodes, codes de statut, URL versionnées, pagination — et chaque comportement annoncé a été <strong>vérifié en l'exécutant</strong> (Node.js 24, Express 5.3). Les données en mémoire sont assumées : parfaites pour apprendre, perdues au redémarrage. Le passage à une vraie base de données viendra après ; les routes, elles, ne changeront presque pas.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. Le projet"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "mkdir mon-api && cd mon-api\nnpm init -y\nnpm install express"
+   },
+   {
+    "type": "html",
+    "html": "<p>Puis un fichier <code>server.js</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const express = require('express');\n\nconst app = express();\napp.use(express.json());\n\n// Données en mémoire : parfaites pour apprendre, perdues au redémarrage.\nlet utilisateurs = [\n  { id: 1, nom: 'Alice', courriel: 'alice@exemple.ca' },\n  { id: 2, nom: 'Bruno', courriel: 'bruno@exemple.ca' },\n];\nlet prochainId = 3; // compteur séparé : jamais de réutilisation après suppression\n\nconst trouver = (id) => utilisateurs.find((u) => u.id === Number(id));\nconst introuvable = (res) =>\n  res.status(404).json({ erreur: 'Utilisateur introuvable' });\n\n// Lire la liste, avec pagination et recherche optionnelles\napp.get('/api/v1/utilisateurs', (req, res) => {\n  const page = Math.max(1, Number(req.query.page) || 1);\n  const limite = Math.min(100, Math.max(1, Number(req.query.limite) || 20));\n  const recherche = (req.query.recherche || '').toLowerCase();\n  const filtres = utilisateurs.filter((u) =>\n    u.nom.toLowerCase().includes(recherche),\n  );\n  const debut = (page - 1) * limite;\n  res.json({\n    data: filtres.slice(debut, debut + limite),\n    page,\n    limite,\n    total: filtres.length,\n    totalPages: Math.ceil(filtres.length / limite),\n  });\n});\n\n// Lire un utilisateur\napp.get('/api/v1/utilisateurs/:id', (req, res) => {\n  const utilisateur = trouver(req.params.id);\n  if (!utilisateur) return introuvable(res);\n  res.json(utilisateur);\n});\n\n// Créer un utilisateur\napp.post('/api/v1/utilisateurs', (req, res) => {\n  const { nom, courriel } = req.body ?? {};\n  if (!nom?.trim() || !courriel?.includes('@')) {\n    return res\n      .status(400)\n      .json({ erreur: 'Les champs nom et courriel valide sont requis' });\n  }\n  const utilisateur = { id: prochainId++, nom: nom.trim(), courriel };\n  utilisateurs.push(utilisateur);\n  res\n    .status(201)\n    .set('Location', `/api/v1/utilisateurs/${utilisateur.id}`)\n    .json(utilisateur);\n});\n\n// Remplacer entièrement un utilisateur (PUT)\napp.put('/api/v1/utilisateurs/:id', (req, res) => {\n  const utilisateur = trouver(req.params.id);\n  if (!utilisateur) return introuvable(res);\n  const { nom, courriel } = req.body ?? {};\n  if (!nom?.trim() || !courriel?.includes('@')) {\n    return res\n      .status(400)\n      .json({ erreur: 'PUT remplace tout : nom et courriel sont requis' });\n  }\n  utilisateur.nom = nom.trim();\n  utilisateur.courriel = courriel;\n  res.json(utilisateur);\n});\n\n// Modifier partiellement un utilisateur (PATCH)\napp.patch('/api/v1/utilisateurs/:id', (req, res) => {\n  const utilisateur = trouver(req.params.id);\n  if (!utilisateur) return introuvable(res);\n  const { nom, courriel } = req.body ?? {};\n  if (nom !== undefined) {\n    if (!nom.trim()) return res.status(400).json({ erreur: 'Nom vide' });\n    utilisateur.nom = nom.trim();\n  }\n  if (courriel !== undefined) {\n    if (!courriel.includes('@'))\n      return res.status(400).json({ erreur: 'Courriel invalide' });\n    utilisateur.courriel = courriel;\n  }\n  res.json(utilisateur);\n});\n\n// Supprimer un utilisateur\napp.delete('/api/v1/utilisateurs/:id', (req, res) => {\n  const id = Number(req.params.id);\n  if (!trouver(id)) return introuvable(res);\n  utilisateurs = utilisateurs.filter((u) => u.id !== id);\n  res.status(204).end();\n});\n\n// Route inconnue : 404 en JSON, pas une page HTML\napp.use((req, res) => res.status(404).json({ erreur: 'Route introuvable' }));\n\nconst PORT = process.env.PORT || 3000;\napp.listen(PORT, () => console.log(`API en écoute sur http://localhost:${PORT}`));"
+   },
+   {
+    "type": "h2",
+    "texte": "2. Les pièges corrigés par rapport aux tutoriels qui circulent"
+   },
+   {
+    "type": "p",
+    "texte": "Ce code ressemble à ceux des affiches et tutoriels, à quatre différences près — ce sont elles qui font la qualité :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Identifiants sans collision.</strong> Les tutoriels calculent <code>id = utilisateurs.length + 1</code> : après une suppression, le prochain créé réutilise un identifiant déjà pris. Ici, un compteur séparé ne fait qu'augmenter. Vérifié : créer (id 3), supprimer, créer à nouveau donne l'id 4, pas 3.</li><li><strong>PUT remplace, PATCH modifie.</strong> Le <code>PUT</code> exige tous les champs et répond <code>400</code> s'il en manque ; le <code>PATCH</code> n'applique que les champs envoyés. Pas de PUT déguisé qui garde les anciennes valeurs en silence.</li><li><strong>DELETE vérifie l'existence.</strong> Supprimer un identifiant absent répond <code>404</code>, pas un faux succès. Et le succès répond <code>204 No Content</code>, sans corps.</li><li><strong>Validation et erreurs en JSON.</strong> Création sans courriel valide : <code>400</code> avec un message clair. Route inconnue : <code>404</code> en JSON, pas la page HTML par défaut d'Express. Le statut dit toujours la vérité.</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "3. On l'essaie"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "node server.js\n# API en écoute sur http://localhost:3000"
+   },
+   {
+    "type": "html",
+    "html": "<p>Dans un autre terminal, avec <code>curl</code> (ou Postman, Insomnia, HTTPie — au choix) :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "curl http://localhost:3000/api/v1/utilisateurs\n# {\"data\":[{\"id\":1,\"nom\":\"Alice\",\"courriel\":\"alice@exemple.ca\"},\n#          {\"id\":2,\"nom\":\"Bruno\",\"courriel\":\"bruno@exemple.ca\"}],\n#  \"page\":1,\"limite\":20,\"total\":2,\"totalPages\":1}\n\ncurl -i -X POST http://localhost:3000/api/v1/utilisateurs \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"nom\":\"Chloé\",\"courriel\":\"chloe@exemple.ca\"}'\n# HTTP/1.1 201 Created\n# Location: /api/v1/utilisateurs/3\n# {\"id\":3,\"nom\":\"Chloé\",\"courriel\":\"chloe@exemple.ca\"}\n\ncurl -X PATCH http://localhost:3000/api/v1/utilisateurs/1 \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"courriel\":\"alice.nouveau@exemple.ca\"}'\n# {\"id\":1,\"nom\":\"Alice\",\"courriel\":\"alice.nouveau@exemple.ca\"}\n\ncurl -o /dev/null -w '%{http_code}\\n' -X DELETE http://localhost:3000/api/v1/utilisateurs/3\n# 204\n\ncurl 'http://localhost:3000/api/v1/utilisateurs?recherche=ali'\n# {\"data\":[{\"id\":1,...}],\"page\":1,\"limite\":20,\"total\":1,\"totalPages\":1}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ces sorties sont celles obtenues en testant le code de cet article, y compris les cas d'erreur : utilisateur absent <code>404</code>, création invalide <code>400</code>, <code>PUT</code> incomplet <code>400</code>, suppression répétée <code>404</code>, route inconnue <code>404</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Et ensuite ?"
+   },
+   {
+    "type": "p",
+    "texte": "Cette API n'a ni persistance, ni authentification, ni validation sérieuse du courriel. Les prochaines étapes naturelles, dans l'ordre :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Une base de données</strong> (SQLite pour commencer, PostgreSQL ou MongoDB ensuite) : les routes restent, le tableau en mémoire devient des requêtes.</li><li><strong>Une validation complète</strong> (bibliothèque comme Joi ou Zod) : formats, longueurs, champs inconnus rejetés.</li><li><strong>L'authentification</strong> : jetons Bearer/JWT, secret en variable d'environnement — jamais codé en dur dans le fichier, comme le montrent trop d'exemples.</li><li><strong>Des tests automatisés</strong> et une documentation OpenAPI.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour le middleware Express (journalisation, authentification, gestion d'erreurs), voir l'article déjà publié sur le sujet ; cette API-ci est le squelette sur lequel le brancher."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "python-machine-learning-scikit-learn-debuter",
   "titre": "Débuter en machine learning avec Python et scikit-learn : un parcours réaliste et un premier modèle honnête",
   "resume": "Une affiche promet le machine learning en 60 jours, du calcul différentiel aux réseaux de neurones. Voici ce qu'elle a de juste, ce qu'elle mélange, et un parcours plus réaliste — puis un premier modèle scikit-learn complet, entraîné sur des données de livraison entièrement fictives : séparation entraînement/test, référence naïve à battre, métriques qui racontent quelque chose, validation croisée, et le piège de la fuite de données qui donne 100 %… jusqu'au jour où ça compte.",
