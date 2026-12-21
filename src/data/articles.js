@@ -199,6 +199,30 @@ export const annees = [...new Set(articles.map((article) => article.date.slice(0
     articles: articles.filter((article) => article.date.startsWith(annee)),
   }));
 
+// Articles liés : tags en commun d'abord, même catégorie ensuite,
+// puis les plus récents. Tri déterministe, calculé au build.
+export function articlesLies(article, nombre = 3) {
+  const tagsArticle = new Set(article.tagsSlugs.map((tag) => tag.slug));
+
+  return articles
+    .filter((autre) => autre.slug !== article.slug)
+    .map((autre) => ({
+      article: autre,
+      tagsCommuns: autre.tagsSlugs.filter((tag) => tagsArticle.has(tag.slug))
+        .length,
+      memeCategorie: autre.categorieSlug === article.categorieSlug ? 1 : 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.tagsCommuns - a.tagsCommuns ||
+        b.memeCategorie - a.memeCategorie ||
+        b.article.date.localeCompare(a.article.date) ||
+        a.article.titre.localeCompare(b.article.titre, 'fr'),
+    )
+    .slice(0, nombre)
+    .map((entree) => entree.article);
+}
+
 export const articlesRecents = articles.slice(0, 6);
 export const categoriesPopulaires = categories.slice(0, 12);
 export const tagsPopulaires = tags.slice(0, 30);

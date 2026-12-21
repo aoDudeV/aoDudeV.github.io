@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import ArticleContent from '../../components/ArticleContent.astro';
 import BoutonListe from '../../components/BoutonListe.astro';
-import { articles } from '../../data/articles.js';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { articles, articlesLies } from '../../data/articles.js';
 
 export function getStaticPaths() {
   return articles.map((article) => ({
@@ -13,6 +14,7 @@ export function getStaticPaths() {
 
 const { article } = Astro.props;
 const description = article.resume;
+const lies = articlesLies(article, 3);
 ---
 
 <Base
@@ -69,4 +71,19 @@ const description = article.resume;
       <a href="/articles/">← Retour à la liste des articles</a>
     </p>
   </article>
+
+  {
+    lies.length > 0 && (
+      <section aria-labelledby="a-lire-ensuite">
+        <div class="section-entete">
+          <h2 id="a-lire-ensuite">À lire ensuite</h2>
+        </div>
+        <div class="grille">
+          {lies.map((lie) => (
+            <ArticleCard article={lie} heading="h3" />
+          ))}
+        </div>
+      </section>
+    )
+  }
 </Base>
