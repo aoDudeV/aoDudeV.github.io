@@ -8908,6 +8908,172 @@
   "source": "mon-blog"
  },
  {
+  "slug": "backend-files-attente-cache-observabilite",
+  "titre": "Back-end fiable : files d'attente, cache mesuré, délais, et savoir pourquoi c'est lent",
+  "resume": "Le travail lent part en file avec un 202 honnête, le cache ne vient qu'après la mesure et s'invalide proprement, chaque appel a une échéance — et métriques, traces et journaux répondent à trois questions différentes.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "backend",
+   "file-attente",
+   "cache",
+   "observabilite",
+   "fiabilite"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Quatre pages de la roadmap Codeflare forment un tout : la fiabilité quotidienne d'un back-end. Démonstrations locales à l'appui."
+   },
+   {
+    "type": "h2",
+    "texte": "Le travail lent va en file, réponse 202"
+   },
+   {
+    "type": "html",
+    "html": "<p>Envoyer un rappel, générer un rapport, traiter une image : la requête ne doit pas attendre. L'API met le travail en file et répond <strong>202 Accepted</strong> — « accepté » veut dire <strong>mis en file</strong>, pas fait. Un worker séparé dépile, traite, puis acquitte.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Démontré en miniature : <code>POST /rappels</code> → <code>202 {\"accepte\":true,\"position\":1}</code>, aucun travail fait tant que le worker n'a pas tourné, puis le résultat apparaît. En production, la file est un vrai système (BullMQ/Redis, RabbitMQ, SQS…) parce qu'une file en mémoire meurt avec le processus. Deux règles : le travail doit pouvoir être <strong>rejoué sans doublon</strong> (le worker peut tomber après le traitement, avant l'acquittement), et les échecs répétés partent en file morte visible, pas dans le vide.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Cache : seulement une lecture mesurée"
+   },
+   {
+    "type": "html",
+    "html": "<p>« Cache a Read You've Measured » : on met en cache une lecture <strong>prouvée lente et fréquente</strong>, par propriétaire, avec expiration, et on invalide après l'écriture en base — pas avant, sinon une lecture concurrente réinjecte l'ancienne valeur.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Démontré avec un compteur d'appels base : premier résumé depuis la base (1 appel), deuxième depuis le cache (toujours 1), après invalidation retour à la base (2). Les pièges : données périmées pendant la fenêtre, cache partagé entre utilisateurs (fuite), invalidation oubliée sur un chemin d'écriture. Un cache sans stratégie d'invalidation est un bug différé."
+   },
+   {
+    "type": "h2",
+    "texte": "Délais et limites : des échéances partout"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Timeout</strong> : chaque appel sortant (base, API tierce) a une échéance ; sans elle, une dépendance lente empile tes requêtes jusqu'à l'asphyxie.</li><li><strong>Rate limit</strong> : plafond de requêtes par appelant et par fenêtre, réponse <strong>429</strong> au-delà — protège le service et rend l'abus visible.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Pourquoi c'est lent : trois instruments, trois questions"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Métriques</strong> : l'ampleur — « la durée des requêtes a monté » pour tout le monde ou un seul client ?</li><li><strong>Trace</strong> : où <strong>cette</strong> requête a passé son temps — travail API, requête base, réponse. Le plus souvent, le segment base de données domine.</li><li><strong>Journaux</strong> : ce qui s'est passé, retrouvés par identifiant de trace — d'où l'importance d'un <code>X-Request-ID</code> propagé et journalisé, sans secrets dans les logs.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Confondre les trois fait perdre des heures : un journal ne dit pas l'ampleur, une métrique ne dit pas la cause."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "202 honnête et worker rejouable, cache après mesure avec invalidation après écriture, échéances sur chaque appel, et le bon instrument pour chaque question."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "backend-base-donnees-modeliser-transactions",
+  "titre": "Base de données back-end : modéliser, transactions atomiques, index vérifiés",
+  "resume": "Utilisateurs et tâches reliés par clé étrangère, écritures liées rendues atomiques, pagination par curseur et index confirmé par le plan de requête — démontrés en SQLite, valables en PostgreSQL.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "backend",
+   "base-de-donnees",
+   "sql",
+   "transactions",
+   "index"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Trois pages de la roadmap Codeflare et une de l'autre roadmap disent l'essentiel des données back-end. Voici la démonstration, exécutée en SQLite (mêmes concepts en PostgreSQL/MySQL)."
+   },
+   {
+    "type": "h2",
+    "texte": "Modéliser : la clé étrangère fait respecter le lien"
+   },
+   {
+    "type": "code",
+    "lang": "sql",
+    "texte": "CREATE TABLE users (id INTEGER PRIMARY KEY);\nCREATE TABLE tasks (\n  id INTEGER PRIMARY KEY,\n  owner_id INTEGER NOT NULL REFERENCES users(id),\n  title TEXT NOT NULL\n);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un utilisateur possède zéro ou plusieurs tâches ; chaque tâche réfère à un utilisateur <strong>existant</strong>. Insérer une tâche pour un propriétaire inexistant est refusé par la base elle-même — vérifié : <code>FOREIGN KEY constraint failed</code>. C'est plus fort qu'un contrôle dans le code applicatif, qu'un autre chemin d'écriture peut contourner. (En SQLite, pense à <code>PRAGMA foreign_keys = ON</code> ; en PostgreSQL, c'est actif par défaut.)</p>"
+   },
+   {
+    "type": "p",
+    "texte": "SQL ou NoSQL ? La roadmap dit « apprends les deux », je dirais : SQL d'abord pour les données relationnelles (utilisateurs, commandes, tâches), documents (MongoDB) quand la forme varie vraiment, Redis pour le cache. Le choix suit la forme des données et les questions qu'on leur pose, pas la mode."
+   },
+   {
+    "type": "h2",
+    "texte": "Écritures liées : tout ou rien"
+   },
+   {
+    "type": "html",
+    "html": "<p>Créer une tâche <strong>et</strong> son entrée d'activité : si la deuxième écriture échoue, la première ne doit pas rester orpheline.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "sql",
+    "texte": "BEGIN;\nINSERT INTO tasks (id, owner_id, title) VALUES (10, 1, 'Ship API');\nINSERT INTO activity (task_id) VALUES (10);\nCOMMIT;   -- ou ROLLBACK si quoi que ce soit échoue"
+   },
+   {
+    "type": "html",
+    "html": "<p>Démontré : avec une activité pointant sur une tâche inexistante, la transaction est annulée et <strong>zéro</strong> tâche subsiste ; en version correcte, les deux lignes sont là. C'est l'atomicité, le A d'ACID. Le piège symétrique : ouvrir une transaction puis attendre (appel réseau, saisie) en la gardant ouverte — on verrouille des lignes pour rien. Transaction courte, travail préparé avant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Lire vite : pagination par curseur et index prouvé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Lister les tâches d'un propriétaire, plus récentes d'abord, page par page : le curseur (dernier couple <code>created_at, id</code> vu) évite les doublons et les sauts du <code>OFFSET</code> quand des lignes s'ajoutent entre deux pages. Et l'index candidat est <code>(owner_id, created_at, id)</code>.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Ne crois pas l'index sur parole : demande le plan. Démontré sur 2 000 tâches :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>sans index : <code>SCAN tasks</code> — la base lit tout ;</li><li>avec <code>CREATE INDEX idx_tasks_owner_id ON tasks(owner_id, id DESC)</code> : <code>SEARCH tasks USING INDEX idx_tasks_owner_id (owner_id=?)</code>.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>EXPLAIN</code> (PostgreSQL : <code>EXPLAIN ANALYZE</code> pour les temps réels) est l'outil qui transforme « ça devrait être rapide » en preuve. Un index coûte à chaque écriture : on indexe les requêtes mesurées, pas toutes les colonnes.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le reste du vocabulaire"
+   },
+   {
+    "type": "html",
+    "html": "<p>Jointures (relier les tables à la lecture), normalisation (chaque fait à une seule place, pour éviter les copies divergentes), contraintes <code>NOT NULL</code>/<code>UNIQUE</code> comme garde-fous. Et la règle d'autorisation qui va avec le modèle : la condition de propriétaire dans <strong>chaque</strong> lecture et écriture (<code>WHERE id = ? AND owner_id = ?</code>), pas seulement à l'affichage.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "La base n'est pas un sac de JSON : clés étrangères, transactions courtes, index prouvés par le plan. Ces trois réflexes règlent la majorité des incohérences et des lenteurs."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-design-contrat-idempotence-etag",
   "titre": "Concevoir le contrat d'une API : erreurs stables, idempotence, ETag contre les écrasements",
   "resume": "Les affiches design et best practices listent les principes ; les deux mécanismes qui séparent une API de tutoriel d'une API fiable sont rarement codés : la clé d'idempotence qui empêche les doublons quand un client réessaie, et l'ETag/If-Match qui empêche deux utilisateurs de s'écraser mutuellement. Les deux, démontrés et testés, plus le format d'erreur stable.",
@@ -9477,6 +9643,189 @@
   "source": "mon-blog"
  },
  {
+  "slug": "backend-deployer-verifier-recuperer",
+  "titre": "Déployer un back-end : emballer, secrets hors image, vérifier, pouvoir revenir",
+  "resume": "De l'image de conteneur au test de fumée en production : configuration et secrets injectés au démarrage, déploiement par étapes, et la règle d'or du retour en arrière — seulement si le schéma reste compatible.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "backend",
+   "deploiement",
+   "docker",
+   "devops",
+   "secrets"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Deux pages de la roadmap Codeflare et une de l'autre roadmap couvrent la sortie en production. C'est la zone où les projets d'apprentissage s'arrêtent souvent trop tôt."
+   },
+   {
+    "type": "h2",
+    "texte": "Emballer : l'image contient l'application, pas les secrets"
+   },
+   {
+    "type": "html",
+    "html": "<p>Une image de conteneur = application + dépendances, figées. Au démarrage, l'environnement fournit la <strong>configuration</strong> (port, URL de base) et un magasin de secrets injecte les <strong>secrets</strong> (clés, mots de passe). Deux règles de l'affiche, à graver :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>les secrets ne vivent <strong>jamais dans l'image</strong> (ils voyageraient avec chaque copie) ;</li><li>on ne journalise <strong>jamais</strong> un secret, même tronqué « pour déboguer ».</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "En code, ça donne une configuration lue une fois, validée au démarrage — échouer tôt et clairement si une variable manque, plutôt qu'à la première requête :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const config = {\n  port: Number(process.env.PORT || 3000),\n  secretPresent: Boolean(process.env.API_SECRET),\n};\nif (!config.secretPresent) throw new Error(\"API_SECRET manquant\");"
+   },
+   {
+    "type": "html",
+    "html": "<p>Démontré localement : la configuration rapporte la présence du secret, jamais sa valeur. Et <code>.env</code> reste hors Git (<code>.gitignore</code>), avec un <code>.env.example</code> sans valeurs pour documenter les noms.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Déployer par étapes, vérifier à chaque fois"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le flux de l'affiche : commit → tests → construire l'image → déployer en préproduction (staging) → déployer en production → <strong>test de fumée</strong> (une requête de base sur l'API déployée répond-elle ?) → garder la version si saine, sinon récupérer selon le plan prévu <strong>avant</strong> l'incident.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Le test de fumée est le maillon que les tutoriels sautent : « déployé » sans requête vérifiée, c'est un espoir, pas un état. Même esprit que la checklist capstone : démontrer, pas déclarer."
+   },
+   {
+    "type": "h2",
+    "texte": "Revenir en arrière : la règle du schéma"
+   },
+   {
+    "type": "p",
+    "texte": "« Roll back the app only if the schema is compatible. » Revenir à l'ancienne version de l'application ne marche que si elle comprend encore la base de données actuelle. D'où la discipline des migrations compatibles : ajouter avant de retirer (nouvelle colonne nullable, double écriture, puis nettoyage dans une version ultérieure), pour que chaque version puisse cohabiter avec le schéma du moment. Une migration destructive rend le retour impossible — elle se fait donc en connaissance de cause, sauvegarde vérifiée à l'appui."
+   },
+   {
+    "type": "h2",
+    "texte": "Le minimum vital, même en solo"
+   },
+   {
+    "type": "html",
+    "html": "<p>Git, un hébergeur, des variables d'environnement, un test de fumée, une sauvegarde de base dont la restauration a été <strong>essayée</strong>. CI/CD et cloud (AWS/GCP) viennent après, quand le manuel devient le goulot — pas avant.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Image sans secrets, configuration validée au démarrage, déploiement étagé avec test de fumée, migrations compatibles pour pouvoir revenir. Déployé et vérifié, ou pas déployé du tout."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "backend-fondations-client-serveur-node",
+  "titre": "Fondations back-end : client-serveur, Node.js, HTTP brut puis Express",
+  "resume": "Avant les frameworks : qui parle à qui, ce que Node.js fait vraiment, un serveur HTTP écrit à la main pour comprendre, puis ce qu'Express ajoute par-dessus — routage, middleware, JSON — et ce qu'il ne fait pas à ta place.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "backend",
+   "nodejs",
+   "express",
+   "http",
+   "fondations"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Le carrousel « Backend Basics with Node.js » de ma collection commence par le bon bout : pas par un framework, par le modèle. Voici ces fondations, avec le code exécuté."
+   },
+   {
+    "type": "h2",
+    "texte": "Le modèle client-serveur"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Client</strong> : navigateur, application mobile, autre service. Il envoie une <strong>requête</strong>.</li><li><strong>Serveur</strong> : ton application back-end. Elle reçoit, décide, répond.</li><li><strong>Protocole</strong> : HTTP (ou HTTPS chiffré). Méthodes, codes de statut, en-têtes, corps JSON.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Tout le reste — bases de données, authentification, files d'attente — se greffe sur cet échange. Si les méthodes et les codes de statut sont flous, le back-end aura l'air de « magie » ; les articles de la série API de ce blog couvrent ce vocabulaire."
+   },
+   {
+    "type": "h2",
+    "texte": "Ce que Node.js est (et n'est pas)"
+   },
+   {
+    "type": "html",
+    "html": "<p>Node.js est un <strong>environnement d'exécution JavaScript</strong> hors navigateur, construit sur le moteur V8 de Chrome. Il sert typiquement à : API REST, accès aux bases de données, authentification, temps réel (chat, notifications), tâches de fond.</p>"
+   },
+   {
+    "type": "p",
+    "texte": "Deux précisions que les affiches sautent :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Node exécute ton JavaScript sur <strong>un seul fil principal</strong> avec une boucle d'événements : parfait pour beaucoup de requêtes qui attendent (réseau, disque), mauvais pour du calcul lourd qui bloque ce fil.</li><li>Node n'est pas un serveur web en soi : c'est le module <code>http</code> intégré qui écoute, et ton code qui décide.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Un serveur HTTP à la main"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import http from \"node:http\";\n\nconst serveur = http.createServer((req, res) => {\n  if (req.method === \"GET\" && req.url === \"/sante\") {\n    res.writeHead(200, { \"content-type\": \"application/json\" });\n    res.end(JSON.stringify({ ok: true }));\n  } else {\n    res.writeHead(404, { \"content-type\": \"application/json\" });\n    res.end(JSON.stringify({ erreur: \"route inconnue\" }));\n  }\n});\nserveur.listen(3000);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé : <code>GET /sante</code> → 200 <code>{\"ok\":true}</code>, toute autre route → 404 JSON. Remarque ce que tu fais à la main : comparer méthode et URL, fixer l'en-tête, sérialiser le JSON, penser au 404. Lire un corps de requête, parser le JSON, gérer les paramètres d'URL : encore à la main. C'est exactement la friction qu'un framework enlève.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qu'Express ajoute"
+   },
+   {
+    "type": "html",
+    "html": "<p>Express est un framework <strong>minimal</strong> par-dessus <code>http</code> :</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Routage</strong> : <code>app.get(\"/users\", …)</code>, <code>app.post(\"/users\", …)</code> au lieu de chaînes de <code>if</code>.</li><li><strong>Middleware</strong> : des fonctions qui s'exécutent entre la requête et la réponse — <code>app.use(express.json())</code> parse le corps JSON (sans lui, <code>req.body</code> est <code>undefined</code>, le piège classique du carrousel), authentification, journaux, CORS.</li><li><strong>Réponses pratiques</strong> : <code>res.status(201).json(user)</code>.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le squelette du carrousel — <code>POST /users</code> qui pousse dans un tableau en mémoire, <code>GET /users</code> qui le renvoie — est un bon premier pas, à condition de savoir ce qu'il ne fait pas : aucune validation (n'importe quoi entre), aucune persistance (redémarrage = tout perdu), aucun identifiant stable, aucune authentification. La version resserrée est dans l'article « Ta première API REST CRUD avec Node.js et Express ».</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Démarrer un projet proprement"
+   },
+   {
+    "type": "code",
+    "lang": "bash",
+    "texte": "mkdir backend-project && cd backend-project\nnpm init -y        # crée package.json : dépendances et scripts\nnpm install express"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>package.json</code> décrit le projet ; le dossier <code>node_modules</code> s'installe à partir de lui et ne se versionne pas. Ajoute un <code>.gitignore</code> dès le départ (<code>node_modules/</code>, <code>.env</code>) — l'oubli le plus fréquent des affiches.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Client-serveur d'abord, HTTP ensuite, framework après. Quand Express te semble magique, reviens au serveur brut : chaque commodité correspond à du code que tu n'écris plus."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-entetes-http-essentiels",
   "titre": "Les en-têtes HTTP d'une API : les 15 qui comptent, et HMAC/mTLS en prime",
   "resume": "L'affiche « API Headers Explained » liste quinze en-têtes. Les voici regroupés par fonction — identité, contenu, cache, traçabilité — avec les pièges de chacun, plus les deux méthodes d'authentification avancées que les affiches du lot ajoutent au panorama : signature HMAC et certificats mTLS.",
@@ -9861,6 +10210,67 @@
   "source": "mon-blog"
  },
  {
+  "slug": "projets-backend-node-parcours",
+  "titre": "Projets back-end Node.js : un parcours du compteur de mots au service de notifications",
+  "resume": "Trois listes de projets de ma collection fusionnées et triées par ce qu'elles enseignent vraiment — avec les pièges que les affiches ne mentionnent pas : vote intègre, places contraintes, argent fictif, clones à périmètre fermé.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "backend",
+   "projets",
+   "nodejs",
+   "portfolio"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Trois affiches, une trentaine de projets, beaucoup de doublons. Voici le parcours dédupliqué, trié par compétence acquise plutôt que par promesse « portfolio/interview ». L'article « 20 projets d'API en quatre niveaux » couvre déjà le parcours API ; celui-ci vise les projets back-end complets."
+   },
+   {
+    "type": "h2",
+    "texte": "Débutant : logique et état"
+   },
+   {
+    "type": "html",
+    "html": "<p>Compteur de mots, jeu de devinette, quiz avec scores, convertisseur de devises. Objectif réel : entrées validées, état, règles du jeu côté serveur (le score d'un quiz ne se calcule pas dans le navigateur du joueur). Le « système ATM » des affiches est un bon exercice de transactions — à condition de le traiter comme de l'argent <strong>fictif</strong> et de rendre les retraits atomiques, pas comme un modèle bancaire.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Intermédiaire : données et règles métier"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Gestion de bibliothèque / école</strong> : relations, dates de retour, rôles. Le vrai sujet : les contraintes (un exemplaire prêté ne se prête pas deux fois).</li><li><strong>Système de vote</strong> : un vote par personne, comptage intègre, résultats seulement après clôture. L'affiche dit « le parti avec le maximum gagne » ; le projet enseigne l'unicité et la concurrence.</li><li><strong>Météo / devises via API externe</strong> : consommer une API tierce avec délai, cache et clé protégée côté serveur — jamais dans le front.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Avancé : services complets"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>API d'authentification</strong> : inscription, connexion, hachage, jetons de rafraîchissement, réinitialisation. Le projet fondateur, à faire une fois proprement.</li><li><strong>Blog/CMS, commerce, réservation, portail d'emploi</strong> : CRUD riche, recherche, pagination, rôles, paiements en bac à sable. Le commerce ajoute la commande atomique et le webhook de paiement signé.</li><li><strong>Chat temps réel</strong> : WebSockets, présence, historique — et l'autorisation par salon, pas seulement la connexion.</li><li><strong>Stockage de fichiers</strong> : téléversement, types et tailles bornés, accès signé, jamais le fichier servi tel quel depuis le dossier public.</li><li><strong>Service de notifications</strong> : courriel/SMS/push via file d'attente et gabarits, échecs rejoués.</li><li><strong>Tableau de bord temps réel, vidéo</strong> : agrégations, diffusion — coûteux, à périmètre réduit.</li><li><strong>Clone d'une plateforme</strong> : seulement avec un périmètre fermé (« le fil et les commentaires, rien d'autre »), sinon c'est un projet sans fin. L'attribution des places (examen, théâtre) est plus instructive : contraintes d'adjacence et d'unicité, un vrai problème d'optimisation.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Ce qui distingue un projet fini"
+   },
+   {
+    "type": "p",
+    "texte": "Les affiches promettent « stand out in interviews ». Ce qui distingue vraiment : déployé et vérifié, README qui explique les décisions, tests sur les règles métier, secrets hors du dépôt, et une limite assumée documentée. Un petit projet fini vaut trois clones abandonnés."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Logique, puis données contraintes, puis services complets — chaque projet choisi pour la compétence qu'il prouve, avec un périmètre fermé et une fin démontrable."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "rest-websockets-graphql-choisir",
   "titre": "REST, WebSockets ou GraphQL : choisir le bon style d'API selon le besoin",
   "resume": "Le comparatif visuel REST contre WebSockets contre GraphQL, corrigé de ses simplifications : REST pour les ressources et le cache HTTP, WebSockets pour le temps réel bidirectionnel (avec ses coûts d'exploitation), GraphQL pour les données imbriquées à la demande (avec ses pièges de cache et de requêtes coûteuses) — et la plupart des applications combinent les trois.",
@@ -9942,6 +10352,99 @@
    {
     "type": "p",
     "texte": "Le choix n'est presque jamais exclusif. Une application typique fait son CRUD en REST, pousse ses notifications en WebSockets ou SSE, et réserve GraphQL à l'écran qui agrège tout. La bonne question n'est pas « quel style est le meilleur » mais, pour chaque besoin : qui initie l'échange, à quelle fréquence les données changent, et quelle forme de réponse l'écran consomme. Commence par REST — c'est le défaut raisonnable — et ajoute le temps réel ou GraphQL là où un besoin mesuré l'exige."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "backend-roadmap-2026-parcours",
+  "titre": "Roadmap back-end 2026 : un parcours en cinq zones, un seul projet fil rouge",
+  "resume": "Deux roadmaps de ma collection, fusionnées et remises en ordre : fondations, un langage, un framework, les données, la sécurité, la fiabilité, les opérations — avec un projet unique qui traverse tout, plutôt qu'une liste de technologies à cocher.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "backend",
+   "roadmap",
+   "apprentissage",
+   "architecture"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Les affiches roadmap promettent « Learn → Build → Get Hired » avec des dizaines de logos. Le problème n'est pas la liste, c'est l'ordre et l'absence de preuve. La meilleure des deux roadmaps de ma collection propose autre chose : <strong>un seul projet — une API de tâches — traversé en cinq zones</strong>. Voici le parcours fusionné.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Zone 0 : les fondations avant le framework"
+   },
+   {
+    "type": "p",
+    "texte": "Structures de données et algorithmes de base, programmation orientée objet, code propre, comment le web fonctionne (HTTP, codes de statut, cookies/sessions, authentification contre autorisation). Pas pour réciter : pour que la suite ne soit pas de la magie."
+   },
+   {
+    "type": "h2",
+    "texte": "Zone 1 : un langage, un framework — pas quatre"
+   },
+   {
+    "type": "html",
+    "html": "<p>Choisis <strong>un</strong> langage back-end et tiens-le : Python (API et IA), Java (entreprise), Node.js (web rapide), Go (services performants), PHP. Puis <strong>un</strong> framework de cet écosystème : Express/NestJS, Django/FastAPI, Spring Boot, Laravel. Ce qu'il faut comprendre à travers lui : contrôleurs, services/logique métier, couche données, gestion d'erreurs. Changer de langage tous les mois, c'est recommencer la zone 1 en boucle.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Zone 2 : les données"
+   },
+   {
+    "type": "p",
+    "texte": "SQL d'abord (PostgreSQL ou MySQL) : modélisation, clés étrangères, jointures, index, transactions, normalisation. Puis comprendre à quoi sert le NoSQL (MongoDB documents, Redis cache) au lieu de l'opposer au SQL. C'est la zone la plus rentable : la plupart des lenteurs et des incohérences vivent là. Article dédié dans cette série."
+   },
+   {
+    "type": "h2",
+    "texte": "Zone 3 : sécurité et fiabilité"
+   },
+   {
+    "type": "p",
+    "texte": "Authentification (sessions, JWT, OAuth), autorisation par propriétaire, hachage des mots de passe, injections, validation. Puis ce qui rend un service digne de confiance : délais maximaux, limites de débit, réessais sans doublons (idempotence), files d'attente pour le travail lent, cache mesuré. Les séries API de ce blog couvrent déjà une bonne partie de cette zone."
+   },
+   {
+    "type": "h2",
+    "texte": "Zone 4 : opérations"
+   },
+   {
+    "type": "html",
+    "html": "<p>Git et GitHub, Docker, intégration/déploiement continus, un hébergeur, journaux et surveillance. La phrase de l'affiche est juste : « si ton code n'est pas déployé, il n'est pas réel ». Ajoute : déployé <strong>et vérifié</strong> — test de fumée après déploiement, plan de retour en arrière. Article dédié dans cette série.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Zone 5 : conception de systèmes, en petit"
+   },
+   {
+    "type": "p",
+    "texte": "Comment une API passe à l'échelle, répartition de charge, cache, limites de débit, schémas d'architecture simples. Penser en systèmes et en flux, pas seulement en code — mais à partir de ton projet réel, pas de diagrammes copiés."
+   },
+   {
+    "type": "h2",
+    "texte": "La preuve : un projet, des évidences"
+   },
+   {
+    "type": "p",
+    "texte": "Le capstone de la roadmap Codeflare est la meilleure idée des deux affiches : démontrer, preuves à l'appui, dans un environnement de test —"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>un autre compte ne peut pas modifier ta tâche ;</li><li>un réessai de création ne crée qu'une tâche ;</li><li>un worker traite le rappel mis en file ;</li><li>l'API déployée répond à une requête de base ;</li><li>une trace montre l'opération en base de données.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Cinq démonstrations valent mieux que trente logos cochés. Et documente tes décisions d'architecture : c'est ce qui se discute en entrevue, pas la liste des tutoriels suivis."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Un langage, un framework, les données au centre, sécurité et fiabilité avant l'échelle, déploiement vérifié — et un projet fil rouge qui prouve chaque zone."
    }
   ],
   "source": "mon-blog"
