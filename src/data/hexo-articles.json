@@ -9520,6 +9520,68 @@
   "source": "mon-blog"
  },
  {
+  "slug": "canva-site-vitrine-pme",
+  "titre": "Créer un site vitrine de PME avec Canva, sans mauvaise surprise",
+  "resume": "Le tutoriel en dix étapes, complété par ce que les affiches marketing ne disent pas : gratuit contre Pro, boutons sans lien, coût du domaine, limites du site vitrine.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Web",
+  "tags": [
+   "Canva",
+   "site vitrine",
+   "PME",
+   "débutants",
+   "nom de domaine"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Canva peut produire un site vitrine propre en une soirée, sans coder. Le carrousel qui circule sur Facebook le montre en dix étapes. Il est juste — mais il ne dit pas où sont les pièges. Voici le parcours, avec les avertissements aux bons endroits."
+   },
+   {
+    "type": "h2",
+    "texte": "Ce que Canva fait, et ce qu'il ne remplace pas"
+   },
+   {
+    "type": "p",
+    "texte": "Un site Canva, c'est une vitrine : quelques pages, des photos, un menu. Ce n'est pas une boutique transactionnelle, pas un blog avec des articles, pas un système de réservation, et le site n'est pas exportable vers un autre hébergeur. Pour une PME qui veut être trouvée et jointe, la vitrine suffit souvent. Pour vendre en ligne ou publier chaque semaine, il faudra autre chose."
+   },
+   {
+    "type": "h2",
+    "texte": "Le parcours en dix étapes"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Créer le compte, choisir « Site Web »</strong> dans les formats proposés.</li><li><strong>Choisir un modèle</strong> — premier piège : les modèles « Premium » et les éléments marqués d'une couronne exigent Canva Pro. Vérifie chaque élément avant de personnaliser pendant deux heures un modèle que tu ne pourras pas publier gratuitement.</li><li><strong>Remplacer les images</strong> par tes propres photos quand c'est possible : tes locaux, tes produits, ton équipe valent mieux que des images génériques, et tu évites les questions de droits. Ajoute un texte alternatif quand l'outil le permet.</li><li><strong>Écrire des textes courts et pratiques.</strong> Le slogan de l'exemple fictif est joli, mais ton visiteur cherche : qu'offres-tu, où, quand, comment te joindre. Méfie-toi des textes générés par IA : relis prix, services et coordonnées.</li><li><strong>Ajouter de vrais boutons.</strong> L'étape la plus trompeuse des affiches : une forme de bouton avec « Contactez-nous » écrit dessus n'est pas un bouton. Il faut lui associer un lien — page contact, courriel, numéro de téléphone. Un libellé clair (« Demander une soumission ») bat « Cliquez ici ».</li><li><strong>Nommer les pages</strong> comme le visiteur les lira dans le menu : Accueil, Services, À propos, Nous joindre. Pas « Page 1, Page 2 ».</li><li><strong>Prévisualiser</strong>, puis cliquer chaque lien. L'aperçu ne remplace pas le test.</li><li><strong>Activer l'adaptation mobile et le menu</strong>, puis regarder sur un vrai téléphone. « Redimensionner sur mobile » réduit la page ; ce n'est pas une conception responsive complète. Texte trop petit et boutons trop serrés sont les défauts habituels.</li><li><strong>Choisir l'adresse.</strong> L'adresse gratuite se termine par <code>.my.canva.site</code> : parfaite pour tester. Le domaine personnalisé (tonentreprise.ca) fait plus sérieux, mais vérifie avant : forfait requis, prix d'achat et surtout de renouvellement annuel, propriété du nom, possibilité de le transférer ailleurs. Le courriel professionnel est un service séparé.</li><li><strong>Publier</strong>, avec un titre et une description soignés : c'est ce que Google affichera.</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "Publier n'est pas terminer"
+   },
+   {
+    "type": "p",
+    "texte": "Il reste le référencement local : une fiche Google Business Profile, gratuite, vaut souvent plus que le site lui-même pour une entreprise de La Sarre ou d'Amos qu'on cherche sur Maps. Vérifie aussi les heures d'ouverture, le numéro de téléphone cliquable sur mobile, et mets le site à jour quand les informations changent — un site vitrine figé avec de vieilles heures nuit plus qu'il n'aide."
+   },
+   {
+    "type": "h2",
+    "texte": "Gratuit ou Pro, en résumé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Gratuit : modèles et éléments sans couronne, adresse <code>.my.canva.site</code>, l'essentiel d'une vitrine. Pro : modèles premium, suppression d'arrière-plan, redimensionnement automatique, kit de marque complet, domaine personnalisé selon les conditions du moment. Les prix et limites changent ; vérifie les conditions actuelles dans ton compte avant de décider, plutôt que de croire une affiche.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Canva est un bon premier site pour une PME, à condition de choisir un modèle gratuit dès le départ, de lier vraiment ses boutons, de tester sur téléphone et de décider du domaine en connaissant le coût de renouvellement."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "css-moderne-2026-prudence",
   "titre": "CSS moderne 2026 : variables, nesting, :has() et clamp(), à adopter avec prudence",
   "resume": "Ce qui est prêt pour la production, ce qui demande un repli @supports, et ce qui relève encore de l'expérimentation.",
@@ -9935,6 +9997,101 @@
   "source": "mon-blog"
  },
  {
+  "slug": "css-degrades-motifs-fond-reflexion",
+  "titre": "Dégradés et motifs de fond en pur CSS, sans image — et la réflexion d'image",
+  "resume": "Rayures, points, damier, camembert, texte en dégradé, verre dépoli et reflet d'image : des fonds riches sans un seul fichier image.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "dégradés",
+   "motifs",
+   "background",
+   "réflexion",
+   "masques"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Un dégradé CSS est une image générée par le navigateur : aucun fichier à charger, net à toutes les tailles. Avec des arrêts de couleur durs, il devient un motif."
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord, background ou background-color ?"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>background-color</code> ne fait que la couleur. Un dégradé passe par <code>background-image</code> ou le raccourci <code>background</code>. Deux pièges absents des affiches : le raccourci réinitialise les sous-propriétés non précisées (un <code>background: url(...)</code> après un <code>background-size</code> efface la taille), et <code>background-color</code> sert de couleur de secours sous une image qui charge lentement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Rayures, points, damier"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".rayures { background: repeating-linear-gradient(\n  45deg, #f3f3f3 0 10px, #e0e0e0 10px 20px); }\n.points { background-image: radial-gradient(#1f3a93 2px, transparent 2.5px);\n  background-size: 24px 24px; }\n.damier { background: conic-gradient(#eee 25%, white 0 50%, #eee 0 75%, white 0);\n  background-size: 40px 40px; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les rayures ont une période de 20 px le long de l'axe diagonal ; le damier en <code>background-size: 40px</code> donne des cases de 20 px. Superpose deux couches de points décalées (<code>background-position</code>) et le motif devient textile.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le camembert en conic-gradient"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".camembert { width: 200px; aspect-ratio: 1; border-radius: 50%;\n  background: conic-gradient(#1f3a93 0 45%, #f68d18 0 75%, #67bb4e 0); }"
+   },
+   {
+    "type": "p",
+    "texte": "45 % font 162 degrés, le cumul à 75 % fait 270 degrés. Parfait pour un graphique simple sans bibliothèque — avec une légende en texte à côté, parce qu'un camembert seul ne dit pas ses chiffres aux lecteurs d'écran."
+   },
+   {
+    "type": "h2",
+    "texte": "Texte en dégradé, verre dépoli, bordure dégradée"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le texte en dégradé demande trois propriétés ensemble : <code>background-clip: text</code>, <code>color: transparent</code>, et un repli lisible si le clip échoue. Le verre dépoli (<code>backdrop-filter: blur(10px)</code>) n'existe que sur fond semi-transparent — sur fond opaque, le flou est invisible, et Safari demande encore le préfixe <code>-webkit-</code>. Même famille d'effets des affiches Tricks : <code>clip-path</code> pour des formes, masques en dégradé pour fondre un bord, <code>accent-color</code> pour teinter cases et boutons radio natifs en une ligne, <code>aspect-ratio</code> pour réserver la place des images.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La réflexion d'image, avec son repli"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".reflet { -webkit-box-reflect: below 10px\n  linear-gradient(transparent 60%, rgba(255,255,255,.4)); }"
+   },
+   {
+    "type": "p",
+    "texte": "Élégant, mais non standard : Chrome, Edge et Safari oui, Firefox non. Et le reflet ne réserve aucun espace : il déborde sur le contenu suivant si on ne prévoit pas de marge. Le repli universel duplique l'image, la retourne et la fond avec un masque :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".reflet-repli { transform: scaleY(-1);\n  -webkit-mask-image: linear-gradient(transparent 55%, black);\n  mask-image: linear-gradient(transparent 55%, black); opacity: .35; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'image dupliquée est décorative : <code>alt=\"\"</code> et <code>aria-hidden=\"true\"</code>, sinon le lecteur d'écran la lit deux fois.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Arrêts durs pour les motifs, <code>background-size</code> pour l'échelle, couleur de secours toujours, et pour la réflexion, un repli qui ne dépend pas d'une propriété non standard.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "backend-deployer-verifier-recuperer",
   "titre": "Déployer un back-end : emballer, secrets hors image, vérifier, pouvoir revenir",
   "resume": "De l'image de conteneur au test de fumée en production : configuration et secrets injectés au démarrage, déploiement par étapes, et la règle d'or du retour en arrière — seulement si le schéma reste compatible.",
@@ -10013,6 +10170,92 @@
    {
     "type": "p",
     "texte": "Image sans secrets, configuration validée au démarrage, déploiement étagé avec test de fumée, migrations compatibles pour pouvoir revenir. Déployé et vérifié, ou pas déployé du tout."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-effets-hover-3d-carte-flip",
+  "titre": "Effets hover et 3D en CSS : bouton coulissant, images, carte qui se retourne",
+  "resume": "Les effets de survol des affiches, corrigés : transition sur l'état de base, perspective qui rend la 3D visible, équivalents clavier et tactile.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "hover",
+   "3D",
+   "transform",
+   "perspective",
+   "accessibilité"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Les effets de survol sont la vitrine du CSS. Ils sont aussi pleins de pièges : l'erreur la plus fréquente des affiches, c'est de déclarer la transition dans <code>:hover</code>. L'entrée s'anime, la sortie est instantanée. La transition va sur l'état de base, toujours.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le bouton à fond coulissant"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".btn { position: relative; isolation: isolate; overflow: hidden;\n  padding: .75rem 1.5rem; border: 2px solid #1f3a93; border-radius: 999px;\n  background: transparent; color: #1f3a93; cursor: pointer;\n  transition: color .3s, transform .3s, box-shadow .3s; }\n.btn::before { content: \"\"; position: absolute; inset: 0; z-index: -1;\n  background: #1f3a93; transform: translateX(-101%);\n  transition: transform .3s; }\n.btn:hover, .btn:focus-visible { color: white; transform: translateY(-2px); }\n.btn:hover::before, .btn:focus-visible::before { transform: none; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Trois corrections par rapport à l'affiche : <code>isolation: isolate</code> empêche le <code>z-index: -1</code> de passer derrière un parent ; la transition couvre aussi <code>transform</code> et l'ombre, pas seulement la couleur ; <code>:focus-visible</code> donne le même effet au clavier. Nomme les propriétés animées plutôt que <code>transition: all</code>, qui anime aussi ce que tu n'avais pas prévu.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Cinq effets d'image, avec leurs garde-fous"
+   },
+   {
+    "type": "html",
+    "html": "<p>Zoom dans un conteneur <code>overflow: hidden</code>, voile sombre, panneau qui remonte, rotation légère, flou qui s'éclaircit : les recettes sont courtes. Les pièges : le voile en pseudo-élément peut recouvrir le lien (gère <code>z-index</code> et <code>pointer-events: none</code>) ; la rotation laisse des coins vides que le zoom compense ; le flou crée des bords translucides sans léger <code>scale</code>. Et surtout, un contenu révélé au survol seul est invisible au tactile et au clavier : <code>:focus-within</code> sur la carte, et l'information essentielle reste visible sans survol.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le soulignement animé des liens suit la même logique : un <code>background-size</code> qui passe de <code>0% 2px</code> à <code>100% 2px</code>, transition sur l'état de base.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "La 3D a besoin de perspective"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>rotateX(45deg)</code> et <code>rotateY(45deg)</code> sans <code>perspective</code> sur le parent donnent un écrasement plat, pas de la profondeur. <code>translateZ(50px)</code> sans perspective ne produit aucun effet visible, et le <code>z</code> de <code>scale3d(1.2, 1.2, 1)</code> non plus. Les aperçus « après » des affiches se ressemblent tous pour cette raison. La recette complète, la carte qui se retourne :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".scene { perspective: 1000px; width: 300px; height: 200px; }\n.carte3d { position: relative; width: 100%; height: 100%;\n  transform-style: preserve-3d; transition: transform .6s; }\n.scene:hover .carte3d, .scene:focus-within .carte3d {\n  transform: rotateY(180deg); }\n.face { position: absolute; inset: 0; backface-visibility: hidden;\n  display: grid; place-items: center; border-radius: 12px; }\n.face--dos { transform: rotateY(180deg); background: #1f3a93; color: white; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Chaque ingrédient compte : <code>perspective</code> sur la scène, <code>preserve-3d</code> pour que les faces vivent dans le même espace, <code>backface-visibility: hidden</code> sinon le dos apparaît en miroir, et le dos pré-retourné de 180 degrés.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le mouvement se respecte"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "@media (prefers-reduced-motion: reduce) {\n  .btn, .btn::before, .carte3d { transition: none; }\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Un effet de survol est un agrément, jamais le seul moyen d'atteindre un contenu. Clavier, tactile et mouvement réduit font partie de la recette, pas des options."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Transition sur la base, perspective sur le parent, <code>preserve-3d</code> et dos caché pour le flip, et un équivalent sans souris pour chaque effet.</p>"
    }
   ],
   "source": "mon-blog"
@@ -10723,6 +10966,118 @@
   "source": "mon-blog"
  },
  {
+  "slug": "css-loaders-spinners-purs",
+  "titre": "Loaders et spinners en CSS pur : six modèles réécrits et accessibles",
+  "resume": "Anneau, points, barres, pulsation, double anneau, segmenté : les spinners des affiches réécrits proprement, avec rôle d'état et mouvement réduit.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "loader",
+   "spinner",
+   "keyframes",
+   "accessibilité"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Les affiches de spinners sont magnifiques et presque toutes cassées : noms d'animation réduits à des nombres (<code>animation: 16 1s</code> — un nom de <code>@keyframes</code> ne peut pas être un simple nombre), <code>&lt;span&gt;</code> attendus par le CSS mais absents du HTML, délais échelonnés disparus, fautes du genre <code>berder</code> et <code>wigth</code>. Voici six modèles réécrits, qui fonctionnent tels quels.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "1. L'anneau classique"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".anneau { width: 48px; height: 48px; border-radius: 50%;\n  border: 6px solid #dbe4f5; border-top-color: #1f3a93;\n  animation: tourner 0.8s linear infinite; }\n@keyframes tourner { to { transform: rotate(1turn); } }"
+   },
+   {
+    "type": "p",
+    "texte": "Le diamètre intérieur fait 36 px (48 moins deux bordures de 6). Une seule bordure colorée suffit à montrer la rotation."
+   },
+   {
+    "type": "h2",
+    "texte": "2. Trois points qui rebondissent"
+   },
+   {
+    "type": "code",
+    "lang": "html",
+    "texte": "<div class=\"points\"><span></span><span></span><span></span></div>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".points span { display: inline-block; width: 12px; height: 12px;\n  border-radius: 50%; background: #1f3a93;\n  animation: rebond 1.2s ease-in-out infinite; }\n.points span:nth-child(2) { animation-delay: -0.16s; }\n.points span:nth-child(3) { animation-delay: -0.32s; }\n@keyframes rebond {\n  0%, 80%, 100% { transform: scale(0.6); opacity: .4; }\n  40% { transform: scale(1); opacity: 1; }\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Les délais négatifs démarrent chaque point en pleine animation : phases décalées dès la première image, au lieu d'attendre un cycle. C'est le détail que les affiches perdent, et sans lui les trois points bougent en chœur."
+   },
+   {
+    "type": "h2",
+    "texte": "3. Cinq barres"
+   },
+   {
+    "type": "html",
+    "html": "<p>Même principe, délais positifs échelonnés de 0 à 0,4 s sur une durée de 1 s, et des keyframes propres : <code>0%, 100%</code> bas, <code>50%</code> haut. L'affiche déclarait <code>40%</code> deux fois avec des hauteurs différentes ; la seconde écrasait la première.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "4. Pulsation et double anneau"
+   },
+   {
+    "type": "html",
+    "html": "<p>La pulsation anime <code>scale</code> et <code>opacity</code> — les deux propriétés bon marché, sans recalcul de mise en page. Le double anneau ajoute un pseudo-élément centré avec <code>inset</code> calculé, tournant en sens inverse (<code>animation-direction: reverse</code>), plutôt que les décalages approximatifs des affiches qui désalignent les cercles.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "5. L'anneau segmenté moderne"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".segmente { width: 48px; aspect-ratio: 1; border-radius: 50%;\n  background: repeating-conic-gradient(#1f3a93 0 20deg, transparent 20deg 40deg);\n  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), black 0);\n  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), black 0);\n  animation: tourner 1s steps(9) infinite; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le masque creuse le centre, le dégradé conique répété dessine les segments, et <code>steps(9)</code> fait avancer par crans, comme les vieux spinners système.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "L'accessibilité n'est pas décorative"
+   },
+   {
+    "type": "p",
+    "texte": "Un spinner muet ne dit rien à un lecteur d'écran, et un mouvement perpétuel peut gêner :"
+   },
+   {
+    "type": "code",
+    "lang": "html",
+    "texte": "<div class=\"anneau\" role=\"status\" aria-label=\"Chargement en cours\"></div>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": "@media (prefers-reduced-motion: reduce) {\n  .anneau, .points span, .segmente { animation-duration: 2.4s; }\n}"
+   },
+   {
+    "type": "p",
+    "texte": "Ralentir plutôt qu'arrêter complètement garde le signal « ça travaille » sans agresser. Et si l'attente dépasse quelques secondes, un texte « Chargement… » vaut mieux qu'un anneau éternel : le spinner dit qu'on attend, pas combien de temps."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Noms d'animation valides, délais négatifs pour les phases, <code>transform</code> et <code>opacity</code> seulement, rôle d'état et mouvement réduit. Six modèles suffisent ; le reste est de la décoration.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "nodejs-modules-commonjs-esm-npm",
   "titre": "Modules Node.js et npm : CommonJS, ESM, package.json et le lockfile",
   "resume": "require contre import, le rôle exact de package.json et package-lock.json, et pourquoi npm ci plutôt que npm install en production.",
@@ -11250,6 +11605,122 @@
   "source": "mon-blog"
  },
  {
+  "slug": "css-patterns-architecture-bem-oocss",
+  "titre": "Organiser son CSS : BEM, OOCSS, SMACSS ou utility-first ?",
+  "resume": "Quatre philosophies pour nommer et ranger ses styles, le même composant écrit dans chaque style, et comment choisir sans guerre de religion.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "BEM",
+   "OOCSS",
+   "SMACSS",
+   "Tailwind",
+   "architecture"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Un pattern CSS n'est pas un motif de fond : c'est une technique réutilisable pour organiser ses styles. Quand le fichier CSS dépasse quelques centaines de lignes, le vrai problème n'est plus d'écrire une règle, c'est de retrouver où elle vit et de savoir ce qu'on casse en la touchant. Quatre grandes philosophies répondent à ce problème. Prenons le même composant — une carte — et écrivons-le dans chaque style."
+   },
+   {
+    "type": "h2",
+    "texte": "BEM : nommer pour ne jamais deviner"
+   },
+   {
+    "type": "html",
+    "html": "<p>BEM (Block, Element, Modifier) est une convention de nommage : <code>.bloc</code>, <code>.bloc__element</code>, <code>.bloc--modificateur</code>.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "html",
+    "texte": "<article class=\"carte carte--vedette\">\n  <h3 class=\"carte__titre\">Formation Word</h3>\n  <p class=\"carte__texte\">Huit modules pour débutants.</p>\n</article>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".carte { background: white; border-radius: 12px; padding: 1rem; }\n.carte__titre { margin: 0 0 .5rem; }\n.carte--vedette { outline: 3px solid #f68d18; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Point que les affiches oublient : le modificateur se combine avec le bloc (<code>class=\"carte carte--vedette\"</code>), il ne le remplace pas. L'avantage de BEM, c'est la spécificité plate : une seule classe partout, aucun conflit de cascade à démêler. Le prix : des noms longs et un HTML verbeux.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "OOCSS : séparer la structure de la peau"
+   },
+   {
+    "type": "p",
+    "texte": "OOCSS (Object-Oriented CSS) sépare ce qui positionne (structure) de ce qui décore (skin), pour recombiner librement :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".media { display: flex; gap: 1rem; }\n.media__corps { flex: 1; min-width: 0; }\n.skin-claire { background: #f4f4f4; border-radius: 12px; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le même objet <code>media</code> sert pour un commentaire, un message, une fiche produit ; la peau change sans toucher la structure. C'est l'ancêtre direct des composants d'aujourd'hui.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "SMACSS : ranger par catégories"
+   },
+   {
+    "type": "html",
+    "html": "<p>SMACSS classe les règles en cinq catégories : Base, Layout, Module, State, Theme, avec des préfixes (<code>l-</code> pour layout, <code>is-</code> pour les états comme <code>is-ouvert</code>). L'affiche source le réduit à cinq fichiers ; l'idée durable, c'est le classement, pas les fichiers. Son héritier moderne, ce sont les couches de cascade <code>@layer</code>, qui donnent un ordre explicite aux catégories sans dépendre de l'ordre d'écriture.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Utility-first : une classe, une chose"
+   },
+   {
+    "type": "p",
+    "texte": "L'approche inverse : de petites classes utilitaires composées dans le HTML, comme Tailwind :"
+   },
+   {
+    "type": "code",
+    "lang": "html",
+    "texte": "<article class=\"bg-white rounded-xl p-4 text-center\">"
+   },
+   {
+    "type": "html",
+    "html": "<p>Prototypage rapide, presque plus de nommage à inventer, et le CSS final ne contient que les classes utilisées. En échange, le HTML devient dense et le sens (« ceci est une carte vedette ») disparaît des noms. Attention aux versions : les affiches mélangent Tailwind v3 (configuration <code>tailwind.config.js</code>) et v4 (configuration en CSS avec <code>@theme</code>, plugin Vite) ; vérifie la version de ton projet avant de copier une recette.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "DRY, mais sans se mentir"
+   },
+   {
+    "type": "html",
+    "html": "<p>Un exemple d'affiche présente comme « meilleur » le remplacement de <code>.btn-primary</code> et <code>.card-button</code> par <code>.bg-primary</code> + <code>.text-white</code>. La duplication n'a pas disparu : elle a déménagé dans le HTML, et on a perdu le sens. Le vrai DRY en CSS, c'est une classe de base plus un modificateur, ou un regroupement de sélecteurs — et des variables pour les valeurs répétées :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ":root { --primaire: #1f3a93; --rayon: 12px; }"
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir"
+   },
+   {
+    "type": "p",
+    "texte": "Petit site personnel : BEM léger ou même rien, tant que les noms sont cohérents. Équipe et composants réutilisés : BEM ou OOCSS. Prototypage rapide et design system utilitaire : Tailwind, en acceptant le HTML dense. Le pire choix, c'est de mélanger les quatre sans règle. Un pattern vaut par la constance, pas par la mode."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "BEM nomme, OOCSS sépare, SMACSS range, utility-first compose. Choisis-en un, applique-le partout, et ton CSS restera lisible quand le projet grandira."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-pagination-filtrage-tri-express",
   "titre": "Pagination, filtrage et tri d'une API Express, sans ouvrir la porte aux abus",
   "resume": "Renvoyer toute une collection sans pagination, c'est le défaut des tutoriels — et une diapositive de pagination bâclée (chaînes non converties, aucun plafond, tri et filtre promis mais absents) ne vaut guère mieux. Voici la version complète et testée : page et limite bornées, tri en liste blanche, filtres explicites, métadonnées dans la réponse.",
@@ -11686,6 +12157,101 @@
    {
     "type": "p",
     "texte": "Logique, puis données contraintes, puis services complets — chaque projet choisi pour la compétence qu'il prouve, avec un périmètre fermé et une fin démontrable."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "css-patterns-layout-composants-dropdown",
+  "titre": "Quatre layouts tout faits et un menu déroulant accessible, en CSS pur",
+  "resume": "Holy grail, split screen, carte, media object, bouton, navigation, modale et dropdown : les recettes nommées, complétées là où les affiches s'arrêtent.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "CSS",
+   "layout",
+   "holy grail",
+   "dropdown",
+   "accessibilité",
+   "composants"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Les mécanismes — flex, grid, position — sont connus. Ce qui fait gagner du temps, ce sont les recettes assemblées. Voici les classiques, complétés : les affiches montrent souvent le squelette et oublient le mobile, le clavier et les états."
+   },
+   {
+    "type": "h2",
+    "texte": "Le holy grail, zones assignées"
+   },
+   {
+    "type": "p",
+    "texte": "En-tête, navigation, contenu, barre latérale, pied de page :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".page {\n  display: grid; gap: 1rem;\n  grid-template-columns: 200px 1fr 200px;\n  grid-template-areas:\n    \"entete entete entete\"\n    \"nav contenu aside\"\n    \"pied pied pied\";\n}\n.entete { grid-area: entete; }\n.nav { grid-area: nav; }\n.contenu { grid-area: contenu; }\n.aside { grid-area: aside; }\n.pied { grid-area: pied; }\n@media (max-width: 800px) {\n  .page { grid-template-columns: 1fr;\n    grid-template-areas: \"entete\" \"nav\" \"contenu\" \"aside\" \"pied\"; }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche source définit les zones mais n'assigne jamais les éléments : sans les <code>grid-area</code>, rien ne se place. Dans un conteneur de 1200 px avec deux gaps de 16 px, le centre reçoit 768 px. Et la version mobile n'est pas optionnelle : trois colonnes sur un téléphone, c'est illisible. Approche mobile-first équivalente : une colonne d'abord, puis <code>@media (min-width: 800px)</code> pour déployer — les points de rupture suivent le contenu, pas des modèles d'appareils.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Split screen, carte, media object"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le split screen (connexion, page d'accueil) tient en deux moitiés flex, à condition d'empiler sur mobile et d'utiliser <code>min-height: 100dvh</code> plutôt que <code>100vh</code>, qui saute avec la barre d'adresse des navigateurs mobiles. La carte qui se soulève au survol (<code>transform: translateY(-5px)</code>) doit aussi réagir au clavier si elle est cliquable : <code>:focus-within</code> en plus de <code>:hover</code>, et <code>prefers-reduced-motion</code> pour calmer le mouvement. Le media object (avatar + texte) gagne à utiliser <code>gap</code> plutôt qu'une marge, <code>flex-shrink: 0</code> sur l'avatar et <code>min-width: 0</code> sur le corps, sinon un long mot sans espace déborde.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Bouton, navigation, modale : le mini système"
+   },
+   {
+    "type": "p",
+    "texte": "Trois composants, des variables partagées, tous les états :"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ":root { --primaire: #1f3a93; --primaire-survol: #162c6e; }\n.btn { background: var(--primaire); color: white; border: 0;\n  border-radius: 6px; padding: .5rem 1rem; cursor: pointer;\n  transition: background .3s; }\n.btn:hover { background: var(--primaire-survol); }\n.btn:focus-visible { outline: 3px solid #f68d18; outline-offset: 2px; }\n.btn:disabled { opacity: .5; cursor: not-allowed; }"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le blanc sur <code>#1f3a93</code> donne un contraste d'environ 10:1, confortable ; sur un cyan clair comme <code>#0c96c6</code>, on tombe vers 3,4:1, insuffisant pour du petit texte. Pour la modale, plutôt que le voile fixe des affiches — sans Échap, sans piège de focus, sans blocage du défilement — l'élément natif <code>&lt;dialog&gt;</code> avec <code>showModal()</code> fournit tout ça gratuitement.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le dropdown accessible"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le menu déroulant CSS pur des affiches cache avec <code>display: none</code> et montre au <code>:hover</code> : aucun lien réel, aucun clavier, aucune transition possible. Version corrigée :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "html",
+    "texte": "<li class=\"menu\">\n  <a href=\"/services\">Services</a>\n  <ul class=\"menu__liste\">\n    <li><a href=\"/services/formation\">Formation</a></li>\n    <li><a href=\"/services/depannage\">Dépannage</a></li>\n  </ul>\n</li>"
+   },
+   {
+    "type": "code",
+    "lang": "css",
+    "texte": ".menu { position: relative; }\n.menu__liste { position: absolute; top: 100%; left: 0; min-width: 12rem;\n  opacity: 0; visibility: hidden; transform: translateY(4px);\n  transition: opacity .2s, transform .2s, visibility .2s; }\n.menu:hover .menu__liste,\n.menu:focus-within .menu__liste {\n  opacity: 1; visibility: visible; transform: none; }\n.menu__liste a { display: block; padding: .75rem 1rem; }"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>opacity</code> + <code>visibility</code> permet la transition que <code>display: none</code> interdit ; <code>:focus-within</code> ouvre le menu au clavier ; les liens font au moins 44 px de haut pour le tactile. Limite honnête du CSS pur : pas d'<code>aria-expanded</code>, pas de fermeture à Échap. Pour un vrai menu d'application, un bouton JavaScript — ou <code>&lt;details&gt;</code> pour un simple dépliant — reste plus juste.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "p",
+    "texte": "Une recette n'est finie que quand le mobile, le clavier et les états sont dedans. Le squelette des affiches est un début, pas un composant."
    }
   ],
   "source": "mon-blog"
