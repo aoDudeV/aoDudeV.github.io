@@ -7575,6 +7575,198 @@
   ]
  },
  {
+  "slug": "projets-api-20-parcours",
+  "titre": "20 projets d'API en quatre niveaux : du CRUD de base au SaaS multi-locataire",
+  "resume": "L'affiche « 20 projects » propose un parcours en quatre niveaux, du To-Do CRUD au SaaS multi-locataire. Voici le parcours repris avec, pour chaque niveau, l'objectif d'apprentissage réel, les pièges des tutoriels à éviter, et deux projets transversaux tirés des affiches CSV et graphiques.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "projets",
+   "apprentissage",
+   "backend",
+   "parcours"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Lire des tutoriels ne suffit pas : il faut construire. L'affiche « 20 projects » propose un parcours en quatre niveaux qui a le mérite de monter en difficulté par les concepts, pas seulement par la taille. Voici le parcours, avec ce que chaque niveau t'apprend vraiment."
+   },
+   {
+    "type": "h2",
+    "texte": "Niveau débutant : les bases et le CRUD"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>To-Do List API</strong> — tâches, statuts, échéances.</li><li><strong>Notes API</strong> — texte, étiquettes, recherche simple.</li><li><strong>Basic Users API</strong> — le CRUD utilisateurs des affiches.</li><li><strong>Recipe Book API</strong> — ingrédients et étapes, première structure imbriquée.</li><li><strong>Courses / Students API</strong> — deux ressources liées.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Objectif : routes REST, méthodes, codes de statut, persistance (SQLite ou MongoDB). Le piège de ce niveau, vu dans les affiches CRUD : passer le corps complet de la requête au modèle sans validation ni liste blanche, répondre « supprimé » même quand rien n'existait, oublier le 201 et la pagination. Fais le projet simple, mais fais-le propre : validation, 404 honnêtes, réponses qui n'exposent pas de champs sensibles."
+   },
+   {
+    "type": "h2",
+    "texte": "Niveau intermédiaire : authentification et relations"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Blog API</strong> — articles, commentaires, catégories, JWT.</li><li><strong>Movies API</strong> — relations plusieurs-à-plusieurs (films, acteurs, genres).</li><li><strong>E-commerce Cart API</strong> — panier, quantités, totaux calculés côté serveur.</li><li><strong>Booking API</strong> — réservation de plages horaires, conflits à détecter.</li><li><strong>Quiz API</strong> — questions, réponses, suivi des scores.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Objectif : authentification, autorisation objet par objet (chacun ne voit que ses données), relations entre entités, validation sérieuse. Le Booking est le plus formateur des cinq : empêcher deux réservations qui se chevauchent t'oblige à penser concurrence et transactions, pas seulement CRUD. Toutes les applications ne sont pas du CRUD — les actions métier (réserver, annuler, payer) sont souvent le vrai cœur."
+   },
+   {
+    "type": "h2",
+    "texte": "Niveau avancé : intégrations et temps réel"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Weather API</strong> — consommer OpenWeather ou Open-Meteo, avec cache.</li><li><strong>Real-time Chat API</strong> — WebSockets, présence, historique.</li><li><strong>Payment API</strong> — Stripe ou PayPal en bac à sable, webhooks de confirmation.</li><li><strong>Push Notifications API</strong> — Firebase ou OneSignal.</li><li><strong>Analytics API</strong> — visites, clics, temps passé, agrégations.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Objectif : services externes et leurs limites, cache, temps réel, webhooks. Le projet météo avec cache enseigne la politesse envers les API des autres : ne pas rappeler le fournisseur à chaque requête, gérer ses erreurs et ses quotas. Le projet paiement enseigne l'idempotence : un webhook reçu deux fois ne doit pas créditer deux fois."
+   },
+   {
+    "type": "h2",
+    "texte": "Niveau expert : échelle et microservices"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>E-commerce en services</strong> — Produits, Commandes, Paiements, Notifications séparés.</li><li><strong>Recherche plein texte</strong> — Elasticsearch ou équivalent.</li><li><strong>Diffusion vidéo</strong> — téléversement, compression, HLS/DASH.</li><li><strong>Système de recommandation</strong> — collaboratif ou fondé sur le contenu.</li><li><strong>SaaS multi-locataire</strong> — espaces clients isolés, isolation des données.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Objectif : passage à l'échelle, surveillance, CI/CD, conteneurs. Avertissement honnête : ces projets sont des chantiers, pas des exercices de fin de semaine. Et les microservices ne sont pas un niveau à « débloquer » par prestige : un monolithe bien structuré sert la plupart des produits. Fais le projet 16 pour apprendre les coûts de la distribution — communication entre services, cohérence des données, débogage — pas parce qu'une affiche le place au sommet."
+   },
+   {
+    "type": "h2",
+    "texte": "Deux projets transversaux"
+   },
+   {
+    "type": "p",
+    "texte": "Les affiches CSV et graphiques suggèrent deux projets qui traversent tous les niveaux :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Export/import CSV</strong> : offrir le téléchargement CSV d'une liste (avec le bon <code>Content-Type</code>, l'encodage UTF-8, les guillemets échappés) et l'import d'un fichier avec rapport d'erreurs ligne par ligne. JSON pour les machines, CSV pour les tableurs et les humains — savoir produire les deux est un classique du métier.</li><li><strong>Tableau de bord graphique</strong> : une API de ventes ou de statistiques, consommée par un front qui transforme les données et les affiche (Chart.js, Recharts, ApexCharts, Nivo). L'enchaînement des affiches est le bon : récupérer, gérer chargement et erreurs, transformer, lier au graphique. C'est le projet qui relie ton back-end à quelque chose de visible.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Comment utiliser le parcours"
+   },
+   {
+    "type": "p",
+    "texte": "Un projet par niveau suffit si tu le finis vraiment : déployé, documenté, avec ses erreurs gérées. Cinq projets bâclés apprennent moins qu'un projet terminé. Et garde tes projets : ils deviennent ton portfolio, la preuve concrète de ce que tu sais construire."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Débutant : CRUD propre. Intermédiaire : auth, relations, actions métier. Avancé : intégrations, cache, temps réel, webhooks. Expert : échelle — en connaissant les coûts.</li><li>Le Booking et le paiement sont les plus formateurs : concurrence et idempotence.</li><li>CSV et graphiques : deux projets transversaux qui relient l'API aux humains.</li><li>Finir un projet par niveau vaut mieux que survoler les vingt.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-publiques-gratuites-catalogue",
+  "titre": "API publiques pour s'entraîner : le catalogue, et ce que « gratuit » veut vraiment dire",
+  "resume": "Les affiches catalogues citent des dizaines d'API « gratuites » — en mélangeant sans le dire celles sans clé, celles avec inscription, les niveaux freemium et les services commerciaux. Voici le catalogue trié par usage, avec pour chacune le vrai statut, et les questions à vérifier avant de bâtir dessus.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "catalogue",
+   "debutant",
+   "projets",
+   "gratuit"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Trois affiches catalogues, une cinquantaine d'API citées, et un mot trompeur en gros titre : « gratuit ». En réalité, ces listes mélangent quatre situations très différentes. Les connaître avant de choisir t'évitera de bâtir un projet sur un niveau gratuit qui disparaît ou qui interdit ton usage."
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre « gratuits »"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Sans clé, sans inscription</strong> : tu appelles, ça répond. Idéal pour un premier projet.</li><li><strong>Gratuit avec clé</strong> : inscription, clé API personnelle, limites de débit. La clé se garde secrète, côté serveur.</li><li><strong>Freemium</strong> : niveau gratuit limité en appels, en fraîcheur des données ou en fonctions ; le reste est payant.</li><li><strong>Commercial avec bac à sable</strong> : gratuit pour tester, payant dès que c'est réel. Parfait pour apprendre, à ne pas confondre avec un service gratuit.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Et une question traverse les quatre : l'usage commercial est-il permis au niveau gratuit ? Souvent non. Vérifie les conditions du fournisseur au moment où tu t'en sers — elles changent, et les affiches ne les datent pas."
+   },
+   {
+    "type": "h2",
+    "texte": "Données fictives : le terrain d'entraînement"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>JSONPlaceholder</strong> : fausse API REST pour pratiquer le CRUD sans rien casser.</li><li><strong>DummyJSON</strong> : produits, utilisateurs, publications, authentification fictive.</li><li><strong>Reqres</strong> : authentification et CRUD de démonstration.</li><li><strong>Fake Store API</strong> : produits, paniers, utilisateurs fictifs.</li><li><strong>Random User</strong> : profils et avatars fictifs, parfaits pour des cartes d'utilisateurs.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "C'est par là qu'on commence : aucun compte, aucune clé, des réponses réalistes pour apprendre fetch, les erreurs et l'affichage."
+   },
+   {
+    "type": "h2",
+    "texte": "Météo, géographie, temps"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Open-Meteo</strong> : prévisions à partir de coordonnées, pensé pour l'accès libre.</li><li><strong>OpenWeather</strong> : très complet, mais freemium — l'affiche elle-même parle d'abonnements, et certaines prévisions relèvent des formules payantes.</li><li><strong>REST Countries</strong> : pays, drapeaux, devises, langues. Classique des premiers projets.</li><li><strong>Nominatim (OpenStreetMap)</strong> : géocodage ; respecte sa politique d'usage (limites, cache, identification).</li><li><strong>Nager.Date</strong> : jours fériés publics par pays.</li><li><strong>Google Maps</strong> : excellent, commercial — quotas et facturation à comprendre avant.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Culture et divertissement"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>PokeAPI</strong>, <strong>Rick and Morty API</strong>, <strong>SWAPI</strong> : données de fans, parfaites pour apprendre sans enjeu.</li><li><strong>Jikan</strong> : anime et manga.</li><li><strong>TMDB</strong> : films et séries, clé requise, conditions d'attribution à respecter.</li><li><strong>NASA Open APIs</strong> : images et données spatiales, clé gratuite.</li><li><strong>Open Library</strong> : livres et auteurs.</li><li><strong>Dog API</strong>, <strong>Cat Facts</strong>, <strong>Official Joke API</strong>, <strong>Quotable</strong>, <strong>Color API</strong> : les petites API amusantes des affiches « fun API » — un premier projet en une soirée.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Actualités, finance, plateformes"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>NewsAPI</strong> : manchettes ; le niveau gratuit a des conditions de fraîcheur et d'usage à vérifier avant de le recommander.</li><li><strong>CoinGecko</strong> : prix des cryptomonnaies, limites selon le niveau.</li><li><strong>Frankfurter / ExchangeRate</strong> : conversion de devises.</li><li><strong>GitHub REST API</strong> : dépôts, utilisateurs, commits — généreuse, mais limitée en débit sans authentification.</li><li><strong>Stripe / PayPal</strong> : paiements en bac à sable pour apprendre ; jamais « gratuits » en production.</li><li><strong>YouTube Data, Twitter/X, OpenAI, Firebase</strong> : cités dans les listes « à connaître », pas des API gratuites — quotas, facturation et conditions propres à chacun.</li></ul>"
+   },
+   {
+    "type": "h2",
+    "texte": "Choisir sans se faire piéger"
+   },
+   {
+    "type": "p",
+    "texte": "Avant de bâtir sur une API du catalogue, quatre vérifications de cinq minutes :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Clé requise ?</strong> Si oui, elle vit côté serveur, jamais dans le code livré au navigateur.</li><li><strong>Limites ?</strong> Appels par minute/jour, et que se passe-t-il quand on les dépasse (429, blocage, facture) ?</li><li><strong>Usage permis ?</strong> Personnel, commercial, attribution obligatoire ?</li><li><strong>Plan B ?</strong> Si l'API ferme ou change ses conditions, ton projet survit-il ? Un cache local des réponses et une couche d'adaptation dans ton code rendent le remplacement possible.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Les chiffres marketing des affiches (« 200 000 villes », « 80 000 sources ») sont repris des fournisseurs et non vérifiés ici : traite-les comme de la publicité, pas comme des garanties."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>« Gratuit » recouvre sans-clé, avec-clé, freemium et bac à sable commercial : identifie lequel avant de commencer.</li><li>Commence par les données fictives, puis météo/pays/Pokémon, puis les API à clé.</li><li>Clé côté serveur, limites connues, usage vérifié, plan B prévu.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "api-rest-requete-reponse-anatomie",
   "titre": "API REST : anatomie d'une requête et d'une réponse, et lire le JSON sans paniquer",
   "resume": "Ce qu'est une API REST, de quoi est faite une requête HTTP (méthode, URL, en-têtes, corps) et une réponse (statut, en-têtes, corps), puis comment lire le JSON retourné : objets, tableaux, types, enveloppe de réponse et format d'erreur — avec l'avertissement qu'il n'existe pas de format universel.",
@@ -8380,6 +8572,105 @@
   "source": "mon-blog"
  },
  {
+  "slug": "api-design-contrat-idempotence-etag",
+  "titre": "Concevoir le contrat d'une API : erreurs stables, idempotence, ETag contre les écrasements",
+  "resume": "Les affiches design et best practices listent les principes ; les deux mécanismes qui séparent une API de tutoriel d'une API fiable sont rarement codés : la clé d'idempotence qui empêche les doublons quand un client réessaie, et l'ETag/If-Match qui empêche deux utilisateurs de s'écraser mutuellement. Les deux, démontrés et testés, plus le format d'erreur stable.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "design",
+   "idempotence",
+   "etag",
+   "erreurs",
+   "express"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Une API, c'est un contrat : des URL, des formes de réponse, des erreurs prévisibles. Les affiches de design énumèrent les principes — ressources au pluriel, bons verbes, bons codes, pagination — déjà couverts dans cette série. Restent deux mécanismes que les tutoriels citent sans les coder, et qui font la différence entre une API de démonstration et une API fiable : empêcher les doublons quand un client réessaie, et empêcher les écrasements quand deux utilisateurs modifient la même ressource."
+   },
+   {
+    "type": "h2",
+    "texte": "Un format d'erreur stable"
+   },
+   {
+    "type": "p",
+    "texte": "Le client doit pouvoir réagir à une erreur sans analyser une phrase en français. Un code machine stable, un message humain, toujours la même forme :"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{ \"erreur\": { \"code\": \"introuvable\", \"message\": \"Produit introuvable\" } }"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "app.use((req, res) =>\n  res.status(404).json({ erreur: { code: \"route_inconnue\", message: \"Route inconnue\" } })\n);"
+   },
+   {
+    "type": "p",
+    "texte": "L'affiche « erreurs fréquentes » a raison de dénoncer les formats incohérents — même si son illustration montre deux exemples identiques. L'enveloppe exacte importe moins que la stabilité : choisis une forme, documente-la, ne la change plus sans nouvelle version. Et ne renvoie jamais de détails internes : pas de pile d'appel, pas de message de base de données brut, pas de champ sensible « pour déboguer »."
+   },
+   {
+    "type": "h2",
+    "texte": "Idempotence : réessayer sans créer de doublon"
+   },
+   {
+    "type": "p",
+    "texte": "GET, PUT et DELETE sont idempotents par nature : les répéter donne le même résultat. POST ne l'est pas. Or les réseaux coupent : le client envoie « crée une commande », la réponse se perd, il réessaie — et voilà deux commandes, deux paiements."
+   },
+   {
+    "type": "html",
+    "html": "<p>La parade standard : le client génère une <strong>clé d'idempotence</strong> unique par intention, et le serveur mémorise la réponse associée.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const clesIdempotence = new Map();\n\napp.post(\"/api/v1/commandes\", (req, res) => {\n  const cle = req.get(\"Idempotency-Key\");\n  if (cle && clesIdempotence.has(cle)) {\n    return res.status(201).json(clesIdempotence.get(cle)); // même réponse, pas de doublon\n  }\n  const commande = { id: prochainId++, produit: req.body?.produit ?? null, statut: \"creee\" };\n  if (cle) clesIdempotence.set(cle, commande);\n  res.status(201).json(commande);\n});"
+   },
+   {
+    "type": "p",
+    "texte": "Testé localement : deux POST avec la même clé renvoient la même commande (même identifiant) ; sans clé, chaque POST crée une nouvelle commande. En production, la mémoire devient une table en base avec une durée de vie (24 h, par exemple) et la clé est liée au client authentifié. C'est exactement le mécanisme des API de paiement sérieuses — et la raison pour laquelle « réessaie en cas d'échec » redevient un conseil sûr."
+   },
+   {
+    "type": "h2",
+    "texte": "ETag et If-Match : ne pas s'écraser mutuellement"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux utilisateurs ouvrent le même produit, modifient le prix chacun de leur bord, enregistrent : le deuxième écrase le premier sans que personne ne s'en aperçoive. La concurrence optimiste règle ça avec un numéro de version exposé en <strong>ETag</strong> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "app.get(\"/api/v1/produits/:id\", (req, res) => {\n  const p = produits.find((x) => x.id === Number(req.params.id));\n  if (!p) return res.status(404).json({ erreur: { code: \"introuvable\", message: \"Produit introuvable\" } });\n  res.set(\"ETag\", `\"v${p.version}\"`).json(p);\n});\n\napp.patch(\"/api/v1/produits/:id\", (req, res) => {\n  const p = produits.find((x) => x.id === Number(req.params.id));\n  if (!p) return res.status(404).json({ erreur: { code: \"introuvable\", message: \"Produit introuvable\" } });\n  const ifMatch = req.get(\"If-Match\");\n  if (ifMatch && ifMatch !== `\"v${p.version}\"`) {\n    return res.status(412).json({ erreur: { code: \"version_perimee\", message: \"Ressource modifiée entre-temps\" } });\n  }\n  if (typeof req.body?.prix === \"number\") p.prix = req.body.prix;\n  p.version += 1;\n  res.set(\"ETag\", `\"v${p.version}\"`).json(p);\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le client renvoie l'ETag reçu dans <code>If-Match</code> quand il modifie. Si la ressource a bougé entre-temps, le serveur répond <strong>412 Precondition Failed</strong> au lieu d'écraser : le client recharge, montre le conflit, laisse l'humain décider. Testé : <code>If-Match</code> périmé → 412 ; <code>If-Match</code> correct → 200 et nouvel ETag.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le voyage complet d'une requête"
+   },
+   {
+    "type": "p",
+    "texte": "L'affiche « data flow » montre frontend → API → base de données → réponse JSON. C'est le squelette ; le voyage réel ajoute les étapes qui protègent : authentification, autorisation objet par objet, validation des entrées, logique métier, cache, journalisation sans données sensibles, métriques. Quand tu dessines ton API, dessine le voyage complet — chaque étape absente du schéma est une étape oubliée dans le code."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Format d'erreur stable : code machine + message humain, aucune fuite interne.</li><li>POST + clé d'idempotence = réessais sans doublons, surtout pour commandes et paiements.</li><li>ETag/If-Match = concurrence optimiste, 412 plutôt qu'un écrasement silencieux.</li><li>Le schéma frontend → API → base est un squelette ; auth, validation, cache et journaux font partie du voyage.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "fetch-axios-consommer-api-javascript",
   "titre": "Consommer une API en JavaScript : fetch, Axios, erreurs et délais — ce que les aide-mémoires ne disent pas",
   "resume": "Le carrousel « Consume API in JavaScript » et les aide-mémoires Fetch et Axios, exécutés contre un serveur local : fetch ne rejette pas sur un 404 (vérifie response.ok), Axios rejette avec error.response, les délais passent par AbortSignal.timeout ou l'option timeout, les intercepteurs centralisent le jeton, et l'affichage par innerHTML des données d'API est une faille XSS à corriger.",
@@ -8950,6 +9241,131 @@
   "source": "mon-blog"
  },
  {
+  "slug": "api-pagination-filtrage-tri-express",
+  "titre": "Pagination, filtrage et tri d'une API Express, sans ouvrir la porte aux abus",
+  "resume": "Renvoyer toute une collection sans pagination, c'est le défaut des tutoriels — et une diapositive de pagination bâclée (chaînes non converties, aucun plafond, tri et filtre promis mais absents) ne vaut guère mieux. Voici la version complète et testée : page et limite bornées, tri en liste blanche, filtres explicites, métadonnées dans la réponse.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "express",
+   "api",
+   "pagination",
+   "tri",
+   "filtrage",
+   "securite"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le contrôleur des affiches renvoie toute la collection d'un coup : <code>getUsers</code> sans limite. Avec 20 utilisateurs, tout va bien ; avec 200 000, ta réponse pèse des mégaoctets et ton serveur transpire. La diapositive « pagination, filtrage, tri » promet de corriger ça, mais son code laisse <code>page</code> et <code>limit</code> en chaînes non validées, sans plafond, sans métadonnées, et ni le tri ni le filtre ne sont implémentés. Voici la version complète, testée localement contre un serveur Express.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le contrat d'abord"
+   },
+   {
+    "type": "p",
+    "texte": "On décide des paramètres et de la forme de réponse, et on s'y tient :"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "GET /api/v1/produits?page=2&limite=5&tri=-prix&categorie=fruits"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{\n  \"donnees\": [ \"... 5 produits ...\" ],\n  \"pagination\": { \"page\": 2, \"limite\": 5, \"total\": 25, \"pages\": 5 }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les métadonnées (<code>total</code>, <code>pages</code>) sont ce qui permet au client de dessiner ses boutons « page suivante » sans deviner. Une réponse paginée sans total est une réponse à moitié finie.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Borner page et limite"
+   },
+   {
+    "type": "p",
+    "texte": "Tout ce qui vient de la requête est une chaîne, et potentiellement hostile. On convertit, on borne, on retombe sur des valeurs sûres :"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const page = Math.max(1, Number.parseInt(req.query.page ?? \"1\", 10) || 1);\nconst limite = Math.min(50, Math.max(1, Number.parseInt(req.query.limite ?? \"10\", 10) || 10));"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le plafond sur <code>limite</code> est le point que les tutoriels oublient : sans lui, <code>?limite=10000000</code> transforme ta pagination en déni de service poli. Vérifié : une demande de 10 000 est ramenée à 50.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le tri en liste blanche"
+   },
+   {
+    "type": "html",
+    "html": "<p>Ne passe <strong>jamais</strong> le paramètre de tri directement à ta base de données. Une liste blanche de tris autorisés, et un repli silencieux sur le tri par défaut :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "const TRIS = {\n  nom: (a, b) => a.nom.localeCompare(b.nom),\n  prix: (a, b) => a.prix - b.prix,\n  \"-prix\": (a, b) => b.prix - a.prix,\n};\nconst tri = TRIS[req.query.tri] ? req.query.tri : \"nom\";"
+   },
+   {
+    "type": "html",
+    "html": "<p>Le préfixe <code>-</code> pour le tri décroissant est une convention répandue et lisible. Vérifié : un <code>tri</code> inventé (ou malveillant) retombe sur le tri par nom au lieu de planter ou d'injecter quoi que ce soit. Avec Mongoose, la même idée donne <code>sort({ prix: -1 })</code> choisi dans une table, jamais construit depuis l'entrée brute — c'est aussi ta protection contre les injections NoSQL du type <code>?tri[$gt]=</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les filtres explicites"
+   },
+   {
+    "type": "p",
+    "texte": "Même principe : chaque filtre est un paramètre nommé, validé, appliqué à la main."
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "let liste = produits;\nif (req.query.categorie) {\n  liste = liste.filter((p) => p.categorie === req.query.categorie);\n}"
+   },
+   {
+    "type": "p",
+    "texte": "C'est plus de code qu'un filtre générique « tout ce qui arrive en query devient un critère », mais ce filtre générique est précisément celui qui laisse un client filtrer sur des champs sensibles que tu n'avais pas prévu d'exposer. Explicite gagne."
+   },
+   {
+    "type": "h2",
+    "texte": "Assembler"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "app.get(\"/api/v1/produits\", (req, res) => {\n  const page = Math.max(1, Number.parseInt(req.query.page ?? \"1\", 10) || 1);\n  const limite = Math.min(50, Math.max(1, Number.parseInt(req.query.limite ?? \"10\", 10) || 10));\n  const tri = TRIS[req.query.tri] ? req.query.tri : \"nom\";\n\n  let liste = produits;\n  if (req.query.categorie) liste = liste.filter((p) => p.categorie === req.query.categorie);\n  liste = [...liste].sort(TRIS[tri]);\n\n  const total = liste.length;\n  const debut = (page - 1) * limite;\n  res.json({\n    donnees: liste.slice(debut, debut + limite),\n    pagination: { page, limite, total, pages: Math.ceil(total / limite) },\n  });\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p>Testé avec 25 produits fictifs : page 2 triée par prix décroissant renvoie les bons éléments, le filtre par catégorie compte juste, la limite abusive est plafonnée, le tri invalide retombe proprement. Avec une vraie base, <code>slice</code> devient <code>skip</code>/<code>limit</code> (Mongoose) ou <code>OFFSET</code>/<code>LIMIT</code> (SQL), et le total vient d'un <code>countDocuments</code> avec les mêmes filtres.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Offset ou curseur ?"
+   },
+   {
+    "type": "p",
+    "texte": "La pagination par page (offset) suffit pour la plupart des cas : listes d'administration, catalogues, résultats de recherche. Sa faiblesse : si des éléments s'ajoutent pendant que le client feuillette, il peut en voir un deux fois ou en sauter un. La pagination par curseur (« donne-moi la suite après cet identifiant ») règle ça et reste rapide sur les très grosses collections, au prix d'une navigation moins libre (pas de « sauter à la page 37 »). Commence par l'offset ; passe au curseur quand les données bougent vite ou deviennent énormes — fils d'actualité, journaux, historique."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Jamais de collection entière sans pagination, même « temporairement ».</li><li>Convertis et borne <code>page</code> et <code>limite</code> ; un plafond sur la limite est non négociable.</li><li>Tri et filtres en liste blanche explicite, jamais construits depuis l'entrée brute.</li><li>Métadonnées dans la réponse : total et nombre de pages.</li><li>Offset pour commencer, curseur quand les données bougent ou grossissent.</li></ul>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
   "slug": "rest-websockets-graphql-choisir",
   "titre": "REST, WebSockets ou GraphQL : choisir le bon style d'API selon le besoin",
   "resume": "Le comparatif visuel REST contre WebSockets contre GraphQL, corrigé de ses simplifications : REST pour les ressources et le cache HTTP, WebSockets pour le temps réel bidirectionnel (avec ses coûts d'exploitation), GraphQL pour les données imbriquées à la demande (avec ses pièges de cache et de requêtes coûteuses) — et la plupart des applications combinent les trois.",
@@ -9128,6 +9544,133 @@
    {
     "type": "html",
     "html": "<p>En résumé : rien de sensible dans localStorage ; cookie <code>HttpOnly; Secure; SameSite</code> pour le web ; access token court, refresh rotatif ; déconnexion = révocation côté serveur ; et si l'application grandit, BFF. Le code cookie de cet article a été exécuté localement et l'en-tête <code>Set-Cookie</code> vérifié attribut par attribut.</p>"
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "express-structurer-projet-couches",
+  "titre": "Structurer un projet Express en couches : routes, contrôleurs, modèles — et le piège ESM",
+  "resume": "Le carrousel Node/Express des affiches propose une arborescence en couches (config, routes, controllers, models, middleware), mais oublie le détail qui bloque dès le démarrage : le code est en ESM sans `\"type\": \"module\"`. Voici la structure, le rôle de chaque couche, et les trous à combler pour obtenir un projet qui démarre vraiment.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "express",
+   "nodejs",
+   "architecture",
+   "api",
+   "esm"
+  ],
+  "contenu": [
+   {
+    "type": "p",
+    "texte": "Ta première API Express tenait dans un seul fichier, et c'est très bien pour apprendre. Dès que les routes se multiplient, un seul fichier devient un plat de spaghetti : on ne sait plus où vit la logique, où vivent les données, où vivent les erreurs. Les affiches de la série proposent l'arborescence classique en couches. Elle est bonne — à condition de combler trois trous qu'elles laissent ouverts."
+   },
+   {
+    "type": "h2",
+    "texte": "L'arborescence"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "mon-api/\n├── package.json\n├── .env\n├── .gitignore\n├── server.js\n└── src/\n    ├── config/\n    │   └── db.js\n    ├── models/\n    │   └── Produit.js\n    ├── controllers/\n    │   └── produitsController.js\n    ├── routes/\n    │   └── produitsRoutes.js\n    └── middleware/\n        ├── erreurs.js\n        └── auth.js"
+   },
+   {
+    "type": "p",
+    "texte": "Le rôle de chaque couche, en une phrase :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>routes/</strong> : la carte. Quelle URL + quelle méthode appelle quel contrôleur. Aucune logique ici.</li><li><strong>controllers/</strong> : le travail. Lire la requête, valider, appeler le modèle, répondre avec le bon code de statut.</li><li><strong>models/</strong> : les données. Le schéma et les règles de la ressource (avec Mongoose, par exemple).</li><li><strong>middleware/</strong> : les gardiens transversaux. Authentification, journalisation, gestion d'erreurs.</li><li><strong>config/</strong> : les branchements. Connexion à la base, lecture des variables d'environnement.</li><li><strong>server.js</strong> : l'assemblage. Il crée l'application, branche les middleware et les routes, puis écoute. Rien d'autre.</li></ul>"
+   },
+   {
+    "type": "p",
+    "texte": "Le test d'une bonne structure : pour ajouter une ressource « commandes », tu sais exactement quels fichiers créer, et tu ne touches pas aux autres ressources."
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège n° 1 : ESM jamais activé"
+   },
+   {
+    "type": "html",
+    "html": "<p>Tout le code des affiches utilise <code>import</code> / <code>export</code>. Mais après un <code>npm init -y</code>, Node est en CommonJS par défaut : le premier <code>import express from \"express\"</code> plante au démarrage. Il manque une ligne dans <code>package.json</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "json",
+    "texte": "{\n  \"type\": \"module\",\n  \"scripts\": {\n    \"start\": \"node server.js\",\n    \"dev\": \"nodemon server.js\"\n  }\n}"
+   },
+   {
+    "type": "html",
+    "html": "<p>C'est le genre de détail qui fait perdre une soirée à un débutant qui suit un tutoriel à la lettre. Si ton code utilise <code>import</code>, <code>\"type\": \"module\"</code> doit être là — ou tes fichiers doivent porter l'extension <code>.mjs</code>.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège n° 2 : les chemins qui ne concordent pas"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'arborescence des affiches place tout sous <code>src/</code>, et <code>server.js</code> importe bien depuis <code>./src/...</code>. Mais les titres des diapositives annoncent <code>models/User.js</code> et <code>controllers/userController.js</code>, sans le préfixe. Qui crée les fichiers aux endroits des titres casse ses imports. Règle simple : choisis une convention, et fais concorder arborescence, titres et imports. En ESM, n'oublie pas l'extension dans les imports relatifs : <code>import routes from \"./src/routes/produitsRoutes.js\"</code> — sans le <code>.js</code>, Node refuse.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le piège n° 3 : le chaînon manquant routes → contrôleurs"
+   },
+   {
+    "type": "html",
+    "html": "<p>Les affiches montent les routes (<code>app.use(\"/api/users\", userRoutes)</code>) sans jamais montrer le fichier de routes. Le voici, c'est court :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import { Router } from \"express\";\nimport * as ctrl from \"../controllers/produitsController.js\";\n\nconst routeur = Router();\nrouteur.get(\"/\", ctrl.lister);\nrouteur.post(\"/\", ctrl.creer);\nrouteur.get(\"/:id\", ctrl.lire);\nrouteur.patch(\"/:id\", ctrl.modifier);\nrouteur.delete(\"/:id\", ctrl.supprimer);\n\nexport default routeur;"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et dans <code>server.js</code> :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "import express from \"express\";\nimport produitsRoutes from \"./src/routes/produitsRoutes.js\";\nimport { erreurs } from \"./src/middleware/erreurs.js\";\n\nconst app = express();\napp.use(express.json({ limit: \"100kb\" }));\napp.use(\"/api/produits\", produitsRoutes);\napp.use(erreurs); // toujours en dernier\n\napp.listen(process.env.PORT ?? 3000);"
+   },
+   {
+    "type": "html",
+    "html": "<p>Deux détails que les affiches escamotent : <code>express.json()</code> mérite une limite de taille (sinon, un corps géant sature la mémoire), et le middleware d'erreurs doit être branché <strong>après</strong> les routes pour recevoir leurs erreurs.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le .env et le .gitignore, indissociables"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'arborescence montre un <code>.env</code> avec le port, l'URI de la base et le secret JWT — sans jamais mentionner <code>.gitignore</code>. Or un <code>.env</code> commité dans Git, c'est des secrets publiés pour toujours dans l'historique. Dès la création du projet :</p>"
+   },
+   {
+    "type": "code",
+    "lang": "text",
+    "texte": "# .gitignore\nnode_modules/\n.env"
+   },
+   {
+    "type": "html",
+    "html": "<p>Et un <code>.env.example</code> commité, lui, qui liste les variables attendues sans valeurs réelles. Tes futurs toi (et tes collaborateurs) te diront merci.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Quand passer en couches ?"
+   },
+   {
+    "type": "p",
+    "texte": "Pas dès le premier jour. Un fichier unique est parfait pour prototyper et apprendre. Le signal pour découper : tu cherches une route dans ton fichier avec Ctrl+F, ou deux ressources commencent à se marcher dessus. La structure en couches n'est pas une obligation morale, c'est un outil contre la confusion — sors-le quand la confusion arrive."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Routes = carte, contrôleurs = travail, modèles = données, middleware = gardiens, config = branchements, <code>server.js</code> = assemblage.</li><li>Code en <code>import</code> ⇒ <code>\"type\": \"module\"</code> dans <code>package.json</code>, et extension <code>.js</code> dans les imports relatifs.</li><li>Le fichier de routes est court ; écris-le, ne le laisse pas implicite.</li><li><code>.env</code> sans <code>.gitignore</code>, c'est un secret en attente de publication.</li><li>Découpe quand le fichier unique devient confus, pas avant.</li></ul>"
    }
   ],
   "source": "mon-blog"
@@ -9633,6 +10176,122 @@
    {
     "type": "p",
     "texte": "Les deux, pour des moments différents. Postman pour explorer une API inconnue, organiser un jeu de requêtes, montrer à un collègue. curl pour le script, le serveur sans interface, le diagnostic réseau fin et la commande qu'on colle dans un rapport de bogue. La collection testée par Newman fait le pont : pensée dans l'interface, exécutée en ligne de commande."
+   }
+  ],
+  "source": "mon-blog"
+ },
+ {
+  "slug": "api-versioning-sans-casser-clients",
+  "titre": "Versionner une API sans casser ses clients : stratégies, dépréciation, migration",
+  "resume": "Renommer un champ, changer un format, retirer un endpoint : chaque changement incompatible casse les clients existants. L'affiche versioning compare les quatre stratégies et montre des routes Express par version ; voici comment choisir, annoncer une dépréciation avec les en-têtes normalisés, et éviter de dupliquer tout ton code à chaque version.",
+  "date": "2026-12-21",
+  "auteur": "Yves",
+  "categorie": "Programmation",
+  "tags": [
+   "api",
+   "versioning",
+   "rest",
+   "deprecation",
+   "express"
+  ],
+  "contenu": [
+   {
+    "type": "html",
+    "html": "<p>Le jour où ton API a un deuxième client que tu ne contrôles pas, tu ne peux plus changer les réponses comme bon te semble. Renommer <code>prix</code> en <code>prixCentimes</code>, retirer un champ, changer un format de date : ce sont des changements <strong>incompatibles</strong>, et ils cassent du code en production chez des gens qui ne t'ont rien fait. Le versioning, c'est la discipline qui permet d'évoluer sans ça.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "D'abord : as-tu vraiment besoin d'une nouvelle version ?"
+   },
+   {
+    "type": "p",
+    "texte": "La plupart des évolutions sont compatibles et ne demandent aucune version :"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li><strong>Ajouter</strong> un champ à une réponse : compatible (les clients ignorent ce qu'ils ne connaissent pas — à condition qu'ils soient écrits ainsi, ce qui est la norme).</li><li><strong>Ajouter</strong> un endpoint ou un paramètre optionnel : compatible.</li><li><strong>Renommer ou retirer</strong> un champ, changer son type ou sa signification : incompatible.</li><li><strong>Resserrer</strong> une validation qui acceptait avant : incompatible, en douce.</li></ul>"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'affiche dit à la fois « ne versionnez pas trop tôt » et « commencez avec v1 » — les deux se réconcilient ainsi : mets <code>/v1/</code> dès le départ si l'API est publique (ça ne coûte rien), mais ne crée une v2 que pour un vrai changement incompatible, pas pour chaque nouveauté. Et petite précision de vocabulaire : <code>v1</code>, <code>v2</code> sont des versions majeures d'API, pas du « versionnage sémantique » complet.</p>"
+   },
+   {
+    "type": "h2",
+    "texte": "Les quatre stratégies"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Dans le chemin</strong> : <code>/api/v1/produits</code>, <code>/api/v2/produits</code>. Visible, facile à router, facile à documenter, facile à tester dans un navigateur. C'est le choix le plus répandu, et celui des affiches.</li><li><strong>En paramètre</strong> : <code>/api/produits?version=2</code>. Simple, mais facile à oublier, et le cache doit en tenir compte.</li><li><strong>En en-tête personnalisé</strong> : <code>X-API-Version: 2</code>. URL propre, mais invisible : déboguer demande de regarder les en-têtes, et un lien partagé ne dit pas quelle version il vise.</li><li><strong>Dans le type de média</strong> : <code>Accept: application/vnd.monapi.v2+json</code>. Le plus « pur » côté HTTP, le plus lourd à utiliser au quotidien.</li></ol>"
+   },
+   {
+    "type": "p",
+    "texte": "Pour une API publique ou semi-publique, le chemin gagne presque toujours par simplicité. Les en-têtes conviennent quand les URL doivent rester stables à tout prix."
+   },
+   {
+    "type": "h2",
+    "texte": "Ne duplique pas tout ton code"
+   },
+   {
+    "type": "html",
+    "html": "<p>L'exemple des affiches sépare les routes par version — bien — mais dupliquer contrôleurs et logique métier à chaque version devient vite ingérable. Le partage réaliste : la logique métier vit une fois, chaque version n'est qu'une <strong>traduction</strong> de la représentation.</p>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "// La donnée interne, une seule fois\n// { id, nom, prix: 2.50 }\n\n// v1 : prix en dollars (historique)\napp.get(\"/api/v1/produits\", (req, res) => {\n  res.json({ donnees: produits });\n});\n\n// v2 : prix en centimes (évite les flottants)\napp.get(\"/api/v2/produits\", (req, res) => {\n  res.json({\n    donnees: produits.map((p) => ({ id: p.id, nom: p.nom, prixCentimes: Math.round(p.prix * 100) })),\n  });\n});"
+   },
+   {
+    "type": "p",
+    "texte": "Même source, deux représentations. Le jour où v1 meurt, tu supprimes sa traduction, pas la moitié de ton application."
+   },
+   {
+    "type": "h2",
+    "texte": "Annoncer la dépréciation proprement"
+   },
+   {
+    "type": "p",
+    "texte": "Retirer une version sans prévenir, c'est casser des clients en silence. Le protocole, dans l'ordre :"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Annoncer</strong> : documentation, courriel aux clients connus, guide de migration qui montre l'avant/après champ par champ.</li><li><strong>Signaler dans les réponses</strong> avec les en-têtes normalisés, pour que même les clients que tu as oubliés le voient dans leurs journaux :</li></ol>"
+   },
+   {
+    "type": "code",
+    "lang": "js",
+    "texte": "app.use(\"/api/v1\", (req, res, next) => {\n  res.set(\"Deprecation\", \"true\");\n  res.set(\"Sunset\", \"Wed, 01 Jul 2026 00:00:00 GMT\");\n  next();\n});"
+   },
+   {
+    "type": "html",
+    "html": "<p><code>Deprecation</code> dit « c'est déprécié », <code>Sunset</code> dit « ça s'arrête à cette date ». Testé localement : les deux en-têtes arrivent bien sur les réponses v1, et seulement elles.</p>"
+   },
+   {
+    "type": "html",
+    "html": "<ol><li><strong>Mesurer</strong> : journalise l'usage par version et par client. On ne retire pas une version « parce que ça fait longtemps », on la retire quand le trafic réel est tombé à zéro — ou quand on assume de casser ce qui reste, en connaissance de cause.</li><li><strong>Retirer</strong> à la date annoncée, pas avant.</li></ol>"
+   },
+   {
+    "type": "h2",
+    "texte": "Le guide de migration, l'outil qui fait la différence"
+   },
+   {
+    "type": "p",
+    "texte": "Un tableau avant/après vaut mille paragraphes :"
+   },
+   {
+    "type": "html",
+    "html": "<table><thead><tr><th>v1</th><th>v2</th><th>Remarque</th></tr></thead><tbody><tr><td><code>prix: 2.50</code></td><td><code>prixCentimes: 250</code></td><td>entier, plus de flottants</td></tr><tr><td><code>nomComplet</code></td><td><code>prenom</code> + <code>nom</code></td><td>découpé</td></tr></tbody></table>"
+   },
+   {
+    "type": "p",
+    "texte": "Ajoute un exemple de requête et de réponse dans chaque version. Tes clients migrent en une heure au lieu de deviner."
+   },
+   {
+    "type": "h2",
+    "texte": "À retenir"
+   },
+   {
+    "type": "html",
+    "html": "<ul><li>Ajouter est compatible ; renommer, retirer, changer un type ne l'est pas.</li><li><code>/v1/</code> dès le départ pour une API publique ; v2 seulement pour un vrai changement incompatible.</li><li>Version dans le chemin par défaut ; en-têtes si les URL doivent rester stables.</li><li>Logique métier partagée, représentations traduites par version.</li><li>Déprécier = annoncer, signaler (<code>Deprecation</code>, <code>Sunset</code>), mesurer, puis retirer à la date dite.</li></ul>"
    }
   ],
   "source": "mon-blog"
