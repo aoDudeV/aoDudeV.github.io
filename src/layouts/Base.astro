@@ -83,6 +83,10 @@ function estActif(prefixe) {
             <a href="/categories/" aria-current={estActif('/categories/') ? 'page' : undefined}>Catégories</a>
             <a href="/tags/" aria-current={estActif('/tags/') ? 'page' : undefined}>Tags</a>
             <a href="/archives/" aria-current={estActif('/archives/') ? 'page' : undefined}>Archives</a>
+            <a href="/ma-liste/" aria-current={estActif('/ma-liste/') ? 'page' : undefined}>
+              Ma liste
+              <span class="compte" data-liste-compteur hidden></span>
+            </a>
             <a href="/a-propos/" aria-current={estActif('/a-propos/') ? 'page' : undefined}>À propos</a>
           </nav>
           <button
@@ -191,6 +195,110 @@ function estActif(prefixe) {
         } else if (media.addListener) {
           media.addListener(suivreSysteme);
         }
+      })();
+    </script>
+
+    <script is:inline>
+      // Plan de lecture : favoris gardés seulement dans ce navigateur
+      // (localStorage), aucun envoi, aucun compte.
+      (() => {
+        const CLE = 'fil-rouge-liste-lecture';
+
+        function lire() {
+          try {
+            const brut = localStorage.getItem(CLE);
+            const liste = brut ? JSON.parse(brut) : [];
+            return Array.isArray(liste)
+              ? liste.filter((item) => item && typeof item.slug === 'string')
+              : [];
+          } catch {
+            return [];
+          }
+        }
+
+        function ecrire(liste) {
+          try {
+            localStorage.setItem(CLE, JSON.stringify(liste));
+          } catch {
+            /* stockage indisponible : la liste ne sera pas mémorisée */
+          }
+          rafraichir();
+          window.dispatchEvent(
+            new CustomEvent('fil-rouge-liste', { detail: { liste } }),
+          );
+        }
+
+        function rafraichir() {
+          const liste = lire();
+          const slugs = new Set(liste.map((item) => item.slug));
+          const restants = liste.filter((item) => !item.lu).length;
+
+          document
+            .querySelectorAll('[data-liste-compteur]')
+            .forEach((compteur) => {
+              compteur.textContent = String(restants);
+              compteur.hidden = restants === 0;
+              compteur.setAttribute(
+                'aria-label',
+                restants === 1
+                  ? '1 article à lire'
+                  : `${restants} articles à lire`,
+              );
+            });
+
+          document
+            .querySelectorAll('[data-liste-bouton]')
+            .forEach((bouton) => {
+              const dedans = slugs.has(bouton.dataset.slug);
+              bouton.hidden = false;
+              bouton.setAttribute('aria-pressed', String(dedans));
+              bouton.setAttribute(
+                'aria-label',
+                dedans
+                  ? `Retirer de ma liste de lecture : ${bouton.dataset.titre}`
+                  : `Ajouter à ma liste de lecture : ${bouton.dataset.titre}`,
+              );
+              const libelle = bouton.querySelector('[data-liste-libelle]');
+              if (libelle) {
+                libelle.textContent = dedans
+                  ? 'Dans ma liste'
+                  : 'Ajouter à ma liste';
+              }
+              const icone = bouton.querySelector('[aria-hidden="true"]');
+              if (icone) icone.textContent = dedans ? '✓' : '🔖';
+            });
+        }
+
+        document.addEventListener('click', (evenement) => {
+          const bouton = evenement.target.closest('[data-liste-bouton]');
+          if (!bouton) return;
+          const liste = lire();
+          const index = liste.findIndex(
+            (item) => item.slug === bouton.dataset.slug,
+          );
+          if (index >= 0) {
+            liste.splice(index, 1);
+          } else {
+            liste.push({
+              slug: bouton.dataset.slug,
+              titre: bouton.dataset.titre,
+              url: bouton.dataset.url,
+              date: bouton.dataset.date,
+              categorie: bouton.dataset.categorie,
+              temps: Number(bouton.dataset.temps) || 1,
+              lu: false,
+              ajouteLe: new Date().toISOString(),
+            });
+          }
+          ecrire(liste);
+        });
+
+        window.addEventListener('storage', (evenement) => {
+          if (evenement.key === CLE) rafraichir();
+        });
+
+        window.FilRougeListe = { lire, ecrire, rafraichir };
+        rafraichir();
       })();
     </script>
   </body>

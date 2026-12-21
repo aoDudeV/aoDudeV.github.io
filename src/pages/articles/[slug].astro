@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ArticleContent from '../../components/ArticleContent.astro';
+import BoutonListe from '../../components/BoutonListe.astro';
 import { articles } from '../../data/articles.js';
 
 export function getStaticPaths() {
@@ -30,6 +31,8 @@ const description = article.resume;
       <time dateTime={article.date}>{article.dateLongue}</time>
       <span aria-hidden="true">·</span>
       <span>{article.auteur}</span>
+      <span aria-hidden="true">·</span>
+      <span>≈ {article.tempsLecture} min de lecture</span>
       <a class="tag" href={`/categories/${article.categorieSlug}/`}>
         {article.categorie}
       </a>
@@ -42,6 +45,10 @@ const description = article.resume;
       }
     </p>
 
+    <p class="article-liste-action">
+      <BoutonListe article={article} />
+    </p>
+
     <ArticleContent blocs={article.blocs} />
 
     {
@@ -52,6 +59,11 @@ const description = article.resume;
         </p>
       )
     }
+
+    <p class="article-liste-action article-liste-action-bas">
+      <BoutonListe article={article} />
+      <a href="/ma-liste/">Voir ma liste de lecture →</a>
+    </p>
 
     <p class="fil" style="margin-top: 2rem; margin-bottom: 0;">
       <a href="/articles/">← Retour à la liste des articles</a>

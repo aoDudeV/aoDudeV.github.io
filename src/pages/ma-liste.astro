@@ -1,0 +1,206 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Ma liste de lecture"
+  description="Ton plan de lecture personnel sur Le blog du fil rouge, gardé seulement dans ton navigateur."
+  canonical="/ma-liste/"
+  noindex
+>
+  <p class="etiquette">Plan de lecture</p>
+  <h1>Ma liste de lecture</h1>
+  <p class="intro">
+    Les articles que tu as mis de côté avec le bouton « Ajouter à ma liste ».
+    Tout reste dans ce navigateur : aucun compte, rien n’est envoyé.
+  </p>
+
+  <noscript>
+    <p class="aucun-resultat">
+      Ta liste a besoin de JavaScript pour s’afficher, parce qu’elle est
+      gardée localement dans ton navigateur. En attendant, les
+      <a href="/archives/">archives</a> regroupent tous les articles.
+    </p>
+  </noscript>
+
+  <section class="liste-resume" data-liste-resume hidden aria-live="polite">
+    <p class="liste-progression-texte" data-liste-progression-texte></p>
+    <div
+      class="liste-jauge"
+      role="progressbar"
+      aria-label="Progression de lecture"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-liste-jauge
+    >
+      <span data-liste-jauge-remplissage></span>
+    </div>
+    <p class="liste-actions">
+      <a class="bouton" href="#" data-liste-reprendre hidden>
+        ▶ Reprendre ma lecture
+      </a>
+      <button
+        type="button"
+        class="bouton secondaire"
+        data-liste-retirer-lus
+        hidden
+      >
+        Retirer les articles lus
+      </button>
+    </p>
+  </section>
+
+  <div class="aucun-resultat" data-liste-vide hidden>
+    <p>
+      📚 Ta liste est vide pour l’instant.<br />
+      Parcours les articles et touche « Ajouter à ma liste » pour te monter
+      un plan de lecture.
+    </p>
+    <a class="bouton" href="/archives/">Parcourir les archives</a>
+  </div>
+
+  <ol class="ma-liste" data-ma-liste></ol>
+
+  <script is:inline>
+    (() => {
+      const conteneur = document.querySelector('[data-ma-liste]');
+      const vide = document.querySelector('[data-liste-vide]');
+      const resume = document.querySelector('[data-liste-resume]');
+      const texteProgression = document.querySelector(
+        '[data-liste-progression-texte]',
+      );
+      const jauge = document.querySelector('[data-liste-jauge]');
+      const remplissage = document.querySelector(
+        '[data-liste-jauge-remplissage]',
+      );
+      const reprendre = document.querySelector('[data-liste-reprendre]');
+      const retirerLus = document.querySelector('[data-liste-retirer-lus]');
+      if (!conteneur || !window.FilRougeListe) return;
+
+      const echapper = (texte) =>
+        String(texte ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;');
+
+      function rendre(focusSlug, focusAction) {
+        const liste = window.FilRougeListe.lire();
+        const lus = liste.filter((item) => item.lu).length;
+        const restants = liste.length - lus;
+        const minutes = liste
+          .filter((item) => !item.lu)
+          .reduce((total, item) => total + (Number(item.temps) || 1), 0);
+        const pourcentage =
+          liste.length === 0 ? 0 : Math.round((lus / liste.length) * 100);
+
+        vide.hidden = liste.length !== 0;
+        resume.hidden = liste.length === 0;
+
+        if (liste.length > 0) {
+          const tempsTexte =
+            minutes >= 60
+              ? `environ ${Math.floor(minutes / 60)} h ${String(
+                  minutes % 60,
+                ).padStart(2, '0')} de lecture restante`
+              : `environ ${minutes} min de lecture restante`;
+          texteProgression.textContent =
+            restants === 0
+              ? `🎉 Plan terminé : ${lus} article${lus > 1 ? 's' : ''} lu${lus > 1 ? 's' : ''} sur ${liste.length}.`
+              : `${lus} lu${lus > 1 ? 's' : ''} sur ${liste.length} (${pourcentage} %) · ${restants} à lire · ${tempsTexte}.`;
+          jauge.setAttribute('aria-valuenow', String(pourcentage));
+          remplissage.style.width = `${pourcentage}%`;
+
+          const prochain = liste.find((item) => !item.lu);
+          reprendre.hidden = !prochain;
+          if (prochain) {
+            reprendre.href = prochain.url;
+            reprendre.textContent = `▶ Reprendre : ${prochain.titre}`;
+          }
+          retirerLus.hidden = lus === 0;
+        }
+
+        conteneur.innerHTML = liste
+          .map((item, index) => {
+            const titre = echapper(item.titre);
+            return `
+              <li class="ma-liste-item${item.lu ? ' est-lu' : ''}">
+                <label class="ma-liste-lu">
+                  <input
+                    type="checkbox"
+                    data-liste-action="lu"
+                    data-slug="${echapper(item.slug)}"
+                    ${item.lu ? 'checked' : ''}
+                    aria-label="Marquer comme lu : ${titre}"
+                  />
+                  <span>Lu</span>
+                </label>
+                <div class="ma-liste-corps">
+                  <a class="ma-liste-titre" href="${echapper(item.url)}">${titre}</a>
+                  <p class="ma-liste-meta">
+                    ${echapper(item.categorie ?? '')}
+                    ${item.date ? ` · ${echapper(item.date)}` : ''}
+                    · ≈ ${Number(item.temps) || 1} min
+                  </p>
+                </div>
+                <div class="ma-liste-controles">
+                  <button type="button" data-liste-action="monter" data-slug="${echapper(item.slug)}" ${index === 0 ? 'disabled' : ''} aria-label="Monter dans la liste : ${titre}">↑</button>
+                  <button type="button" data-liste-action="descendre" data-slug="${echapper(item.slug)}" ${index === liste.length - 1 ? 'disabled' : ''} aria-label="Descendre dans la liste : ${titre}">↓</button>
+                  <button type="button" data-liste-action="retirer" data-slug="${echapper(item.slug)}" aria-label="Retirer de ma liste : ${titre}">✕</button>
+                </div>
+              </li>`;
+          })
+          .join('');
+
+        if (focusSlug && focusAction) {
+          const cible = conteneur.querySelector(
+            `[data-liste-action="${focusAction}"][data-slug="${CSS.escape(focusSlug)}"]:not(:disabled)`,
+          );
+          if (cible) cible.focus();
+        }
+      }
+
+      conteneur.addEventListener('click', (evenement) => {
+        const bouton = evenement.target.closest('[data-liste-action]');
+        if (!bouton || bouton.type === 'checkbox') return;
+        const liste = window.FilRougeListe.lire();
+        const index = liste.findIndex((item) => item.slug === bouton.dataset.slug);
+        if (index < 0) return;
+        const action = bouton.dataset.listeAction;
+        if (action === 'retirer') {
+          liste.splice(index, 1);
+        } else if (action === 'monter' && index > 0) {
+          [liste[index - 1], liste[index]] = [liste[index], liste[index - 1]];
+        } else if (action === 'descendre' && index < liste.length - 1) {
+          [liste[index + 1], liste[index]] = [liste[index], liste[index + 1]];
+        } else {
+          return;
+        }
+        window.FilRougeListe.ecrire(liste);
+        rendre(bouton.dataset.slug, action);
+      });
+
+      conteneur.addEventListener('change', (evenement) => {
+        const caseLu = evenement.target.closest('[data-liste-action="lu"]');
+        if (!caseLu) return;
+        const liste = window.FilRougeListe.lire();
+        const item = liste.find((entree) => entree.slug === caseLu.dataset.slug);
+        if (!item) return;
+        item.lu = caseLu.checked;
+        window.FilRougeListe.ecrire(liste);
+        rendre(caseLu.dataset.slug, 'lu');
+      });
+
+      retirerLus.addEventListener('click', () => {
+        const liste = window.FilRougeListe.lire().filter((item) => !item.lu);
+        window.FilRougeListe.ecrire(liste);
+        rendre();
+      });
+
+      window.addEventListener('fil-rouge-liste', () => rendre());
+      window.addEventListener('storage', () => rendre());
+      rendre();
+    })();
+  </script>
+</Base>

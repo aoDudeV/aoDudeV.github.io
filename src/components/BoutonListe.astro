@@ -1,0 +1,21 @@
+---
+const { article, compact = false } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['bouton-liste', { compact }]}
+  data-liste-bouton
+  data-slug={article.slug}
+  data-titre={article.titre}
+  data-url={article.url}
+  data-date={article.dateCourte}
+  data-categorie={article.categorie}
+  data-temps={article.tempsLecture}
+  aria-pressed="false"
+  aria-label={`Ajouter à ma liste de lecture : ${article.titre}`}
+  hidden
+>
+  <span aria-hidden="true">🔖</span>
+  <span data-liste-libelle>Ajouter à ma liste</span>
+</button>

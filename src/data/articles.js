@@ -70,6 +70,18 @@ function reecrireBloc(bloc) {
   return copie;
 }
 
+// Temps de lecture estimé : environ 200 mots par minute, code compris.
+function estimerTempsLecture(blocs) {
+  let mots = 0;
+  for (const bloc of blocs) {
+    const texte = String(bloc.texte ?? bloc.html ?? '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&[a-z]+;/gi, ' ');
+    mots += texte.split(/\s+/).filter(Boolean).length;
+  }
+  return Math.max(1, Math.round(mots / 200));
+}
+
 function normaliserArticle(article) {
   const tags = [
     ...new Set(
@@ -85,6 +97,8 @@ function normaliserArticle(article) {
   const categorie = article.categorie?.trim() || 'Divers';
   const date = article.date || '2018-01-01';
 
+  const blocs = (article.contenu ?? []).map(reecrireBloc);
+
   return {
     ...article,
     titre,
@@ -93,7 +107,8 @@ function normaliserArticle(article) {
     categorie,
     date,
     tags,
-    blocs: (article.contenu ?? []).map(reecrireBloc),
+    blocs,
+    tempsLecture: estimerTempsLecture(blocs),
     url: `/articles/${article.slug}/`,
     categorieSlug: slugifier(categorie),
     tagsSlugs: tags.map((tag) => ({ nom: tag, slug: slugifier(tag) })),

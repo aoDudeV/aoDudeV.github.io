@@ -1,4 +1,6 @@
 ---
+import BoutonListe from './BoutonListe.astro';
+
 const { article, heading = 'h2' } = Astro.props;
 const Heading = heading;
 const tags = article.tagsSlugs ?? [];
@@ -24,14 +26,19 @@ const tags = article.tagsSlugs ?? [];
     <time dateTime={article.date}>{article.dateCourte}</time>
     <span aria-hidden="true">·</span>
     <span>{article.auteur}</span>
+    <span aria-hidden="true">·</span>
+    <span>≈ {article.tempsLecture} min</span>
     {article.tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
   </p>
 
-  <a
-    class="lien-article"
-    href={article.url}
-    aria-label={`Lire l’article : ${article.titre}`}
-  >
-    Lire l’article →
-  </a>
+  <p class="carte-actions">
+    <a
+      class="lien-article"
+      href={article.url}
+      aria-label={`Lire l’article : ${article.titre}`}
+    >
+      Lire l’article →
+    </a>
+    <BoutonListe article={article} compact />
+  </p>
 </article>
